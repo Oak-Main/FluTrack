@@ -39,6 +39,8 @@ const WEEKS = 12;
 // the ramp the site stays in the off-season/summer-wave regime.
 const SEASON_START = '2026-10-04';
 const RAMP_START = '2026-09-25';
+// Generated flu shares are shown to two decimals and stay below 3.5% in this scenario.
+const MAX_SAMPLE_FLU_ED_PERCENT = 3.49;
 const inSeason = AS_OF >= RAMP_START;
 const weeksSinceStart = inSeason
   ? Math.max(0, Math.round((Date.parse(`${AS_OF}T00:00:00Z`) - Date.parse(`${SEASON_START}T00:00:00Z`)) / (7 * 86_400_000)))
@@ -141,7 +143,8 @@ export function generateSnapshot() {
       const regionalHead = hotRegion ? 1.35 : warmRegion ? 1.0 : 0.8;
       covidLatest = round(Math.max(0.6, (hotRegion ? 2.0 : warmRegion ? 1.6 : 1.2) * (1 - 0.35 * climb) + rand() * 0.5));
       covidSlope = -0.2;
-      fluLatest = round((0.5 + rand() * 0.4) * regionalHead * (1 + 2.2 * climb)); // ~0.4–1.3% early Oct
+      const openingFlu = (0.5 + rand() * 0.4) * regionalHead;
+      fluLatest = round(Math.min(MAX_SAMPLE_FLU_ED_PERCENT, openingFlu * (1 + 2.2 * climb)));
       fluSlope = 0.5;
       rsvLatest = round((0.2 + rand() * 0.2) * regionalHead * (1 + 1.8 * climb));
       wwCovid = round((hotRegion ? 3.5 : 2.6) * (1 - 0.3 * climb) + rand() * 1.2);

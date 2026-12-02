@@ -84,7 +84,7 @@ export function reportSection({ siteKey = '', enabled = true } = {}) {
     </form>`
     : `<div class="report__form report__form--soon">
       <h3 class="report__h">Report how you feel</h3>
-      <p class="text-secondary">Anonymous symptom reports open soon. Until then, check this week's CDC data for your area.</p>
+      <p class="text-secondary">Anonymous symptom reports open soon.</p>
       <p class="report__fine"><a href="/consumer-health-data-privacy/">How reports will be handled</a></p>
     </div>`;
 
@@ -92,8 +92,8 @@ export function reportSection({ siteKey = '', enabled = true } = {}) {
   <section class="section report" id="check-area" aria-labelledby="check-area-title" data-report-section>
     <div class="container">
       <div class="section-head section-rule">
-        <h2 id="check-area-title">Check your area <span aria-hidden="true">/</span> Report how you feel</h2>
-        <p class="text-secondary">This week's CDC data for your county — hospital admissions, wastewater and the state level — plus an anonymous count of how people nearby feel.</p>
+        <h2 id="check-area-title">County lookup</h2>
+        <p class="text-secondary">Look up available hospital admissions, wastewater measurements and the state reading for your area. Each source lists its reporting period.</p>
       </div>
       <div class="report__grid">
         <div class="report__check">

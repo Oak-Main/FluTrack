@@ -18,103 +18,108 @@ export default function home(ctx) {
   });
 
   const body = `
-  <section class="hero">
+  <section class="hero" aria-labelledby="home-title">
     <div class="hero__bg" aria-hidden="true"${Number.isFinite(def.model.level) ? ` data-sev="${def.model.level}"` : ''}></div>
     <div class="container">
       <div class="hero__grid">
-        <div class="home-readout" data-region="threat-card" data-week="${escapeHtml(weekEnding)}">
-          ${threatCard(def.state, def.model, { weekEnding, provenance, signals: def.signals })}
-        </div>
         <div class="hero__lead">
-          <p class="hero__label">Flu <span aria-hidden="true">/</span> RSV <span aria-hidden="true">/</span> COVID-19 <span aria-hidden="true">/</span> United States</p>
-          <h1 class="hero__question">How bad is it near you, in plain English?</h1>
-          <p class="lede hero__lede">FluTrack summarizes reported flu, RSV and COVID-19 activity in a combined respiratory index for your state. Each reading describes its observation period, with a trend when enough comparable data exists.</p>
-          <div class="prov" data-region="provenance-strip" style="margin-top: var(--space-lg)">${provenanceStrip(def.model.provenance || provenance, { model: def.model })}</div>
-          <p class="text-secondary" style="margin-top: var(--space-sm)">The U.S. display is an unweighted rollup of available state signals, not an independently published CDC national estimate. State and local trends can differ.</p>
+          <h1 class="hero__question" id="home-title">Respiratory activity by state</h1>
+          <p class="lede hero__lede">Explore weekly CDC observations for flu, RSV and COVID-19 in your state or across the U.S.</p>
+          <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/">
+            <label for="state-select">State or national overview</label>
+            <div class="hero__controls">
+              <select class="select" id="state-select" name="state" data-default="${escapeHtml(def.state.abbr)}">
+                <option value="US">United States (overall)</option>
+                ${stateOptions}
+              </select>
+              <button class="btn btn--primary" type="submit">View breakdown</button>
+            </div>
+            <button class="btn btn--ghost" type="button" id="geo-btn">${icon('map-pin')} Use my location</button>
+          </form>
+          <noscript><a class="btn btn--primary" href="/states/">Browse state reports</a></noscript>
+        </div>
+        <div class="home-readout">
+          <div data-region="threat-card" data-week="${escapeHtml(weekEnding)}">
+            ${threatCard(def.state, def.model, { weekEnding, provenance, signals: def.signals })}
+          </div>
+          <details class="hero__sources">
+            <summary>Sources and coverage</summary>
+            <div data-region="provenance-strip">${provenanceStrip(def.model.provenance || provenance, { model: def.model })}</div>
+            <p>FluTrack calculates the U.S. index as an unweighted rollup of available state signals. Individual states and counties can have different trends. <a href="/methodology/">How the index works</a></p>
+          </details>
         </div>
       </div>
-      <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your state">
-        <label class="visually-hidden" for="state-select">Choose your state</label>
-        <select class="select" id="state-select" name="state" data-default="${escapeHtml(def.state.abbr)}">
-          <option value="US">United States (overall)</option>
-          ${stateOptions}
-        </select>
-        <button class="btn btn--primary" type="submit">See my area</button>
-        <button class="btn btn--ghost" type="button" id="geo-btn" title="Use my location">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-          Use my location
-        </button>
-      </form>
     </div>
   </section>
 
-  ${reportSection({ siteKey: site.turnstile?.siteKey, enabled: site.features?.report !== false })}
-
-  <section class="section section--tight" id="breakdown" style="scroll-margin-top: 5rem">
+  <nav class="home-sections" aria-label="In this report">
     <div class="container">
-      <div class="trend-note">${trendDisclaimer()}</div>
+      <a href="#breakdown">By virus</a>
+      <a href="#state-map">State map</a>
+      <a href="#check-area">County lookup</a>
+      <a href="#sources">Data sources</a>
     </div>
-  </section>
+  </nav>
 
   ${adSlot('home-readout')}
 
-  <section class="section below-fold">
+  <section class="section home-breakdown" id="breakdown" tabindex="-1" aria-labelledby="breakdown-title">
     <div class="container">
       <div class="section-head section-rule">
-        <h2>By virus, for <span data-region="state-name">the U.S.</span></h2>
-        <p class="text-secondary">The same picture, split into flu, RSV and COVID-19.</p>
+        <h2 id="breakdown-title">Virus activity in <span data-region="state-name">the U.S.</span></h2>
       </div>
       <div data-region="pathogen-tiles">${pathogenTiles(def.model, { weekEnding, provenance })}</div>
       <div style="margin-top: var(--space-2xl)">
         <h2 style="font-size: var(--step-2)">Underlying signals</h2>
         <div data-region="signal-rows" style="margin-top: var(--space-md)">${signalRows(def.signals, { model: def.model, weekEnding, provenance })}</div>
       </div>
+      <div class="trend-note">${trendDisclaimer()}</div>
     </div>
   </section>
 
-  <section class="section below-fold" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
+  <section class="section below-fold" id="state-map" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
     <div class="container">
       <div class="section-head section-rule">
         <h2>United States activity</h2>
-        <p class="text-secondary">Tap or select a state for its full report.</p>
       </div>
       ${epidemicTrendHomeLine(ctx.epidemicTrend)}
       <a class="skip-link" href="#after-state-map">Skip the state map</a>
       <div data-region="us-map">${usMap(mapEntries, { selected: '' })}</div>
       <div style="margin-top: var(--space-xl)">
-        <a class="btn btn--secondary" id="after-state-map" href="/states/" data-region="state-link">Full state report</a>
+        <a class="btn btn--secondary" id="after-state-map" href="/states/" data-region="state-link">Browse all state reports</a>
       </div>
     </div>
   </section>
+
+  ${reportSection({ siteKey: site.turnstile?.siteKey, enabled: site.features?.report !== false })}
 
   <section class="section below-fold">
     <div class="container">
       <div class="section-head section-rule">
-        <h2>Authoritative data, translated</h2>
-        <p class="text-secondary">Three steps, no jargon, no login.</p>
+        <h2>How to read the index</h2>
       </div>
       <div class="editorial-columns">
         <div>
-          <h3>We read the CDC</h3>
-          <p>The implemented index feeds are emergency-department visits, the Acute Respiratory Illness activity level and wastewater viral activity. Laboratory positivity is unavailable in live readings; illustrative samples can include it. The CDC's COVID-19 epidemic trend, where available, is shown beside a state's readings and never inside the index.</p>
+          <h3>What goes into a reading</h3>
+          <p>FluTrack uses available emergency-department visits, Acute Respiratory Illness activity levels and wastewater measurements. The signals under each reading show which sources contributed.</p>
         </div>
         <div>
-          <h3>We combine the signals</h3>
-          <p>Available signals are blended into a transparent 0–4 combined respiratory index. The trend compares the latest observation with the mean of up to three prior observations. <a href="/methodology/">See the method</a></p>
+          <h3>What the trend measures</h3>
+          <p>The index groups activity into five levels, from Minimal to Very High. The trend compares the latest observation with the mean of up to three prior observations of the same measure. <a href="/methodology/">See the method</a></p>
         </div>
         <div>
-          <h3>You get a plain answer</h3>
-          <p>State surveillance provides context, with its dates and coverage limits. Missing observations do not mean no illness, and sample data cannot describe current conditions.</p>
+          <h3>Which date to use</h3>
+          <p>The observation week tells you when activity was measured. Retrieval dates tell you when the feeds were downloaded. CDC’s separate COVID-19 model carries its own report and data-through dates when available.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section below-fold" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
+  <section class="section below-fold" id="sources" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
     <div class="container">
       <div class="section-head section-rule">
-        <h2>Implemented sources and unavailable feeds</h2>
-        <p class="text-secondary">A source contributes only where usable observations are available. The underlying signals above list the inputs for the selected reading.</p>
+        <h2>Data sources and availability</h2>
+        <p class="text-secondary">Reporting periods and coverage vary by source. The underlying signals above list the inputs for your selected area.</p>
       </div>
       <div class="source-ledger">
         ${sourceCard('Emergency department visits', 'NSSP', 'The share of ER visits for respiratory illness (flu, RSV, COVID-19), by state.')}
