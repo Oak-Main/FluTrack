@@ -183,6 +183,21 @@
   color-scheme: light dark;
 }
 
+/* Home uses a cool canvas around neutral data plates. The shared dark-theme
+   rules below take precedence for both explicit and system preferences. */
+:root:where(.home-palette) {
+  --bg: #e8f3ff;
+  --bg-elevated: #f4f9ff;
+  --bg-sunken: #b5cdff;
+  --surface: #fff;
+  --surface-2: #dcecfb;
+  --border: #b4c8dc;
+  --border-strong: #698198;
+  --text: #142e47;
+  --text-secondary: #344e66;
+  --text-muted: #40576c;
+}
+
 :root[data-theme='dark'],
 :root[data-theme='dark'] {
   --bg: #102126;

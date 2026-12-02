@@ -6,7 +6,7 @@
 .hero {
   position: relative;
   padding-block: clamp(var(--space-xl), 4.5vw, var(--space-3xl));
-  background: var(--bg-elevated);
+  background: linear-gradient(110deg, var(--bg-sunken), var(--bg) 62%, var(--bg-elevated));
 }
 .hero__bg {
   position: absolute;

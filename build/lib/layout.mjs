@@ -69,7 +69,7 @@ function head(page) {
   <meta name="description" content="${escapeHtml(desc)}">
   <meta name="author" content="${escapeHtml(site.publisher.name)}">
   <link rel="canonical" href="${escapeHtml(canonical)}">
-  <meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="${page.path === '/' ? '#e8f3ff' : '#f5f0e6'}" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#102126" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="${page.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
@@ -138,7 +138,7 @@ function footer() {
 
 export function layout(page) {
   const scripts = (page.scripts || []).map((src) => `<script type="module" src="${escapeHtml(scriptHref(src, site.assets))}"></script>`).join('\n  ');
-  return `<!doctype html><html lang="en"><head>${head(page)}</head><body${page.bodyClass ? ` class="${page.bodyClass}"` : ''}>
+  return `<!doctype html><html lang="en"${page.path === '/' ? ' class="home-palette"' : ''}><head>${head(page)}</head><body${page.bodyClass ? ` class="${page.bodyClass}"` : ''}>
   <a class="skip-link" href="#main">Skip to content</a>${header(page)}<main id="main" tabindex="-1">${page.body}</main>${footer()}<p class="visually-hidden" id="live-status" role="status" aria-live="polite"></p>
   <script type="module" src="${scriptHref('/assets/js/ui.js', site.assets)}"></script><script type="module" src="${scriptHref('/assets/js/alerts.js', site.assets)}"></script>${scripts}</body></html>`;
 }
