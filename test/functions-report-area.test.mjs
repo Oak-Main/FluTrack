@@ -12,7 +12,9 @@ let env;
 let realFetch;
 let turnstileOk;
 
-beforeEach(() => {
+beforeEach((t) => {
+  // Exercise the recorded CDC responses within their observation window.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-09T18:00:00Z') });
   env = { DB: d1(), OFFICIAL_CACHE: kv(), ASSETS: assets(), TURNSTILE_SECRET: 'secret', FEATURE_REPORT: 'true' };
   turnstileOk = true;
   realFetch = globalThis.fetch;

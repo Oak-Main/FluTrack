@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { generateSnapshot } from '../build/lib/snapshot.mjs';
 import { computeModel } from '../src/scripts/model.js';
 import { nationalSignals } from '../src/scripts/aggregate.js';
@@ -64,13 +65,12 @@ test('snapshot is deterministic (reproducible builds)', () => {
   assert.deepEqual(a.states.CA, b.states.CA);
 });
 
-test('scenario is honest for its own season stage', () => {
-  // The bundled snapshot must match the season stage it claims: off-season
-  // flu/RSV stay near the floor; in-season they climb but stay plausible.
-  const inSeason = /season/i.test(snap.scenario) && !/Off-season/.test(snap.scenario);
+test('the bundled sample is honest for its own season stage', () => {
+  const bundled = JSON.parse(readFileSync(new URL('../src/data/snapshot.json', import.meta.url), 'utf8'));
+  const inSeason = /season/i.test(bundled.scenario) && !/Off-season/.test(bundled.scenario);
   for (const st of states) {
-    const fluSeries = snap.states[st.abbr].pathogens.influenza.edPercentSeries;
-    const rsvSeries = snap.states[st.abbr].pathogens.rsv.edPercentSeries;
+    const fluSeries = bundled.states[st.abbr].pathogens.influenza.edPercentSeries;
+    const rsvSeries = bundled.states[st.abbr].pathogens.rsv.edPercentSeries;
     const flu = fluSeries.at(-1);
     const rsv = rsvSeries.at(-1);
     if (inSeason) {
