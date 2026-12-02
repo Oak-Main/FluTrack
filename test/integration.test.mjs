@@ -65,21 +65,24 @@ test('snapshot is deterministic (reproducible builds)', () => {
   assert.deepEqual(a.states.CA, b.states.CA);
 });
 
-test('the bundled sample is honest for its own season stage', () => {
-  const bundled = JSON.parse(readFileSync(new URL('../src/data/snapshot.json', import.meta.url), 'utf8'));
-  const inSeason = /season/i.test(bundled.scenario) && !/Off-season/.test(bundled.scenario);
-  for (const st of states) {
-    const fluSeries = bundled.states[st.abbr].pathogens.influenza.edPercentSeries;
-    const rsvSeries = bundled.states[st.abbr].pathogens.rsv.edPercentSeries;
-    const flu = fluSeries.at(-1);
-    const rsv = rsvSeries.at(-1);
-    if (inSeason) {
-      assert.ok(flu > 0.3 && flu < 3.5, `${st.abbr} flu in plausible early/mid-season band (${flu})`);
-      assert.ok(rsv > 0 && rsv < 2.5, `${st.abbr} rsv in plausible band (${rsv})`);
-      assert.ok(flu >= fluSeries[0], `${st.abbr} flu rising, not flat-lining out of season`);
-    } else {
-      assert.ok(flu < 1, `${st.abbr} flu minimal off-season`);
-      assert.ok(rsv < 1, `${st.abbr} rsv minimal off-season`);
+const bundled = JSON.parse(readFileSync(new URL('../src/data/snapshot.json', import.meta.url), 'utf8'));
+
+for (const [name, sample] of [['generated', snap], ['bundled', bundled]]) {
+  test(`the ${name} sample is honest for its own season stage`, () => {
+    const inSeason = /season/i.test(sample.scenario) && !/Off-season/.test(sample.scenario);
+    for (const st of states) {
+      const fluSeries = sample.states[st.abbr].pathogens.influenza.edPercentSeries;
+      const rsvSeries = sample.states[st.abbr].pathogens.rsv.edPercentSeries;
+      const flu = fluSeries.at(-1);
+      const rsv = rsvSeries.at(-1);
+      if (inSeason) {
+        assert.ok(flu > 0.3 && flu < 3.5, `${st.abbr} flu in plausible early/mid-season band (${flu})`);
+        assert.ok(rsv > 0 && rsv < 2.5, `${st.abbr} rsv in plausible band (${rsv})`);
+        assert.ok(flu >= fluSeries[0], `${st.abbr} flu rising, not flat-lining out of season`);
+      } else {
+        assert.ok(flu < 1, `${st.abbr} flu minimal off-season`);
+        assert.ok(rsv < 1, `${st.abbr} rsv minimal off-season`);
+      }
     }
-  }
-});
+  });
+}
