@@ -147,7 +147,10 @@ export function render(store, abbr) {
   // Home-only regions.
   setText('state-name', st.isNational ? 'the U.S.' : st.name);
   const link = document.querySelector('[data-region="state-link"]');
-  if (link) link.setAttribute('href', st.isNational ? '/states/' : `/state/${st.slug}/`);
+  if (link) {
+    link.setAttribute('href', st.isNational ? '/states/' : `/state/${st.slug}/`);
+    link.textContent = st.isNational ? 'Browse all state reports' : `Read the ${st.name} report`;
+  }
 
   // State-page "at a glance" regions.
   setRegion('glance-level', `<strong>${escapeText(model.label)}</strong>`);
@@ -283,7 +286,9 @@ function wirePicker(store, onChange) {
     const r = render(store, abbr);
     if (r) announceSelection(r.st, r.model);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('breakdown')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    const breakdown = document.getElementById('breakdown');
+    breakdown?.focus({ preventScroll: true });
+    breakdown?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
 
   form.addEventListener('submit', (e) => {

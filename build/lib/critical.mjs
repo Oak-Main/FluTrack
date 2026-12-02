@@ -19,8 +19,8 @@ const CRITICAL_CLASSES = new Set([
   'primary-nav', 'header-actions', 'theme-control', 'icon-btn', 'nav-toggle',
   'container', 'container--narrow', 'container--wide',
   // home hero + readout
-  'hero', 'hero__bg', 'hero__grid', 'hero__lead', 'hero__label', 'hero__question',
-  'hero__lede', 'hero__cta', 'hero__map', 'home-readout',
+  'hero', 'hero__bg', 'hero__grid', 'hero__lead', 'hero__question', 'hero__controls',
+  'hero__lede', 'hero__cta', 'hero__sources', 'home-readout', 'home-sections',
   'threat', 'threat__head', 'threat__label', 'threat__body', 'threat__readout',
   'threat__level', 'threat__meta', 'threat__gauge', 'threat__meter', 'threat__pip',
   'gauge', 'gauge__hub', 'gauge__needle', 'gauge__score', 'gauge__threshold',
@@ -34,7 +34,7 @@ const CRITICAL_CLASSES = new Set([
   // interior page mastheads that occupy the fold
   'page-header', 'page-header__bg', 'state-masthead', 'breadcrumbs', 'status-strip', 'status-strip__state', 'status-strip__level',
   'section', 'section--tight', 'section-head', 'section-rule',
-  // the report section sits directly under the hero on the home template
+  // county lookup form
   'report', 'report__grid', 'report__check', 'report__form', 'report__h', 'report__zip-row', 'report__zip', 'report__hp',
   // the desktop fold reaches these on the home template
   'trend-note', 'callout', 'callout--warn', 'callout__title', 'ad-slot', 'ad-slot__label',
