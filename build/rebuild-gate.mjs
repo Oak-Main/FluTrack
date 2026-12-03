@@ -8,7 +8,7 @@
 // $GITHUB_OUTPUT when present.   Usage: node build/rebuild-gate.mjs [--force]
 // ===========================================================================
 
-import { readFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -16,7 +16,7 @@ import { dirname, resolve } from 'node:path';
  * @param {{ built: object, deployed: object|null, force?: boolean }} input
  * @returns {{ deploy: boolean, reason: string }}
  */
-export function shouldDeploy({ built, deployed, force = false }) {
+export function shouldDeploy({ built, deployed, force = false, dailyConfirmed = true }) {
   if (built?.kind !== 'live') return { deploy: false, reason: `the preflight build is "${built?.kind}" data, not live — refusing to deploy it` };
   if (force) return { deploy: true, reason: 'forced by workflow input' };
   if (!deployed) return { deploy: true, reason: 'production snapshot could not be read' };
@@ -24,7 +24,11 @@ export function shouldDeploy({ built, deployed, force = false }) {
   if (String(built.weekEnding) > String(deployed.weekEnding)) {
     return { deploy: true, reason: `CDC week ${built.weekEnding} is newer than production's ${deployed.weekEnding}` };
   }
-  if (built.weekEnding === deployed.weekEnding && built.ingestCheckedAt &&
+  if (built.weekEnding === deployed.weekEnding && built.ingestCheckedAt === deployed.ingestCheckedAt &&
+      built.ingestOverdue && !deployed.ingestOverdue) {
+    return { deploy: true, reason: 'the last confirmed pull is overdue; publish its dated status' };
+  }
+  if (dailyConfirmed && built.weekEnding === deployed.weekEnding && built.ingestCheckedAt &&
       (!deployed.ingestCheckedAt || built.ingestCheckedAt > deployed.ingestCheckedAt)) {
     return { deploy: true, reason: `new daily CDC check at ${built.ingestCheckedAt} for the same observation week` };
   }
@@ -49,8 +53,15 @@ async function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const { site } = await import('./lib/site.mjs');
   const built = JSON.parse(readFileSync(resolve(root, 'dist/data/snapshot.json'), 'utf8'));
+  let dailyConfirmed = true;
   if (process.argv.includes('--scheduled')) {
-    assertCurrentScheduled(JSON.parse(readFileSync(resolve(root, 'dist/data/ingest-status.json'), 'utf8')));
+    const file = resolve(root, 'dist/data/ingest-status.json');
+    try {
+      assertCurrentScheduled(existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
+    } catch (error) {
+      console.warn(error.message);
+      dailyConfirmed = false;
+    }
   }
   let deployed = null;
   try {
@@ -59,7 +70,7 @@ async function main() {
   } catch {
     /* unreadable → deploy */
   }
-  const { deploy, reason } = shouldDeploy({ built, deployed, force: process.argv.includes('--force') });
+  const { deploy, reason } = shouldDeploy({ built, deployed, force: process.argv.includes('--force'), dailyConfirmed });
   console.log(`${deploy ? 'DEPLOY' : 'SKIP'}: ${reason}`);
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `deploy=${deploy}\nweek=${built.weekEnding}\nreason=${reason}\n`);

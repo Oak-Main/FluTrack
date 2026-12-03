@@ -31,9 +31,11 @@ test('latest admissions retain release, geography, missing values and published 
   assert.equal(publicIngest(health, now).stateAdmissions.CA.preliminary, false);
 });
 
-test('an incomplete, expired or unconfirmed pull cannot become a public daily check', () => {
+test('an old confirmation keeps its date and shows as overdue; incomplete pulls cannot supply a check', () => {
   const h = example();
-  assert.throws(() => publicIngest(h, now.getTime() + 3 * 86_400_000), /recent/);
+  const old = publicIngest(h, now.getTime() + 3 * 86_400_000);
+  assert.equal(old.checkedAt, checked);
+  assert.equal(old.overdue, true);
   delete h.last_confirmed.sources.nwss_wval;
   assert.throws(() => publicIngest(h, now), /nwss_wval/);
   h.last_confirmed.confirmed = false;
@@ -47,6 +49,9 @@ test('a same-week revision deploys; an earlier observation week cannot win on a 
   assert.equal(shouldDeploy({ built, deployed: prior }).deploy, true);
   assert.equal(shouldDeploy({ built, deployed: built }).deploy, false);
   assert.equal(shouldDeploy({ built, deployed: { ...prior, weekEnding: laterWeek } }).deploy, false);
+  assert.equal(shouldDeploy({ built: { ...built, weekEnding: laterWeek }, deployed: prior, dailyConfirmed: false }).deploy, true);
+  assert.equal(shouldDeploy({ built, deployed: prior, dailyConfirmed: false }).deploy, false);
+  assert.equal(shouldDeploy({ built: { ...built, ingestOverdue: true }, deployed: built, dailyConfirmed: false }).deploy, true);
 });
 
 test('scheduled publication needs the matching completed slot, including after UTC midnight', () => {
@@ -65,9 +70,12 @@ test('scheduled publication needs the matching completed slot, including after U
 test('public verification catches stale HTML and mismatched or absent JSON receipts', () => {
   const receipt = publicIngest(example(), now);
   const snapshot = { kind: 'live', weekEnding: week, ingestCheckedAt: checked };
-  const html = hospitalSection(receipt);
+  const header = `<div data-week="${week}"></div>`;
+  const html = header + hospitalSection(receipt);
   assert.equal(publicationMatches(snapshot, snapshot, receipt, html), true);
   assert.equal(publicationMatches(snapshot, snapshot, receipt, html.replace('<dd>240</dd>', '<dd>200</dd>')), false);
   assert.equal(publicationMatches(snapshot, { ...snapshot, ingestCheckedAt: '2026-12-02' }, receipt, html), false);
   assert.equal(publicationMatches(snapshot, snapshot, null, html), false);
+  const independent = { kind: 'live', weekEnding: week };
+  assert.equal(publicationMatches(independent, independent, null, header), true);
 });

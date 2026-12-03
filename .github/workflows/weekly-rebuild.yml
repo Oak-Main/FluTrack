@@ -97,4 +97,4 @@ jobs:
 
       - name: Verify the confirmed pull on flufollower.com
         if: ${{ !inputs.dry_run }}
-        run: node build/verify-daily-publication.mjs
+        run: node build/verify-daily-publication.mjs ${{ github.event_name == 'schedule' && '--scheduled' || '' }}

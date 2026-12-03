@@ -17,8 +17,8 @@ export function publicIngest(health, now = Date.now()) {
   const run = health?.last_confirmed;
   const checked = Date.parse(run?.finished_at);
   if (health?.worker !== 'flutrack-ingest' || run?.confirmed !== true ||
-      !Number.isFinite(checked) || checked > now + 60_000 || now - checked > 2 * DAY ||
-      !['scheduled', 'manual'].includes(run.trigger)) throw new Error('A recent confirmed CDC ingest is required');
+      !Number.isFinite(checked) || checked > Number(now) + 60_000 ||
+      !['scheduled', 'manual'].includes(run.trigger)) throw new Error('A valid confirmed CDC ingest is required');
   const sources = {};
   const releases = [];
   for (const [key, [label, dataset]] of Object.entries(FEEDS)) {
@@ -54,8 +54,10 @@ export function publicIngest(health, now = Date.now()) {
   const scheduledCheck = scheduled?.trigger === 'scheduled' ? {
     confirmed: scheduled.confirmed === true, scheduledFor: scheduled.scheduled_for, checkedAt: scheduled.finished_at,
   } : null;
+  const overdue = Number(now) - checked > 1.5 * DAY ||
+    (scheduledCheck?.confirmed === false && Date.parse(scheduledCheck.checkedAt) > checked);
   return { checkedAt: new Date(checked).toISOString(), trigger: run.trigger, scheduledFor: run.scheduled_for ?? null, scheduledCheck,
-    sources, nationalAdmissions: latestAdmissions(), stateAdmissions };
+    overdue, sources, nationalAdmissions: latestAdmissions(), stateAdmissions };
 }
 
 export async function fetchDailyIngest() {

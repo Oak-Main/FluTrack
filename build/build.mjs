@@ -434,10 +434,10 @@ async function main() {
     try {
       ctx.dailyIngest = await fetchDailyIngest();
       snapshot.ingestCheckedAt = ctx.dailyIngest.checkedAt;
+      snapshot.ingestOverdue = ctx.dailyIngest.overdue;
       log(`confirmed daily CDC ingest: ${ctx.dailyIngest.checkedAt}`);
     } catch (error) {
-      if (mode === 'require') throw error;
-      console.warn(`  ! daily CDC ingest unavailable: ${error.message}`);
+      console.warn(`  ! supplementary CDC receipt unavailable; keeping the independently verified observation snapshot: ${error.message}`);
     }
   }
 

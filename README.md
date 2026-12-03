@@ -122,8 +122,11 @@ attempt. `/health?day=YYYY-MM-DD` includes the scheduled receipt for that UTC
 day for 35 days, independently of subsequent manual pulls. Observation
 weeks are separate from the check date. At 20:47 UTC the daily Pages workflow
 (`.github/workflows/weekly-rebuild.yml`) requires a live build and that day's
-scheduled receipt, checks the site, and calls the production hook for a newer
-week or a newly confirmed pull. It then verifies the resulting receipts and
+scheduled receipt for a same-week refresh, checks the site, and calls the
+production hook for a newer week or a newly confirmed pull. An independent
+observation week can still publish when a supplemental feed is late. The last
+full pull retains its timestamp, and an overdue check is labeled. The workflow
+then verifies the scheduled receipt and
 hospital figures on flufollower.com. Manual dispatch supports a dry run or
 an explicit rebuild. The homepage and `/data/ingest-status.json` share one receipt.
 

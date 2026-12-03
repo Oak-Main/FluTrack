@@ -26,7 +26,7 @@ export default function home(ctx) {
         <div class="hero__lead">
           <h1 class="hero__question" id="home-title">Respiratory activity by state</h1>
           <p class="lede hero__lede">Explore weekly CDC observations for flu, RSV and COVID-19 in your state or across the U.S.</p>
-          ${ctx.dailyIngest ? `<p class="daily-stamp">Last daily CDC check · ${checkedTime(ctx.dailyIngest)}</p>` : ''}
+          ${ctx.dailyIngest ? `<p class="daily-stamp">Last confirmed CDC check · ${checkedTime(ctx.dailyIngest)}. ${ctx.dailyIngest.overdue ? 'A newer full check is overdue.' : 'Checked daily.'}</p>` : ''}
           <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/">
             <label for="state-select">State or national overview</label>
             <div class="hero__controls">
