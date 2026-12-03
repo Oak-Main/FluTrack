@@ -1,31 +1,29 @@
-name: Weekly CDC rebuild
+name: Daily CDC rebuild
 
 # Pages are pre-rendered from the live CDC feed at build time
 # (build/lib/live-snapshot.mjs), so a production build is what moves the data
-# that crawlers and first-paint visitors see. CDC publishes on Fridays for the
-# week ending the previous Saturday; this runs Saturday morning (US), and again
-# Monday to catch a holiday-delayed publish.
+# that crawlers and first-paint visitors see. Run after the daily CDC Worker
+# and publish revisions even when the observation week stays the same.
 #
 # The preflight build uses LIVE_PRERENDER=require and fails red if the feed is
-# down or stale, leaving last week's live deploy in place. It deploys only when
-# the feed carries a newer week than production (build/rebuild-gate.mjs), by
+# down or stale, leaving the last live deploy in place. A new observation week
+# or confirmed ingest receipt triggers a rebuild (build/rebuild-gate.mjs), by
 # POSTing a Cloudflare Pages deploy hook. That hook starts a Cloudflare build,
 # and that build honours the Pages project's own LIVE_PRERENDER, which defaults
-# to auto: set it to require in wrangler.toml (see README "Weekly data refresh";
+# to auto: set it to require in wrangler.toml (see README "Daily data refresh";
 # the dashboard shows variables read-only now that wrangler.toml manages the
 # project), or a feed hiccup during the deploy can ship sample data. build/staleness-alarm.mjs reports it the next day either way.
 #
 # dry_run runs everything except the POST, so the whole chain can be proven on a
 # fresh runner without touching production.
 #
-# One-time setup — see README "Weekly data refresh": Cloudflare Pages →
+# One-time setup — see README "Daily data refresh": Cloudflare Pages →
 # flufollower → Settings → Builds → Deploy hooks → add a hook on branch `main`,
 # then save its URL as the repository secret CF_PAGES_DEPLOY_HOOK.
 
 on:
   schedule:
-    - cron: '17 14 * * 6' # Saturday 14:17 UTC
-    - cron: '17 14 * * 1' # Monday 14:17 UTC (catch-up)
+    - cron: '47 20 * * *' # daily, 30 minutes after the 20:17 UTC CDC pull
   workflow_dispatch:
     inputs:
       force:
@@ -47,7 +45,7 @@ concurrency:
 jobs:
   rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -68,7 +66,7 @@ jobs:
 
       - name: Compare with production
         id: gate
-        run: node build/rebuild-gate.mjs ${{ inputs.force && '--force' || '' }}
+        run: node build/rebuild-gate.mjs ${{ inputs.force && '--force' || '' }} ${{ github.event_name == 'schedule' && '--scheduled' || '' }}
 
       - name: Trigger Cloudflare Pages production build
         if: steps.gate.outputs.deploy == 'true' && !inputs.dry_run
@@ -96,3 +94,7 @@ jobs:
         env:
           REASON: ${{ steps.gate.outputs.reason }}
         run: echo "No rebuild needed — $REASON." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the confirmed pull on flufollower.com
+        if: ${{ !inputs.dry_run }}
+        run: node build/verify-daily-publication.mjs ${{ github.event_name == 'schedule' && '--scheduled' || '' }}

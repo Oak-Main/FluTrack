@@ -10,7 +10,7 @@ compatibility_flags = ["enable_ctx_exports"]
 workers_dev = true
 
 [triggers]
-crons = ["0 18 * * 3", "0 18 * * 5", "0 8 * * *"]
+crons = ["17 20 * * *", "0 8 * * *"]
 
 # A full pull parses ~30k wastewater rows; allow more than the 30 s default.
 [limits]

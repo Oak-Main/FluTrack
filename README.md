@@ -14,10 +14,10 @@ The 2025–26 "quad-demic" left consumers wanting a fast, local, jargon-free rea
 
 ## Architecture at a glance
 
-FluTrack is a **static site** (Cloudflare Pages-ready) with **zero runtime dependencies** and a tiny custom build. CDC data is fetched **at build time** and baked into every page, and production is rebuilt weekly when CDC publishes — so crawlers and first-paint visitors see the current week, not a placeholder. A bundled sample snapshot is the clearly-labeled fallback when the feed is down.
+FluTrack is a **static site** on Cloudflare Pages with **zero runtime dependencies**. The daily production build renders verified CDC observations and their reporting weeks in the initial HTML. The homepage and state reports also use the standalone Worker's confirmed, dated admissions data. Offline and preview builds can use a labeled sample snapshot.
 
 ```
-Build (weekly) ──▶ CDC Socrata (via the ingest worker's warm copies, public domain)
+Build (daily) ──▶ CDC Socrata (via the ingest worker's warm copies, public domain)
    └─ every page + /data/snapshot.json pre-rendered from live data (sample fallback)
 Browser ──▶ /data/snapshot.json (the build's own data; instant first paint + offline)
    └─ live refresh only if the shipped data is sample or ≥ 13 days old
@@ -38,7 +38,7 @@ Browser ──▶ /data/snapshot.json (the build's own data; instant first paint
 | CSP reports | `functions/api/csp-report.js` | First-party collector for CSP violation reports. |
 | Check your area | `functions/api/area.js`, `functions/api/official.js` | Official-first county/state payload; `/api/official` is CORS-open. Shared logic in `src/server/`. |
 | Symptom reports | `functions/api/report.js`, `src/scripts/report-*.js` | Anonymous, Turnstile-gated, rate-limited reports into D1; community counts suppressed below 5. |
-| Ingest Worker | `workers/ingest/` | `flutrack-ingest`: Wed/Fri CDC pulls into D1 + KV, daily salt rotation / 90-day purge / aggregates. |
+| Ingest Worker | `workers/ingest/` | `flutrack-ingest`: daily CDC pulls into D1 and KV, daily salt rotation, 90-day purge and aggregates. |
 | Globe | `src/scripts/globe.js` | Lazy canvas globe after the result card, ≤ 45 KB gzipped (checked by `build/check.mjs`). |
 
 Because the render functions are imported by **both** the Node build (static output) and the browser (live re-render), the server-rendered and hydrated markup are byte-identical — no flicker, no hydration mismatch.
@@ -114,15 +114,21 @@ takeaways block disagrees with the data actually shipped. In the browser,
 data or ≥ 13 days old (a newer CDC week may exist) — otherwise the pre-render
 already is the newest week.
 
-### Weekly data refresh
+### Daily data refresh
 
-Because the data is baked in at build time, a build is what refreshes it.
-`.github/workflows/weekly-rebuild.yml` runs every Saturday (CDC publishes on
-Fridays) and Monday (catch-up for holiday weeks): it builds with
-`LIVE_PRERENDER=require`, runs QA, and — only if the feed carries a newer CDC
-week than production serves — POSTs a Cloudflare Pages deploy hook. It never
-deploys sample data. Run it on demand from the Actions tab (`force` rebuilds
-even when production is current).
+The standalone Worker checks six CDC feeds daily at 20:17 UTC. Its public
+`/health` records the last attempt, last completed full pull and last scheduled
+attempt. `/health?day=YYYY-MM-DD` includes the scheduled receipt for that UTC
+day for 35 days, independently of subsequent manual pulls. Observation
+weeks are separate from the check date. At 20:47 UTC the daily Pages workflow
+(`.github/workflows/weekly-rebuild.yml`) requires a live build and that day's
+scheduled receipt for a same-week refresh, checks the site, and calls the
+production hook for a newer week or a newly confirmed pull. An independent
+observation week can still publish when a supplemental feed is late. The last
+full pull retains its timestamp, and an overdue check is labeled. The workflow
+then verifies the scheduled receipt and
+hospital figures on flufollower.com. Manual dispatch supports a dry run or
+an explicit rebuild. The homepage and `/data/ingest-status.json` share one receipt.
 
 **One-time setup (two steps):**
 

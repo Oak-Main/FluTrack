@@ -112,6 +112,27 @@
 .section-head { max-width: 43rem; margin-bottom: var(--space-xl); }
 .section-head .text-secondary { margin-top: var(--space-xs); }
 .section-rule { border-top: 2px solid var(--text); padding-top: var(--space-md); }
+.daily-stamp { margin-top: var(--space-sm); color: var(--text-secondary); font-size: var(--step--1); }
+.admission-period { margin-block: calc(-1 * var(--space-sm)) var(--space-md); color: var(--text-secondary); }
+.hospital-report { background: var(--bg-elevated); }
+.admission-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-block: 1px solid var(--border-strong); background: var(--surface); }
+.admission-totals > div { padding: var(--space-lg); }
+.admission-totals > div + div { border-inline-start: 1px solid var(--border); }
+.admission-totals dt { font-weight: var(--weight-semibold); color: var(--text-secondary); }
+.admission-totals dd { margin: var(--space-sm) 0 0; font: var(--weight-semibold) var(--step-3)/1.1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+.admission-totals small { font: var(--step-0)/1.4 var(--font-sans); }
+.hospital-caption, .daily-coverage p { margin: var(--space-md) 0; max-width: 64ch; color: var(--text-secondary); }
+.daily-coverage { margin-top: var(--space-xl); border-top: 1px solid var(--border); }
+.daily-coverage summary { padding-block: var(--space-md); color: var(--link); font-weight: var(--weight-semibold); cursor: pointer; }
+.daily-coverage table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+.daily-coverage th, .daily-coverage td { padding: var(--space-sm); border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+@media (max-width: 36rem) {
+  .admission-totals { grid-template-columns: 1fr; }
+  .admission-totals > div { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-sm) var(--space-md); }
+  .admission-totals > div + div { border-inline-start: 0; border-block-start: 1px solid var(--border); }
+  .admission-totals dd { margin: 0; }
+  .daily-coverage th, .daily-coverage td { padding-inline: var(--space-xs); }
+}
 .editorial-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--text); border-bottom: 1px solid var(--border-strong); }
 .editorial-columns > * { padding: var(--space-md) var(--space-lg) var(--space-lg); border-right: 1px solid var(--border); }
 .editorial-columns > *:first-child { padding-left: 0; }

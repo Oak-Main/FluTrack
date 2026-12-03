@@ -4,6 +4,7 @@ import {
   normalizeNsspEd,
   normalizeNsspAri,
   normalizeNhsn,
+  nationalAdmissions,
   normalizeNwssWval,
   normalizeNwssSite,
   normalizeDelphiFluview,
@@ -188,6 +189,7 @@ test('last-good retention: a failed pull leaves the previous week in D1 and in t
   assert.equal(env.DB.q('SELECT COUNT(*) AS n FROM official_snapshots')[0].n, 2, 'nothing deleted or overwritten');
   const doc = JSON.parse(env.OFFICIAL_CACHE.store.get('official:state:CA'));
   assert.equal(doc.sources.nhsn_levels.week_ending, '2026-09-26');
+  assert.ok(summary.kv_failed.includes('AK'), 'an empty jurisdiction document cannot confirm a complete rebuild');
   assert.equal(env.OFFICIAL_CACHE.ttl.get('official:state:CA'), OFFICIAL_TTL_SECONDS);
   assert.ok(JSON.parse(env.OFFICIAL_CACHE.store.get('ingest:last')).finished_at);
 });
@@ -255,15 +257,94 @@ test('manual endpoints require the INGEST_TOKEN bearer token', async () => {
   assert.equal(await authorized(post('__ingest', 'secret'), {}), false, 'no token configured → locked');
   const health = await worker.fetch(new Request('https://flutrack-ingest.example/health'), env);
   assert.equal(health.status, 200);
+  assert.equal((await worker.fetch(new Request('https://example.test/health?day=2026-02-31'), env)).status, 400);
 });
 
-test('crons dispatch: pulls on Wed/Fri 18:00, maintenance at 08:00', async () => {
+test('national admissions use one CDC USA row for the same week, preserving missing counts and zero', () => {
+  const usa = { jurisdiction: 'USA', weekendingdate: '2026-10-03', totalconfflunewadm: '234.0', totalconfc19newadm: '0', totalconfrsvnewadm: '' };
+  const local = { ...usa, jurisdiction: 'CA', totalconfflunewadm: '42' };
+  assert.deepEqual(nationalAdmissions([local, usa], '2026-10-03'), { influenza: 234, covid: 0, rsv: null });
+  assert.equal(nationalAdmissions([usa], '2026-09-26'), null);
+  assert.equal(nationalAdmissions([local], '2026-10-03'), null);
+  assert.equal(nationalAdmissions([usa, usa], '2026-10-03'), null);
+});
+
+test('old geographies cannot validate a thin newest week or replace the last confirmed receipt', async () => {
+  const def = sourceDefs(NOW).find((d) => d.key === 'nssp_ari');
+  const rows = fixture('f3zz-zga5');
+  const thin = await runSource(def, { now: NOW, fetchImpl: async () => Response.json([...rows, { ...rows[0], geography: 'CA', week_end: '2026-10-09', label: 'Low' }]) });
+  assert.equal(thin.ok, false);
+  assert.match(thin.reason, /latest week/);
+  const env = { DB: d1(), OFFICIAL_CACHE: kv() };
+  await env.OFFICIAL_CACHE.put('ingest:last-confirmed', '{"finished_at":"previous"}');
+  const failed = await runIngest(env, { now: NOW, fetchImpl: async (url) =>
+    url.includes('f3zz-zga5') ? Response.json(rows) : new Response('unavailable', { status: 503 }) });
+  assert.equal(failed.sources.nssp_ari.ok, true);
+  assert.equal(failed.sources.nwss_wval.ok, false);
+  assert.equal(failed.confirmed, false);
+  const health = await (await worker.fetch(new Request('https://example.test/health'), env)).json();
+  assert.equal(health.last_run.confirmed, false);
+  assert.equal(health.last_confirmed.finished_at, 'previous');
+  const filtered = await runIngest(env, { only: ['nssp_ari'], now: NOW, fetchImpl: async () => Response.json(rows) });
+  assert.equal(filtered.sources.nssp_ari.ok, true);
+  assert.equal(filtered.confirmed, false);
+});
+
+test('midweek optional site samples may belong to the current Saturday bucket', async () => {
+  const source = sourceDefs(NOW, { NWSS_SITE: 'true' }).find((d) => d.key === 'nwss_site');
+  const raw = { source: 'CDC', county_fips: '06001', pcr_target: 'fluav', pcr_target_avg_conc: '2', sample_collect_date: '2026-10-09' };
+  const pull = (sample) => runSource({ ...source, minGeos: 1 }, { now: NOW, fetchImpl: async () => Response.json([sample]) });
+  const accepted = await pull(raw);
+  assert.equal(accepted.ok, true);
+  assert.equal(accepted.latestWeek, '2026-10-10');
+  assert.equal((await pull({ ...raw, sample_collect_date: '2026-10-15' })).ok, false);
+  const previous = { ...raw, sample_collect_date: '2026-10-02' };
+  const partial = await runSource({ ...source, minGeos: 2 }, { now: NOW,
+    fetchImpl: async () => Response.json([raw, previous, { ...previous, county_fips: '06003' }]) });
+  assert.equal(partial.latestWeek, '2026-10-03');
+  assert.equal(partial.latestGeos, 2);
+  assert.ok(partial.rows.every((r) => r.week_ending === '2026-10-03'));
+});
+
+test('overlapping writers cannot fetch or replace a receipt; an expired ingest lease can be reclaimed', async () => {
+  const db = d1();
+  const env = { DB: db, OFFICIAL_CACHE: kv() };
+  await db.prepare('INSERT INTO ingest_lease VALUES (1, ?, ?)').bind('other', Date.now() + 60_000).run();
+  let calls = 0;
+  const options = { now: NOW, fetchImpl: async () => { calls++; return new Response('down', { status: 503 }); } };
+  assert.equal((await runIngest(env, options)).busy, true);
+  assert.equal(calls, 0);
+  assert.equal(await env.OFFICIAL_CACHE.get('ingest:last'), null);
+  await db.prepare('UPDATE ingest_lease SET expires_at=0 WHERE id=1').run();
+  assert.equal((await runIngest(env, options)).confirmed, false);
+  assert.equal(calls, 6);
+  assert.equal(await db.prepare('SELECT owner FROM ingest_lease').first(), null);
+});
+
+test('daily CDC and maintenance crons dispatch independently; an unknown cron is ignored', async () => {
   const seen = [];
   const ctx = { waitUntil: (p) => seen.push(p) };
   await worker.scheduled({ cron: '0 8 * * *' }, { OFFICIAL_CACHE: kv() }, ctx);
   await worker.scheduled({ cron: '17 3 * * *' }, {}, ctx);
   assert.equal(seen.length, 1, 'unknown crons do nothing');
   await Promise.all(seen);
+  const pending = [];
+  const env = { OFFICIAL_CACHE: kv() };
+  const { mock } = await import('node:test');
+  const network = mock.method(globalThis, 'fetch', async () => new Response('offline', { status: 503 }));
+  try {
+    await worker.scheduled({ cron: '17 20 * * *', scheduledTime: NOW.getTime() }, env, { waitUntil: (p) => pending.push(p) });
+    assert.equal(pending.length, 1);
+    await assert.rejects(pending[0], /incomplete/);
+    const receipt = await env.OFFICIAL_CACHE.get('ingest:last', 'json');
+    assert.equal(receipt.trigger, 'scheduled');
+    assert.equal(receipt.scheduled_for, AT);
+    assert.equal(receipt.confirmed, false);
+    const history = await (await worker.fetch(new Request('https://example.test/health?day=2026-10-09'), env)).json();
+    assert.deepEqual(history.scheduled_run, receipt);
+  } finally {
+    network.mock.restore();
+  }
 });
 
 // --- Daily maintenance ----------------------------------------------------- //

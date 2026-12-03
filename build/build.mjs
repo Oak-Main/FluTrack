@@ -40,6 +40,7 @@ import * as partials from './lib/partials.mjs';
 import { generateSnapshot } from './lib/snapshot.mjs';
 import { resolveSnapshot, resolveLivePrerenderMode } from './lib/live-snapshot.mjs';
 import { resolveEpidemicTrend, planEpidemicTrend, publicEpidemicTrend } from './lib/epidemic-trend.mjs';
+import { fetchDailyIngest } from './lib/daily-ingest.mjs';
 import { assetFiles, manifest, icoFromPng, stateOgSvg } from './lib/assets.mjs';
 import { extractCritical } from './lib/critical.mjs';
 import { shardCrosswalk } from '../src/server/zip-lookup.js';
@@ -429,6 +430,16 @@ async function main() {
   if (live) log(`data: LIVE CDC pre-render — ${reason}`);
   else console.warn(`  ! data: SAMPLE fallback — pages will say "Sample data" (${reason})`);
   const ctx = buildContext(snapshot);
+  if (live) {
+    try {
+      ctx.dailyIngest = await fetchDailyIngest();
+      snapshot.ingestCheckedAt = ctx.dailyIngest.checkedAt;
+      snapshot.ingestOverdue = ctx.dailyIngest.overdue;
+      log(`confirmed daily CDC ingest: ${ctx.dailyIngest.checkedAt}`);
+    } catch (error) {
+      console.warn(`  ! supplementary CDC receipt unavailable; keeping the independently verified observation snapshot: ${error.message}`);
+    }
+  }
 
   // CDC's COVID-19 epidemic-trend (Rt) categories. Never fatal: any failure to
   // fetch or validate them simply omits the block, and a sample-data build
@@ -458,6 +469,7 @@ async function main() {
   copyScripts();
   writeServiceWorker();
   writeAssets(snapshot);
+  if (ctx.dailyIngest) writeFileSync(join(dist, 'data/ingest-status.json'), JSON.stringify(ctx.dailyIngest));
   writeEpidemicTrend(ctx.epidemicTrend);
   log('assets, styles, scripts and service worker written');
 

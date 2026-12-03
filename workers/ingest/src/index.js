@@ -2,11 +2,10 @@
 // flutrack-ingest — the Worker that owns FluTrack's Cron Triggers.
 // (Pages Functions cannot run crons, so this is the one standalone Worker.)
 //
-//   "0 18 * * 3"  Wednesday official pull (NSSP, NHSN preliminary)
-//   "0 18 * * 5"  Friday official pull (NWSS, NHSN, FluView)
+//   "17 20 * * *" daily official pull
 //   "0 8 * * *"   salt rotation, 90-day purge, anomaly checks, aggregates
 //
-// Both pull crons run every source; each source fails independently and a
+// The daily pull runs every enabled source; each source fails independently and a
 // failed or thin pull writes nothing (D1 keeps the last good week).
 //
 // After a pull, KV documents are rebuilt one state per invocation through the
@@ -29,9 +28,11 @@ import { officialKey, OFFICIAL_TTL_SECONDS } from '../../../src/server/sources.j
 import { states } from '../../../src/scripts/states-data.js';
 import { COUNTY_NAMES } from '../../../src/server/county-names.js';
 
-const PULL_CRONS = new Set(['0 18 * * 3', '0 18 * * 5']);
+const PULL_CRON = '17 20 * * *';
 const MAINTENANCE_CRON = '0 8 * * *';
 const LAST_RUN_KEY = 'ingest:last';
+const CONFIRMED_KEY = 'ingest:last-confirmed';
+const LAST_SCHEDULED_KEY = 'ingest:last-scheduled';
 
 const COUNTIES_BY_STATE = (() => {
   const m = new Map();
@@ -99,7 +100,15 @@ export function loopback(env, ctx) {
 async function fanOutKv(env, now, ctx) {
   const abbrs = states.map((s) => s.abbr);
   const self = loopback(env, ctx);
-  if (!self) return { kv_docs: await writeKvForStates(env, abbrs, now) };
+  const writeState = async (abbr) => {
+    if (!self) return writeKvForStates(env, [abbr], now);
+    const res = await self.fetch('https://flutrack-ingest/__kv', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.INGEST_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ states: [abbr] }),
+    });
+    return res.ok ? (await res.json()).written : 0;
+  };
   let docs = 0;
   const failed = [];
   const queue = [...abbrs];
@@ -107,46 +116,97 @@ async function fanOutKv(env, now, ctx) {
     while (queue.length) {
       const abbr = queue.shift();
       try {
-        const res = await self.fetch('https://flutrack-ingest/__kv', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${env.INGEST_TOKEN}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ states: [abbr] }),
-        });
-        const body = await res.json().catch(() => ({}));
-        if (res.ok) docs += body.written || 0;
+        const written = await writeState(abbr);
+        if (Number.isInteger(written) && written > 0) docs += written;
         else failed.push(abbr);
       } catch (e) {
         failed.push(abbr);
       }
     }
   };
-  await Promise.all(Array.from({ length: 6 }, worker));
+  await Promise.all(Array.from({ length: self ? 6 : 1 }, worker));
   return { kv_docs: docs, kv_failed: failed };
 }
 
-export async function runIngest(env, { only = null, fetchImpl = fetch, now = new Date(), ctx = null } = {}) {
+export async function runIngest(env, options = {}) {
+  if (!env.DB) return pullAndStore(env, options);
+  const owner = crypto.randomUUID();
+  // Expire abandoned leases well after a normal pull. A cron briefly waits
+  // for an operator's earlier pull; overlapping manual calls can retry.
+  const deadline = Date.now() + (options.scheduledTime == null ? 0 : 120_000);
+  do {
+    const now = Date.now();
+    const lock = await env.DB.prepare(
+      'INSERT INTO ingest_lease(id, owner, expires_at) VALUES(1, ?, ?) ' +
+      'ON CONFLICT(id) DO UPDATE SET owner=excluded.owner, expires_at=excluded.expires_at WHERE ingest_lease.expires_at <= ?'
+    ).bind(owner, now + 30 * 60_000, now).run();
+    if (lock.meta.changes === 1) {
+      try {
+        return await pullAndStore(env, options);
+      } finally {
+        await env.DB.prepare('DELETE FROM ingest_lease WHERE id=1 AND owner=?').bind(owner).run();
+      }
+    }
+    if (Date.now() >= deadline) break;
+    await new Promise((resume) => setTimeout(resume, 10_000));
+  } while (Date.now() <= deadline);
+  const stamp = new Date().toISOString();
+  const busy = { confirmed: false, busy: true, started_at: stamp, finished_at: stamp,
+    trigger: options.scheduledTime == null ? 'manual' : 'scheduled',
+    scheduled_for: options.scheduledTime == null ? null : new Date(options.scheduledTime).toISOString(), sources: {}, rows: 0 };
+  if (busy.scheduled_for) await saveReceipt(env, busy);
+  return busy;
+}
+
+async function pullAndStore(env, { only = null, fetchImpl = fetch, now = new Date(), ctx = null, scheduledTime = null } = {}) {
   const defs = sourceDefs(now, env).filter((d) => !only || only.includes(d.key));
   const results = await Promise.all(defs.map((d) => runSource(d, { env, fetchImpl, now })));
   const good = results.filter((r) => r.ok);
   const rows = good.flatMap((r) => r.rows);
   const summary = {
     started_at: now.toISOString(),
-    sources: Object.fromEntries(results.map((r) => [r.key, { ok: r.ok, geos: r.geos, detail: r.reason }])),
+    trigger: scheduledTime == null ? 'manual' : 'scheduled',
+    scheduled_for: scheduledTime == null ? null : new Date(scheduledTime).toISOString(),
+    sources: Object.fromEntries(results.map((r) => [r.key, {
+      ok: r.ok, geos: r.geos, detail: r.reason, latest_week: r.latestWeek ?? null,
+      latest_geos: r.latestGeos ?? 0, ...r.admissions,
+    }])),
     rows: rows.length,
   };
-  if (rows.length && env.DB) {
-    summary.statements = await upsertOfficial(env.DB, rows);
+  try {
+    if (rows.length && env.DB) summary.statements = await upsertOfficial(env.DB, rows);
+    if (env.DB && env.OFFICIAL_CACHE) Object.assign(summary, await fanOutKv(env, now, ctx));
+  } catch (error) {
+    console.error('Official storage update failed', error.message);
+    summary.storage_error = true;
   }
-  if (env.DB && env.OFFICIAL_CACHE) Object.assign(summary, await fanOutKv(env, now, ctx));
   summary.finished_at = new Date().toISOString();
-  if (env.OFFICIAL_CACHE) await env.OFFICIAL_CACHE.put(LAST_RUN_KEY, JSON.stringify(summary));
+  summary.confirmed = !only && good.length === defs.length && !!summary.statements && summary.kv_docs > 0 &&
+    !summary.kv_failed?.length && !summary.storage_error;
+  await saveReceipt(env, summary);
   return summary;
+}
+
+async function saveReceipt(env, summary) {
+  if (env.OFFICIAL_CACHE) {
+    const receipt = JSON.stringify(summary);
+    await env.OFFICIAL_CACHE.put(LAST_RUN_KEY, receipt);
+    if (summary.confirmed) await env.OFFICIAL_CACHE.put(CONFIRMED_KEY, receipt);
+    if (summary.scheduled_for) {
+      const day = summary.scheduled_for.slice(0, 10);
+      await env.OFFICIAL_CACHE.put(`ingest:scheduled:${day}`, receipt, { expirationTtl: 35 * 86400 });
+      await env.OFFICIAL_CACHE.put(LAST_SCHEDULED_KEY, receipt);
+    }
+  }
 }
 
 export default {
   async scheduled(event, env, ctx) {
-    if (PULL_CRONS.has(event.cron)) {
-      ctx.waitUntil(runIngest(env, { ctx }).then((s) => console.log('ingest', JSON.stringify(s.sources))));
+    if (event.cron === PULL_CRON) {
+      ctx.waitUntil(runIngest(env, { ctx, scheduledTime: event.scheduledTime }).then((s) => {
+        console.log('ingest', JSON.stringify({ confirmed: s.confirmed, rows: s.rows, kv_docs: s.kv_docs, kv_failed: s.kv_failed }));
+        if (!s.confirmed) throw new Error('Daily CDC ingest incomplete; see /health');
+      }));
     } else if (event.cron === MAINTENANCE_CRON) {
       ctx.waitUntil(dailyMaintenance(env).then((s) => console.log('maintenance', JSON.stringify(s))));
     }
@@ -155,8 +215,16 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/health') {
-      const last = env.OFFICIAL_CACHE ? await env.OFFICIAL_CACHE.get(LAST_RUN_KEY, 'json') : null;
-      return json({ ok: true, worker: 'flutrack-ingest', last_run: last });
+      const day = url.searchParams.get('day');
+      if (day !== null) {
+        const date = new Date(`${day}T00:00:00Z`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
+          return json({ error: 'invalid_day' }, 400);
+        }
+      }
+      const keys = [LAST_RUN_KEY, CONFIRMED_KEY, day ? `ingest:scheduled:${day}` : LAST_SCHEDULED_KEY];
+      const [last, confirmed, scheduled] = await Promise.all(keys.map((key) => env.OFFICIAL_CACHE?.get(key, 'json')));
+      return json({ ok: true, worker: 'flutrack-ingest', last_run: last ?? null, last_confirmed: confirmed ?? null, scheduled_run: scheduled ?? null });
     }
     if (request.method !== 'POST' || !url.pathname.startsWith('/__')) return json({ error: 'not_found' }, 404);
     if (!(await authorized(request, env))) return json({ error: 'unauthorized' }, 401);
@@ -164,7 +232,8 @@ export default {
     switch (url.pathname) {
       case '/__ingest': {
         const only = url.searchParams.get('only')?.split(',').filter(Boolean) || null;
-        return json(await runIngest(env, { only, ctx }));
+        const result = await runIngest(env, { only, ctx });
+        return json(result, result.busy ? 409 : 200);
       }
       case '/__kv': {
         const body = await request.json().catch(() => ({}));

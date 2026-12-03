@@ -9,6 +9,8 @@ import {
   normalizeNsspEd,
   normalizeNsspAri,
   normalizeNhsn,
+  nationalAdmissions,
+  weekEndingSaturday,
   normalizeNwssWval,
   normalizeNwssSite,
   normalizeDelphiFluview,
@@ -50,7 +52,7 @@ export function sourceDefs(now = new Date(), env = {}) {
     },
     {
       key: 'nssp_ari',
-      url: socrataUrl('f3zz-zga5', { $select: 'week_end,geography,label', $limit: 500 }),
+      url: socrataUrl('f3zz-zga5', { $select: 'week_end,geography,label', $where: `week_end >= '${sinceTs}'`, $order: 'week_end DESC', $limit: 5000 }),
       normalize: (rows, at) => normalizeNsspAri(rows, at),
       minGeos: 25,
     },
@@ -104,7 +106,7 @@ export function sourceDefs(now = new Date(), env = {}) {
       key: 'nwss_site',
       url: socrataUrl('ymmh-divb', {
         $select: 'source,county_fips,pcr_target,pcr_target_avg_conc,sample_collect_date',
-        $where: `sample_collect_date >= '${since}' AND pcr_target = 'fluav'`,
+        $where: `sample_collect_date >= '${since}' AND sample_collect_date <= '${isoDay(now)}' AND pcr_target = 'fluav'`,
         $order: 'sample_collect_date DESC',
         $limit: 100000,
       }),
@@ -168,12 +170,39 @@ export async function runSource(def, { env = {}, fetchImpl = fetch, now = new Da
     } else if (!Array.isArray(payload)) {
       return { key: def.key, ok: false, rows: [], geos: 0, reason: 'not a row array' };
     }
-    const rows = def.normalize(payload, fetchedAt);
+    let rows = def.normalize(payload, fetchedAt);
     const geos = new Set(rows.map((r) => r.geo_id)).size;
     if (geos < (def.minGeos || 1)) {
       return { key: def.key, ok: false, rows: [], geos, reason: `only ${geos} geographies (minimum ${def.minGeos})` };
     }
-    return { key: def.key, ok: true, rows, geos, reason: `${rows.length} rows, ${geos} geographies` };
+    const today = isoDay(now);
+    const weeklyBuckets = ['nwss_site', 'delphi_ili'].includes(def.key);
+    const latestAllowed = weeklyBuckets ? weekEndingSaturday(today) : today;
+    const geographies = new Map();
+    for (const r of rows) {
+      if (!geographies.has(r.week_ending)) geographies.set(r.week_ending, new Set());
+      geographies.get(r.week_ending).add(r.geo_id);
+    }
+    const weeks = [...geographies.keys()].sort();
+    let latestWeek = weeks.at(-1);
+    if (weeklyBuckets && latestWeek === latestAllowed && latestWeek > today && geographies.get(latestWeek).size < def.minGeos) {
+      rows = rows.filter((r) => r.week_ending !== latestWeek);
+      latestWeek = weeks.at(-2);
+    }
+    const latestGeos = geographies.get(latestWeek)?.size || 0;
+    if (latestGeos < (def.minGeos || 1) || latestWeek < sinceDay(now, 3) || latestWeek > latestAllowed) {
+      return { key: def.key, ok: false, rows: [], geos, reason: `latest week ${latestWeek} has ${latestGeos} geographies (minimum ${def.minGeos}) or falls outside the 21-day window` };
+    }
+    let admissions;
+    if (['nhsn_hrd', 'nhsn_hrd_prelim'].includes(def.key)) {
+      const byState = {};
+      for (const r of rows) {
+        if (r.week_ending !== latestWeek || r.metric !== 'admissions' || !Number.isSafeInteger(r.value) || r.value < 0) continue;
+        (byState[r.geo_id] ??= {})[r.pathogen] = r.value;
+      }
+      admissions = { national_admissions: nationalAdmissions(payload, latestWeek), state_admissions: byState };
+    }
+    return { key: def.key, ok: true, rows, geos, latestWeek, latestGeos, admissions, reason: `${rows.length} rows, ${geos} geographies` };
   } catch (e) {
     return { key: def.key, ok: false, rows: [], geos: 0, reason: e?.name === 'AbortError' ? 'timeout' : String(e?.message || e) };
   } finally {
