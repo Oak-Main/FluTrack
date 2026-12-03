@@ -32,6 +32,7 @@ const PULL_CRON = '17 20 * * *';
 const MAINTENANCE_CRON = '0 8 * * *';
 const LAST_RUN_KEY = 'ingest:last';
 const CONFIRMED_KEY = 'ingest:last-confirmed';
+const LAST_SCHEDULED_KEY = 'ingest:last-scheduled';
 
 const COUNTIES_BY_STATE = (() => {
   const m = new Map();
@@ -113,7 +114,7 @@ async function fanOutKv(env, now, ctx) {
           body: JSON.stringify({ states: [abbr] }),
         });
         const body = await res.json().catch(() => ({}));
-        if (res.ok) docs += body.written || 0;
+        if (res.ok && Number.isInteger(body.written) && body.written > 0) docs += body.written;
         else failed.push(abbr);
       } catch (e) {
         failed.push(abbr);
@@ -153,6 +154,11 @@ export async function runIngest(env, { only = null, fetchImpl = fetch, now = new
     const receipt = JSON.stringify(summary);
     await env.OFFICIAL_CACHE.put(LAST_RUN_KEY, receipt);
     if (summary.confirmed) await env.OFFICIAL_CACHE.put(CONFIRMED_KEY, receipt);
+    if (summary.scheduled_for) {
+      const day = summary.scheduled_for.slice(0, 10);
+      await env.OFFICIAL_CACHE.put(`ingest:scheduled:${day}`, receipt, { expirationTtl: 35 * 86400 });
+      await env.OFFICIAL_CACHE.put(LAST_SCHEDULED_KEY, receipt);
+    }
   }
   return summary;
 }
@@ -172,8 +178,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/health') {
-      const [last, confirmed] = await Promise.all([LAST_RUN_KEY, CONFIRMED_KEY].map((key) => env.OFFICIAL_CACHE?.get(key, 'json')));
-      return json({ ok: true, worker: 'flutrack-ingest', last_run: last ?? null, last_confirmed: confirmed ?? null });
+      const day = url.searchParams.get('day');
+      if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: 'invalid_day' }, 400);
+      const keys = [LAST_RUN_KEY, CONFIRMED_KEY, day ? `ingest:scheduled:${day}` : LAST_SCHEDULED_KEY];
+      const [last, confirmed, scheduled] = await Promise.all(keys.map((key) => env.OFFICIAL_CACHE?.get(key, 'json')));
+      return json({ ok: true, worker: 'flutrack-ingest', last_run: last ?? null, last_confirmed: confirmed ?? null, scheduled_run: scheduled ?? null });
     }
     if (request.method !== 'POST' || !url.pathname.startsWith('/__')) return json({ error: 'not_found' }, 404);
     if (!(await authorized(request, env))) return json({ error: 'unauthorized' }, 401);

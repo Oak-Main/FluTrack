@@ -301,6 +301,8 @@ test('daily CDC and maintenance crons dispatch independently; an unknown cron is
     assert.equal(receipt.trigger, 'scheduled');
     assert.equal(receipt.scheduled_for, AT);
     assert.equal(receipt.confirmed, false);
+    const history = await (await worker.fetch(new Request('https://example.test/health?day=2026-10-09'), env)).json();
+    assert.deepEqual(history.scheduled_run, receipt);
   } finally {
     network.mock.restore();
   }

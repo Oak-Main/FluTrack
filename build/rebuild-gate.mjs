@@ -36,9 +36,11 @@ export function assertCurrentScheduled(receipt, now = new Date()) {
   const slot = new Date(now);
   slot.setUTCHours(20, 17, 0, 0);
   if (slot > now) slot.setUTCDate(slot.getUTCDate() - 1);
-  const scheduled = Date.parse(receipt?.scheduledFor);
-  if (receipt?.trigger !== 'scheduled' || !(scheduled >= slot.getTime() && scheduled <= now.getTime()) ||
-      !(Date.parse(receipt.checkedAt) >= scheduled)) {
+  const natural = receipt?.scheduledCheck ?? (receipt?.trigger === 'scheduled' ? { ...receipt, confirmed: true } : null);
+  const scheduled = Date.parse(natural?.scheduledFor);
+  const finished = Date.parse(natural?.checkedAt);
+  if (!natural?.confirmed || !(scheduled >= slot.getTime() && scheduled <= now.getTime()) ||
+      !(finished >= scheduled && Date.parse(receipt.checkedAt) >= finished)) {
     throw new Error(`Missing confirmed daily CDC run for ${slot.toISOString()}`);
   }
 }

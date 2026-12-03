@@ -50,7 +50,11 @@ export function publicIngest(health, now = Date.now()) {
     const entry = latestAdmissions(state.abbr);
     if (entry) stateAdmissions[state.abbr] = entry;
   }
-  return { checkedAt: new Date(checked).toISOString(), trigger: run.trigger, scheduledFor: run.scheduled_for ?? null,
+  const scheduled = health.scheduled_run;
+  const scheduledCheck = scheduled?.trigger === 'scheduled' ? {
+    confirmed: scheduled.confirmed === true, scheduledFor: scheduled.scheduled_for, checkedAt: scheduled.finished_at,
+  } : null;
+  return { checkedAt: new Date(checked).toISOString(), trigger: run.trigger, scheduledFor: run.scheduled_for ?? null, scheduledCheck,
     sources, nationalAdmissions: latestAdmissions(), stateAdmissions };
 }
 

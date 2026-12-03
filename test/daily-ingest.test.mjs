@@ -54,6 +54,11 @@ test('scheduled publication needs the matching completed slot, including after U
   assert.doesNotThrow(() => assertCurrentScheduled(receipt, now));
   assert.doesNotThrow(() => assertCurrentScheduled(receipt, new Date('2026-12-04T01:00:00Z')));
   assert.throws(() => assertCurrentScheduled({ ...receipt, trigger: 'manual' }, now), /Missing confirmed/);
+  const checkedAfterSchedule = { ...receipt, trigger: 'manual', scheduledFor: null, checkedAt: '2026-12-03T20:27:00Z',
+    scheduledCheck: { scheduledFor: receipt.scheduledFor, checkedAt: receipt.checkedAt, confirmed: true } };
+  assert.doesNotThrow(() => assertCurrentScheduled(checkedAfterSchedule, now));
+  checkedAfterSchedule.scheduledCheck.confirmed = false;
+  assert.throws(() => assertCurrentScheduled(checkedAfterSchedule, now), /Missing confirmed/);
   assert.throws(() => assertCurrentScheduled(receipt, new Date('2026-12-04T20:48:00Z')), /Missing confirmed/);
 });
 

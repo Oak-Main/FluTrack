@@ -117,7 +117,9 @@ already is the newest week.
 ### Daily data refresh
 
 The standalone Worker checks six CDC feeds daily at 20:17 UTC. Its public
-`/health` records the last attempt and the last completed full pull. Observation
+`/health` records the last attempt, last completed full pull and last scheduled
+attempt. `/health?day=YYYY-MM-DD` includes the scheduled receipt for that UTC
+day for 35 days, independently of subsequent manual pulls. Observation
 weeks are separate from the check date. At 20:47 UTC the daily Pages workflow
 (`.github/workflows/weekly-rebuild.yml`) requires a live build and that day's
 scheduled receipt, checks the site, and calls the production hook for a newer
