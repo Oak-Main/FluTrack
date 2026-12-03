@@ -275,11 +275,27 @@ test('old geographies cannot validate a thin newest week or replace the last con
   assert.match(thin.reason, /latest week/);
   const env = { DB: d1(), OFFICIAL_CACHE: kv() };
   await env.OFFICIAL_CACHE.put('ingest:last-confirmed', '{"finished_at":"previous"}');
-  const failed = await runIngest(env, { only: ['nssp_ari'], now: NOW, fetchImpl: async () => Response.json(rows) });
+  const failed = await runIngest(env, { now: NOW, fetchImpl: async (url) =>
+    url.includes('f3zz-zga5') ? Response.json(rows) : new Response('unavailable', { status: 503 }) });
+  assert.equal(failed.sources.nssp_ari.ok, true);
+  assert.equal(failed.sources.nwss_wval.ok, false);
   assert.equal(failed.confirmed, false);
   const health = await (await worker.fetch(new Request('https://example.test/health'), env)).json();
   assert.equal(health.last_run.confirmed, false);
   assert.equal(health.last_confirmed.finished_at, 'previous');
+  const filtered = await runIngest(env, { only: ['nssp_ari'], now: NOW, fetchImpl: async () => Response.json(rows) });
+  assert.equal(filtered.sources.nssp_ari.ok, true);
+  assert.equal(filtered.confirmed, false);
+});
+
+test('midweek optional site samples may belong to the current Saturday bucket', async () => {
+  const source = sourceDefs(NOW, { NWSS_SITE: 'true' }).find((d) => d.key === 'nwss_site');
+  const raw = { source: 'CDC', county_fips: '06001', pcr_target: 'fluav', pcr_target_avg_conc: '2', sample_collect_date: '2026-10-09' };
+  const pull = (sample) => runSource({ ...source, minGeos: 1 }, { now: NOW, fetchImpl: async () => Response.json([sample]) });
+  const accepted = await pull(raw);
+  assert.equal(accepted.ok, true);
+  assert.equal(accepted.latestWeek, '2026-10-10');
+  assert.equal((await pull({ ...raw, sample_collect_date: '2026-10-15' })).ok, false);
 });
 
 test('daily CDC and maintenance crons dispatch independently; an unknown cron is ignored', async () => {

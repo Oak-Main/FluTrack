@@ -10,6 +10,7 @@ import {
   normalizeNsspAri,
   normalizeNhsn,
   nationalAdmissions,
+  weekEndingSaturday,
   normalizeNwssWval,
   normalizeNwssSite,
   normalizeDelphiFluview,
@@ -105,7 +106,7 @@ export function sourceDefs(now = new Date(), env = {}) {
       key: 'nwss_site',
       url: socrataUrl('ymmh-divb', {
         $select: 'source,county_fips,pcr_target,pcr_target_avg_conc,sample_collect_date',
-        $where: `sample_collect_date >= '${since}' AND pcr_target = 'fluav'`,
+        $where: `sample_collect_date >= '${since}' AND sample_collect_date <= '${isoDay(now)}' AND pcr_target = 'fluav'`,
         $order: 'sample_collect_date DESC',
         $limit: 100000,
       }),
@@ -176,7 +177,9 @@ export async function runSource(def, { env = {}, fetchImpl = fetch, now = new Da
     }
     const latestWeek = rows.reduce((latest, row) => row.week_ending > latest ? row.week_ending : latest, '');
     const latestGeos = new Set(rows.filter((r) => r.week_ending === latestWeek).map((r) => r.geo_id)).size;
-    if (latestGeos < (def.minGeos || 1) || latestWeek < sinceDay(now, 3) || latestWeek > isoDay(now)) {
+    const today = isoDay(now);
+    const latestAllowed = ['nwss_site', 'delphi_ili'].includes(def.key) ? weekEndingSaturday(today) : today;
+    if (latestGeos < (def.minGeos || 1) || latestWeek < sinceDay(now, 3) || latestWeek > latestAllowed) {
       return { key: def.key, ok: false, rows: [], geos, reason: `latest week ${latestWeek} has ${latestGeos} geographies (minimum ${def.minGeos}) or falls outside the 21-day window` };
     }
     let admissions;

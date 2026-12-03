@@ -16,7 +16,8 @@ export function publicationMatches(built, snapshot, published, html) {
 
 async function main() {
   const built = JSON.parse(await readFile(new URL('../dist/data/snapshot.json', import.meta.url), 'utf8'));
-  for (let attempt = 0; attempt < 20; attempt++) {
+  const deadline = Date.now() + 20 * 60_000;
+  while (Date.now() < deadline) {
     let live;
     try {
       const resources = await Promise.all(['/data/snapshot.json', '/data/ingest-status.json', '/'].map(async (path) => {
@@ -34,9 +35,9 @@ async function main() {
       if (process.argv.includes('--scheduled')) assertCurrentScheduled(live[1]);
       return;
     }
-    if (attempt < 19) await wait(15_000);
+    await wait(Math.min(15_000, Math.max(0, deadline - Date.now())));
   }
-  throw new Error(`The public homepage did not match the verified build for observation week ${built.weekEnding}`);
+  throw new Error(`Publication for observation week ${built.weekEnding} could not be verified on the live domain within 20 minutes`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

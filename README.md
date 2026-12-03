@@ -14,10 +14,10 @@ The 2025–26 "quad-demic" left consumers wanting a fast, local, jargon-free rea
 
 ## Architecture at a glance
 
-FluTrack is a **static site** (Cloudflare Pages-ready) with **zero runtime dependencies** and a tiny custom build. CDC data is fetched **at build time** and baked into every page, and production is rebuilt weekly when CDC publishes — so crawlers and first-paint visitors see the current week, not a placeholder. A bundled sample snapshot is the clearly-labeled fallback when the feed is down.
+FluTrack is a **static site** on Cloudflare Pages with **zero runtime dependencies**. The daily production build renders verified CDC observations and their reporting weeks in the initial HTML. The homepage and state reports also use the standalone Worker's confirmed, dated admissions data. Offline and preview builds can use a labeled sample snapshot.
 
 ```
-Build (weekly) ──▶ CDC Socrata (via the ingest worker's warm copies, public domain)
+Build (daily) ──▶ CDC Socrata (via the ingest worker's warm copies, public domain)
    └─ every page + /data/snapshot.json pre-rendered from live data (sample fallback)
 Browser ──▶ /data/snapshot.json (the build's own data; instant first paint + offline)
    └─ live refresh only if the shipped data is sample or ≥ 13 days old
