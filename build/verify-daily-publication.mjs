@@ -2,18 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
 import { site } from './lib/site.mjs';
-import { hospitalSection, dailyStamp } from './lib/daily-ingest.mjs';
+import { publicationMatches } from './lib/publication-match.mjs';
 import { assertCurrentScheduled } from './rebuild-gate.mjs';
 
-/** All three resources must agree on the completed pull that readers see. */
-export function publicationMatches(built, snapshot, published, html) {
-  if (snapshot?.kind !== 'live' || snapshot.weekEnding < built.weekEnding ||
-      !html.includes(`data-week="${snapshot.weekEnding}"`)) return false;
-  if (!published?.checkedAt || !published.sources) return !built.ingestCheckedAt && !snapshot.ingestCheckedAt && !html.includes('id="hospital-title"');
-  return (!built.ingestCheckedAt || published.checkedAt >= built.ingestCheckedAt) && snapshot.ingestCheckedAt === published.checkedAt &&
-    (published.checkedAt !== built.ingestCheckedAt || !!built.ingestOverdue === !!published.overdue) &&
-    !!snapshot.ingestOverdue === !!published.overdue && html.includes(dailyStamp(published)) && html.includes(hospitalSection(published));
-}
+export { publicationMatches };
 
 async function main() {
   const built = JSON.parse(await readFile(new URL('../dist/data/snapshot.json', import.meta.url), 'utf8'));
@@ -27,13 +19,15 @@ async function main() {
         if (!r.ok) throw new Error(`${path} returned HTTP ${r.status}`);
         return path === '/' ? r.text() : r.json();
       }));
-      if (publicationMatches(built, ...resources)) live = resources;
+      if (publicationMatches(built, ...resources)) {
+        if (process.argv.includes('--scheduled')) assertCurrentScheduled(resources[1]);
+        live = resources;
+      }
     } catch (error) {
       console.warn(`Public verification: ${error.message}`);
     }
     if (live) {
       console.log(`Verified observation week ${live[0].weekEnding} on ${site.origin}; last confirmed pull ${live[1]?.checkedAt ?? 'unavailable'}`);
-      if (process.argv.includes('--scheduled')) assertCurrentScheduled(live[1]);
       return;
     }
     await wait(Math.min(15_000, Math.max(0, deadline - Date.now())));

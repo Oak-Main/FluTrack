@@ -16,9 +16,11 @@ import { dirname, resolve } from 'node:path';
  * @param {{ built: object, deployed: object|null, force?: boolean }} input
  * @returns {{ deploy: boolean, reason: string }}
  */
-export function shouldDeploy({ built, deployed, force = false, dailyConfirmed = true }) {
+export function shouldDeploy({ built, deployed, force = false, dailyConfirmed = true, workerPublishes = false }) {
   if (built?.kind !== 'live') return { deploy: false, reason: `the preflight build is "${built?.kind}" data, not live — refusing to deploy it` };
   if (force) return { deploy: true, reason: 'forced by workflow input' };
+  if (workerPublishes && dailyConfirmed) return { deploy: false, reason: 'the ingest Worker publishes this confirmed daily pull' };
+  if (workerPublishes && !deployed) return { deploy: false, reason: 'no readable production snapshot for an independent refresh' };
   if (!deployed) return { deploy: true, reason: 'production snapshot could not be read' };
   if (deployed.kind !== 'live') return { deploy: true, reason: `production is serving ${deployed.kind} data` };
   if (String(built.weekEnding) > String(deployed.weekEnding)) {
@@ -70,7 +72,8 @@ async function main() {
   } catch {
     /* unreadable → deploy */
   }
-  const { deploy, reason } = shouldDeploy({ built, deployed, force: process.argv.includes('--force'), dailyConfirmed });
+  const { deploy, reason } = shouldDeploy({ built, deployed, force: process.argv.includes('--force'),
+    dailyConfirmed, workerPublishes: process.argv.includes('--scheduled') });
   console.log(`${deploy ? 'DEPLOY' : 'SKIP'}: ${reason}`);
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `deploy=${deploy}\nweek=${built.weekEnding}\nreason=${reason}\n`);

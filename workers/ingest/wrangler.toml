@@ -10,7 +10,7 @@ compatibility_flags = ["enable_ctx_exports"]
 workers_dev = true
 
 [triggers]
-crons = ["17 20 * * *", "0 8 * * *"]
+crons = ["17 20 * * *", "0 8 * * *", "*/10 * * * *"]
 
 # A full pull parses ~30k wastewater rows; allow more than the 30 s default.
 [limits]
@@ -36,5 +36,6 @@ DELPHI_FLUVIEW = "false"   # state ILI via CMU Delphi (optional secret DELPHI_AP
 
 # Secrets — `npx wrangler secret put <NAME>`:
 #   INGEST_TOKEN     bearer token for POST /__ingest, /__maintenance, /__seed-zip
+#   PAGES_DEPLOY_HOOK   production main-branch deploy hook for flufollower
 #   SODA_APP_TOKEN   optional data.cdc.gov app token (higher rate limits)
 #   DELPHI_API_KEY   optional, only with DELPHI_FLUVIEW = "true"
