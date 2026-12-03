@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { publicIngest, hospitalSection, stateAdmissionsSection } from '../build/lib/daily-ingest.mjs';
+import { publicIngest, hospitalSection, stateAdmissionsSection, dailyStamp } from '../build/lib/daily-ingest.mjs';
 import { assertCurrentScheduled, shouldDeploy } from '../build/rebuild-gate.mjs';
 import { publicationMatches } from '../build/verify-daily-publication.mjs';
 
@@ -14,7 +14,8 @@ function example() {
   Object.assign(sources.nhsn_hrd, { national_admissions: { influenza: 200 }, state_admissions: { CA: { influenza: 30 }, DC: { covid: 3 } } });
   Object.assign(sources.nhsn_hrd_prelim, { latest_week: laterWeek, national_admissions: { influenza: 240, covid: 40, rsv: 0 },
     state_admissions: { CA: { influenza: 42, covid: 0, rsv: -2 } } });
-  return { worker: 'flutrack-ingest', last_confirmed: { confirmed: true, finished_at: checked, scheduled_for: '2026-12-03T20:17:00.000Z', trigger: 'scheduled', sources } };
+  const run = { confirmed: true, finished_at: checked, scheduled_for: '2026-12-03T20:17:00.000Z', trigger: 'scheduled', sources };
+  return { worker: 'flutrack-ingest', last_confirmed: run, scheduled_run: { ...run } };
 }
 
 test('latest admissions retain release, geography, missing values and published zero counts', () => {
@@ -58,7 +59,7 @@ test('scheduled publication needs the matching completed slot, including after U
   const receipt = publicIngest(example(), now);
   assert.doesNotThrow(() => assertCurrentScheduled(receipt, now));
   assert.doesNotThrow(() => assertCurrentScheduled(receipt, new Date('2026-12-04T01:00:00Z')));
-  assert.throws(() => assertCurrentScheduled({ ...receipt, trigger: 'manual' }, now), /Missing confirmed/);
+  assert.throws(() => assertCurrentScheduled({ ...receipt, trigger: 'manual', scheduledCheck: null }, now), /Missing confirmed/);
   const checkedAfterSchedule = { ...receipt, trigger: 'manual', scheduledFor: null, checkedAt: '2026-12-03T20:27:00Z',
     scheduledCheck: { scheduledFor: receipt.scheduledFor, checkedAt: receipt.checkedAt, confirmed: true } };
   assert.doesNotThrow(() => assertCurrentScheduled(checkedAfterSchedule, now));
@@ -71,11 +72,13 @@ test('public verification catches stale HTML and mismatched or absent JSON recei
   const receipt = publicIngest(example(), now);
   const snapshot = { kind: 'live', weekEnding: week, ingestCheckedAt: checked };
   const header = `<div data-week="${week}"></div>`;
-  const html = header + hospitalSection(receipt);
+  const html = header + dailyStamp(receipt) + hospitalSection(receipt);
   assert.equal(publicationMatches(snapshot, snapshot, receipt, html), true);
   assert.equal(publicationMatches(snapshot, snapshot, receipt, html.replace('<dd>240</dd>', '<dd>200</dd>')), false);
   assert.equal(publicationMatches(snapshot, { ...snapshot, ingestCheckedAt: '2026-12-02' }, receipt, html), false);
   assert.equal(publicationMatches(snapshot, snapshot, null, html), false);
+  assert.equal(publicationMatches({ ...snapshot, ingestOverdue: true }, snapshot, receipt, html), false);
+  assert.equal(publicationMatches(snapshot, snapshot, receipt, html.replace('Checked daily.', 'A newer full check is overdue.')), false);
   const independent = { kind: 'live', weekEnding: week };
   assert.equal(publicationMatches(independent, independent, null, header), true);
 });

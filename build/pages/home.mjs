@@ -7,7 +7,7 @@ import { signupBand, trendDisclaimer, adSlot } from '../lib/partials.mjs';
 import { websiteLd, organizationLd, datasetLd, webApplicationLd } from '../lib/seo.mjs';
 import { reportSection } from '../lib/report-section.mjs';
 import { epidemicTrendHomeLine } from '../lib/epidemic-trend-render.mjs';
-import { hospitalSection, checkedTime } from '../lib/daily-ingest.mjs';
+import { hospitalSection, dailyStamp } from '../lib/daily-ingest.mjs';
 
 export default function home(ctx) {
   const { site, states, national, weekEnding, provenance } = ctx;
@@ -26,7 +26,7 @@ export default function home(ctx) {
         <div class="hero__lead">
           <h1 class="hero__question" id="home-title">Respiratory activity by state</h1>
           <p class="lede hero__lede">Explore weekly CDC observations for flu, RSV and COVID-19 in your state or across the U.S.</p>
-          ${ctx.dailyIngest ? `<p class="daily-stamp">Last confirmed CDC check · ${checkedTime(ctx.dailyIngest)}. ${ctx.dailyIngest.overdue ? 'A newer full check is overdue.' : 'Checked daily.'}</p>` : ''}
+          ${ctx.dailyIngest ? dailyStamp(ctx.dailyIngest) : ''}
           <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/">
             <label for="state-select">State or national overview</label>
             <div class="hero__controls">

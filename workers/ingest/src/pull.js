@@ -170,15 +170,26 @@ export async function runSource(def, { env = {}, fetchImpl = fetch, now = new Da
     } else if (!Array.isArray(payload)) {
       return { key: def.key, ok: false, rows: [], geos: 0, reason: 'not a row array' };
     }
-    const rows = def.normalize(payload, fetchedAt);
+    let rows = def.normalize(payload, fetchedAt);
     const geos = new Set(rows.map((r) => r.geo_id)).size;
     if (geos < (def.minGeos || 1)) {
       return { key: def.key, ok: false, rows: [], geos, reason: `only ${geos} geographies (minimum ${def.minGeos})` };
     }
-    const latestWeek = rows.reduce((latest, row) => row.week_ending > latest ? row.week_ending : latest, '');
-    const latestGeos = new Set(rows.filter((r) => r.week_ending === latestWeek).map((r) => r.geo_id)).size;
     const today = isoDay(now);
-    const latestAllowed = ['nwss_site', 'delphi_ili'].includes(def.key) ? weekEndingSaturday(today) : today;
+    const weeklyBuckets = ['nwss_site', 'delphi_ili'].includes(def.key);
+    const latestAllowed = weeklyBuckets ? weekEndingSaturday(today) : today;
+    const geographies = new Map();
+    for (const r of rows) {
+      if (!geographies.has(r.week_ending)) geographies.set(r.week_ending, new Set());
+      geographies.get(r.week_ending).add(r.geo_id);
+    }
+    const weeks = [...geographies.keys()].sort();
+    let latestWeek = weeks.at(-1);
+    if (weeklyBuckets && latestWeek === latestAllowed && latestWeek > today && geographies.get(latestWeek).size < def.minGeos) {
+      rows = rows.filter((r) => r.week_ending !== latestWeek);
+      latestWeek = weeks.at(-2);
+    }
+    const latestGeos = geographies.get(latestWeek)?.size || 0;
     if (latestGeos < (def.minGeos || 1) || latestWeek < sinceDay(now, 3) || latestWeek > latestAllowed) {
       return { key: def.key, ok: false, rows: [], geos, reason: `latest week ${latestWeek} has ${latestGeos} geographies (minimum ${def.minGeos}) or falls outside the 21-day window` };
     }

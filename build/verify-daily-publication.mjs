@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
 import { site } from './lib/site.mjs';
-import { hospitalSection } from './lib/daily-ingest.mjs';
+import { hospitalSection, dailyStamp } from './lib/daily-ingest.mjs';
 import { assertCurrentScheduled } from './rebuild-gate.mjs';
 
 /** All three resources must agree on the completed pull that readers see. */
@@ -11,7 +11,8 @@ export function publicationMatches(built, snapshot, published, html) {
       !html.includes(`data-week="${snapshot.weekEnding}"`)) return false;
   if (!published?.checkedAt || !published.sources) return !built.ingestCheckedAt && !snapshot.ingestCheckedAt && !html.includes('id="hospital-title"');
   return (!built.ingestCheckedAt || published.checkedAt >= built.ingestCheckedAt) && snapshot.ingestCheckedAt === published.checkedAt &&
-    html.includes(hospitalSection(published));
+    (published.checkedAt !== built.ingestCheckedAt || !!built.ingestOverdue === !!published.overdue) &&
+    !!snapshot.ingestOverdue === !!published.overdue && html.includes(dailyStamp(published)) && html.includes(hospitalSection(published));
 }
 
 async function main() {

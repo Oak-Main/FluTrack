@@ -189,6 +189,7 @@ test('last-good retention: a failed pull leaves the previous week in D1 and in t
   assert.equal(env.DB.q('SELECT COUNT(*) AS n FROM official_snapshots')[0].n, 2, 'nothing deleted or overwritten');
   const doc = JSON.parse(env.OFFICIAL_CACHE.store.get('official:state:CA'));
   assert.equal(doc.sources.nhsn_levels.week_ending, '2026-09-26');
+  assert.ok(summary.kv_failed.includes('AK'), 'an empty jurisdiction document cannot confirm a complete rebuild');
   assert.equal(env.OFFICIAL_CACHE.ttl.get('official:state:CA'), OFFICIAL_TTL_SECONDS);
   assert.ok(JSON.parse(env.OFFICIAL_CACHE.store.get('ingest:last')).finished_at);
 });
@@ -256,6 +257,7 @@ test('manual endpoints require the INGEST_TOKEN bearer token', async () => {
   assert.equal(await authorized(post('__ingest', 'secret'), {}), false, 'no token configured → locked');
   const health = await worker.fetch(new Request('https://flutrack-ingest.example/health'), env);
   assert.equal(health.status, 200);
+  assert.equal((await worker.fetch(new Request('https://example.test/health?day=2026-02-31'), env)).status, 400);
 });
 
 test('national admissions use one CDC USA row for the same week, preserving missing counts and zero', () => {
@@ -296,6 +298,27 @@ test('midweek optional site samples may belong to the current Saturday bucket', 
   assert.equal(accepted.ok, true);
   assert.equal(accepted.latestWeek, '2026-10-10');
   assert.equal((await pull({ ...raw, sample_collect_date: '2026-10-15' })).ok, false);
+  const previous = { ...raw, sample_collect_date: '2026-10-02' };
+  const partial = await runSource({ ...source, minGeos: 2 }, { now: NOW,
+    fetchImpl: async () => Response.json([raw, previous, { ...previous, county_fips: '06003' }]) });
+  assert.equal(partial.latestWeek, '2026-10-03');
+  assert.equal(partial.latestGeos, 2);
+  assert.ok(partial.rows.every((r) => r.week_ending === '2026-10-03'));
+});
+
+test('overlapping writers cannot fetch or replace a receipt; an expired ingest lease can be reclaimed', async () => {
+  const db = d1();
+  const env = { DB: db, OFFICIAL_CACHE: kv() };
+  await db.prepare('INSERT INTO ingest_lease VALUES (1, ?, ?)').bind('other', Date.now() + 60_000).run();
+  let calls = 0;
+  const options = { now: NOW, fetchImpl: async () => { calls++; return new Response('down', { status: 503 }); } };
+  assert.equal((await runIngest(env, options)).busy, true);
+  assert.equal(calls, 0);
+  assert.equal(await env.OFFICIAL_CACHE.get('ingest:last'), null);
+  await db.prepare('UPDATE ingest_lease SET expires_at=0 WHERE id=1').run();
+  assert.equal((await runIngest(env, options)).confirmed, false);
+  assert.equal(calls, 6);
+  assert.equal(await db.prepare('SELECT owner FROM ingest_lease').first(), null);
 });
 
 test('daily CDC and maintenance crons dispatch independently; an unknown cron is ignored', async () => {

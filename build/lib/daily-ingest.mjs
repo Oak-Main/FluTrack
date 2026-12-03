@@ -72,6 +72,10 @@ export function checkedTime(receipt) {
   return `<time datetime="${date}">${formatDate(date.slice(0, 10))} at ${date.slice(11, 16)} UTC</time>`;
 }
 
+export function dailyStamp(receipt) {
+  return `<p class="daily-stamp">Last confirmed CDC check · ${checkedTime(receipt)}. ${receipt.overdue ? 'A newer full check is overdue.' : 'Checked daily.'}</p>`;
+}
+
 export function dailyCoverage(receipt) {
   if (!receipt) return '';
   const rows = Object.values(receipt.sources).map((s) => `<tr><th scope="row"><a href="${datasetLink(s.dataset)}">${s.label}</a></th><td><time datetime="${s.weekEnding}">${formatDate(s.weekEnding)}</time></td><td>${s.areas} ${s.unit}</td></tr>`).join('');

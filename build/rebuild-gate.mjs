@@ -40,7 +40,7 @@ export function assertCurrentScheduled(receipt, now = new Date()) {
   const slot = new Date(now);
   slot.setUTCHours(20, 17, 0, 0);
   if (slot > now) slot.setUTCDate(slot.getUTCDate() - 1);
-  const natural = receipt?.scheduledCheck ?? (receipt?.trigger === 'scheduled' ? { ...receipt, confirmed: true } : null);
+  const natural = receipt?.scheduledCheck;
   const scheduled = Date.parse(natural?.scheduledFor);
   const finished = Date.parse(natural?.checkedAt);
   if (!natural?.confirmed || !(scheduled >= slot.getTime() && scheduled <= now.getTime()) ||
