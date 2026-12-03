@@ -9,6 +9,7 @@ import {
   normalizeNsspEd,
   normalizeNsspAri,
   normalizeNhsn,
+  nationalAdmissions,
   normalizeNwssWval,
   normalizeNwssSite,
   normalizeDelphiFluview,
@@ -50,7 +51,7 @@ export function sourceDefs(now = new Date(), env = {}) {
     },
     {
       key: 'nssp_ari',
-      url: socrataUrl('f3zz-zga5', { $select: 'week_end,geography,label', $limit: 500 }),
+      url: socrataUrl('f3zz-zga5', { $select: 'week_end,geography,label', $where: `week_end >= '${sinceTs}'`, $order: 'week_end DESC', $limit: 5000 }),
       normalize: (rows, at) => normalizeNsspAri(rows, at),
       minGeos: 25,
     },
@@ -173,7 +174,21 @@ export async function runSource(def, { env = {}, fetchImpl = fetch, now = new Da
     if (geos < (def.minGeos || 1)) {
       return { key: def.key, ok: false, rows: [], geos, reason: `only ${geos} geographies (minimum ${def.minGeos})` };
     }
-    return { key: def.key, ok: true, rows, geos, reason: `${rows.length} rows, ${geos} geographies` };
+    const latestWeek = rows.reduce((latest, row) => row.week_ending > latest ? row.week_ending : latest, '');
+    const latestGeos = new Set(rows.filter((r) => r.week_ending === latestWeek).map((r) => r.geo_id)).size;
+    if (latestGeos < (def.minGeos || 1) || latestWeek < sinceDay(now, 3) || latestWeek > isoDay(now)) {
+      return { key: def.key, ok: false, rows: [], geos, reason: `latest week ${latestWeek} has ${latestGeos} geographies (minimum ${def.minGeos}) or falls outside the 21-day window` };
+    }
+    let admissions;
+    if (['nhsn_hrd', 'nhsn_hrd_prelim'].includes(def.key)) {
+      const byState = {};
+      for (const r of rows) {
+        if (r.week_ending !== latestWeek || r.metric !== 'admissions' || !Number.isSafeInteger(r.value) || r.value < 0) continue;
+        (byState[r.geo_id] ??= {})[r.pathogen] = r.value;
+      }
+      admissions = { national_admissions: nationalAdmissions(payload, latestWeek), state_admissions: byState };
+    }
+    return { key: def.key, ok: true, rows, geos, latestWeek, latestGeos, admissions, reason: `${rows.length} rows, ${geos} geographies` };
   } catch (e) {
     return { key: def.key, ok: false, rows: [], geos: 0, reason: e?.name === 'AbortError' ? 'timeout' : String(e?.message || e) };
   } finally {

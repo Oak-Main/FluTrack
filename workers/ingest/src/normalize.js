@@ -104,6 +104,18 @@ const NHSN_PATHOGENS = [
   ['rsv', 'rsv'],
 ];
 
+/** CDC publishes its own USA aggregate alongside the jurisdiction rows. */
+export function nationalAdmissions(rows, weekEnding) {
+  const matches = rows.filter((r) => r.jurisdiction === 'USA' && day(r.weekendingdate) === weekEnding);
+  if (matches.length !== 1) return null;
+  const counts = {};
+  for (const [column, pathogen] of NHSN_PATHOGENS) {
+    const value = num(matches[0][`totalconf${column}newadm`]);
+    counts[pathogen] = Number.isSafeInteger(value) && value >= 0 ? value : null;
+  }
+  return Object.values(counts).some((v) => v !== null) ? counts : null;
+}
+
 export function normalizeNhsn(rows, fetchedAt, source = 'nhsn_levels') {
   const out = [];
   for (const r of rows) {

@@ -3,7 +3,7 @@ name: Production data watchdog
 # Reads what production is serving and fails when it is not live CDC data, or
 # when its live week is older than the generator's own ceiling.
 #
-# This is the layer the weekly rebuild cannot provide for itself. When the
+# This is the layer the daily rebuild cannot provide for itself. When the
 # rebuild stops, nothing is building, so no build fails: production keeps its
 # last deployed week, and the badge keeps saying "Live CDC data". A failed
 # scheduled run is what tells the repository owner, and the job summary says why.
@@ -16,7 +16,7 @@ name: Production data watchdog
 
 on:
   schedule:
-    - cron: '43 15 * * *' # daily, after the Saturday and Monday rebuild windows
+    - cron: '43 15 * * *' # independent morning check of the public observation week
   pull_request:
     paths:
       - build/staleness-alarm.mjs

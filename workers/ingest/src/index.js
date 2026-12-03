@@ -2,11 +2,10 @@
 // flutrack-ingest — the Worker that owns FluTrack's Cron Triggers.
 // (Pages Functions cannot run crons, so this is the one standalone Worker.)
 //
-//   "0 18 * * 3"  Wednesday official pull (NSSP, NHSN preliminary)
-//   "0 18 * * 5"  Friday official pull (NWSS, NHSN, FluView)
+//   "17 20 * * *" daily official pull
 //   "0 8 * * *"   salt rotation, 90-day purge, anomaly checks, aggregates
 //
-// Both pull crons run every source; each source fails independently and a
+// The daily pull runs every enabled source; each source fails independently and a
 // failed or thin pull writes nothing (D1 keeps the last good week).
 //
 // After a pull, KV documents are rebuilt one state per invocation through the
@@ -29,9 +28,10 @@ import { officialKey, OFFICIAL_TTL_SECONDS } from '../../../src/server/sources.j
 import { states } from '../../../src/scripts/states-data.js';
 import { COUNTY_NAMES } from '../../../src/server/county-names.js';
 
-const PULL_CRONS = new Set(['0 18 * * 3', '0 18 * * 5']);
+const PULL_CRON = '17 20 * * *';
 const MAINTENANCE_CRON = '0 8 * * *';
 const LAST_RUN_KEY = 'ingest:last';
+const CONFIRMED_KEY = 'ingest:last-confirmed';
 
 const COUNTIES_BY_STATE = (() => {
   const m = new Map();
@@ -124,29 +124,46 @@ async function fanOutKv(env, now, ctx) {
   return { kv_docs: docs, kv_failed: failed };
 }
 
-export async function runIngest(env, { only = null, fetchImpl = fetch, now = new Date(), ctx = null } = {}) {
+export async function runIngest(env, { only = null, fetchImpl = fetch, now = new Date(), ctx = null, scheduledTime = null } = {}) {
   const defs = sourceDefs(now, env).filter((d) => !only || only.includes(d.key));
   const results = await Promise.all(defs.map((d) => runSource(d, { env, fetchImpl, now })));
   const good = results.filter((r) => r.ok);
   const rows = good.flatMap((r) => r.rows);
   const summary = {
     started_at: now.toISOString(),
-    sources: Object.fromEntries(results.map((r) => [r.key, { ok: r.ok, geos: r.geos, detail: r.reason }])),
+    trigger: scheduledTime == null ? 'manual' : 'scheduled',
+    scheduled_for: scheduledTime == null ? null : new Date(scheduledTime).toISOString(),
+    sources: Object.fromEntries(results.map((r) => [r.key, {
+      ok: r.ok, geos: r.geos, detail: r.reason, latest_week: r.latestWeek ?? null,
+      latest_geos: r.latestGeos ?? 0, ...r.admissions,
+    }])),
     rows: rows.length,
   };
-  if (rows.length && env.DB) {
-    summary.statements = await upsertOfficial(env.DB, rows);
+  try {
+    if (rows.length && env.DB) summary.statements = await upsertOfficial(env.DB, rows);
+    if (env.DB && env.OFFICIAL_CACHE) Object.assign(summary, await fanOutKv(env, now, ctx));
+  } catch (error) {
+    console.error('Official storage update failed', error.message);
+    summary.storage_error = true;
   }
-  if (env.DB && env.OFFICIAL_CACHE) Object.assign(summary, await fanOutKv(env, now, ctx));
   summary.finished_at = new Date().toISOString();
-  if (env.OFFICIAL_CACHE) await env.OFFICIAL_CACHE.put(LAST_RUN_KEY, JSON.stringify(summary));
+  summary.confirmed = !only && good.length === defs.length && !!summary.statements && summary.kv_docs > 0 &&
+    !summary.kv_failed?.length && !summary.storage_error;
+  if (env.OFFICIAL_CACHE) {
+    const receipt = JSON.stringify(summary);
+    await env.OFFICIAL_CACHE.put(LAST_RUN_KEY, receipt);
+    if (summary.confirmed) await env.OFFICIAL_CACHE.put(CONFIRMED_KEY, receipt);
+  }
   return summary;
 }
 
 export default {
   async scheduled(event, env, ctx) {
-    if (PULL_CRONS.has(event.cron)) {
-      ctx.waitUntil(runIngest(env, { ctx }).then((s) => console.log('ingest', JSON.stringify(s.sources))));
+    if (event.cron === PULL_CRON) {
+      ctx.waitUntil(runIngest(env, { ctx, scheduledTime: event.scheduledTime }).then((s) => {
+        console.log('ingest', JSON.stringify({ confirmed: s.confirmed, rows: s.rows, kv_docs: s.kv_docs, kv_failed: s.kv_failed }));
+        if (!s.confirmed) throw new Error('Daily CDC ingest incomplete; see /health');
+      }));
     } else if (event.cron === MAINTENANCE_CRON) {
       ctx.waitUntil(dailyMaintenance(env).then((s) => console.log('maintenance', JSON.stringify(s))));
     }
@@ -155,8 +172,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/health') {
-      const last = env.OFFICIAL_CACHE ? await env.OFFICIAL_CACHE.get(LAST_RUN_KEY, 'json') : null;
-      return json({ ok: true, worker: 'flutrack-ingest', last_run: last });
+      const [last, confirmed] = await Promise.all([LAST_RUN_KEY, CONFIRMED_KEY].map((key) => env.OFFICIAL_CACHE?.get(key, 'json')));
+      return json({ ok: true, worker: 'flutrack-ingest', last_run: last ?? null, last_confirmed: confirmed ?? null });
     }
     if (request.method !== 'POST' || !url.pathname.startsWith('/__')) return json({ error: 'not_found' }, 404);
     if (!(await authorized(request, env))) return json({ error: 'unauthorized' }, 401);

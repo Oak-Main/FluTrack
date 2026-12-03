@@ -1,10 +1,10 @@
 // ===========================================================================
-// Weekly rebuild gate (.github/workflows/weekly-rebuild.yml).
+// Daily rebuild gate (.github/workflows/weekly-rebuild.yml).
 //
 // After the workflow's preflight build has produced dist/ from the live CDC
 // feed, decide whether production needs a rebuild: yes when production is
 // serving sample data, an older CDC week, or cannot be read; no when it already
-// shows this week. Writes `deploy=true|false` and `week=<YYYY-MM-DD>` to
+// shows this week and the latest confirmed ingest. Writes the decision to
 // $GITHUB_OUTPUT when present.   Usage: node build/rebuild-gate.mjs [--force]
 // ===========================================================================
 
@@ -24,13 +24,32 @@ export function shouldDeploy({ built, deployed, force = false }) {
   if (String(built.weekEnding) > String(deployed.weekEnding)) {
     return { deploy: true, reason: `CDC week ${built.weekEnding} is newer than production's ${deployed.weekEnding}` };
   }
+  if (built.weekEnding === deployed.weekEnding && built.ingestCheckedAt &&
+      (!deployed.ingestCheckedAt || built.ingestCheckedAt > deployed.ingestCheckedAt)) {
+    return { deploy: true, reason: `new daily CDC check at ${built.ingestCheckedAt} for the same observation week` };
+  }
   return { deploy: false, reason: `production already shows CDC week ${deployed.weekEnding}` };
+}
+
+/** Match the most recent daily Worker slot, including a Pages run delayed past midnight UTC. */
+export function assertCurrentScheduled(receipt, now = new Date()) {
+  const slot = new Date(now);
+  slot.setUTCHours(20, 17, 0, 0);
+  if (slot > now) slot.setUTCDate(slot.getUTCDate() - 1);
+  const scheduled = Date.parse(receipt?.scheduledFor);
+  if (receipt?.trigger !== 'scheduled' || !(scheduled >= slot.getTime() && scheduled <= now.getTime()) ||
+      !(Date.parse(receipt.checkedAt) >= scheduled)) {
+    throw new Error(`Missing confirmed daily CDC run for ${slot.toISOString()}`);
+  }
 }
 
 async function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const { site } = await import('./lib/site.mjs');
   const built = JSON.parse(readFileSync(resolve(root, 'dist/data/snapshot.json'), 'utf8'));
+  if (process.argv.includes('--scheduled')) {
+    assertCurrentScheduled(JSON.parse(readFileSync(resolve(root, 'dist/data/ingest-status.json'), 'utf8')));
+  }
   let deployed = null;
   try {
     const res = await fetch(`${site.origin}/data/snapshot.json`, { headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' } });

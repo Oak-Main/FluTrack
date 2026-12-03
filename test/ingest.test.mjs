@@ -4,6 +4,7 @@ import {
   normalizeNsspEd,
   normalizeNsspAri,
   normalizeNhsn,
+  nationalAdmissions,
   normalizeNwssWval,
   normalizeNwssSite,
   normalizeDelphiFluview,
@@ -257,13 +258,52 @@ test('manual endpoints require the INGEST_TOKEN bearer token', async () => {
   assert.equal(health.status, 200);
 });
 
-test('crons dispatch: pulls on Wed/Fri 18:00, maintenance at 08:00', async () => {
+test('national admissions use one CDC USA row for the same week, preserving missing counts and zero', () => {
+  const usa = { jurisdiction: 'USA', weekendingdate: '2026-10-03', totalconfflunewadm: '234.0', totalconfc19newadm: '0', totalconfrsvnewadm: '' };
+  const local = { ...usa, jurisdiction: 'CA', totalconfflunewadm: '42' };
+  assert.deepEqual(nationalAdmissions([local, usa], '2026-10-03'), { influenza: 234, covid: 0, rsv: null });
+  assert.equal(nationalAdmissions([usa], '2026-09-26'), null);
+  assert.equal(nationalAdmissions([local], '2026-10-03'), null);
+  assert.equal(nationalAdmissions([usa, usa], '2026-10-03'), null);
+});
+
+test('old geographies cannot validate a thin newest week or replace the last confirmed receipt', async () => {
+  const def = sourceDefs(NOW).find((d) => d.key === 'nssp_ari');
+  const rows = fixture('f3zz-zga5');
+  const thin = await runSource(def, { now: NOW, fetchImpl: async () => Response.json([...rows, { ...rows[0], geography: 'CA', week_end: '2026-10-09', label: 'Low' }]) });
+  assert.equal(thin.ok, false);
+  assert.match(thin.reason, /latest week/);
+  const env = { DB: d1(), OFFICIAL_CACHE: kv() };
+  await env.OFFICIAL_CACHE.put('ingest:last-confirmed', '{"finished_at":"previous"}');
+  const failed = await runIngest(env, { only: ['nssp_ari'], now: NOW, fetchImpl: async () => Response.json(rows) });
+  assert.equal(failed.confirmed, false);
+  const health = await (await worker.fetch(new Request('https://example.test/health'), env)).json();
+  assert.equal(health.last_run.confirmed, false);
+  assert.equal(health.last_confirmed.finished_at, 'previous');
+});
+
+test('daily CDC and maintenance crons dispatch independently; an unknown cron is ignored', async () => {
   const seen = [];
   const ctx = { waitUntil: (p) => seen.push(p) };
   await worker.scheduled({ cron: '0 8 * * *' }, { OFFICIAL_CACHE: kv() }, ctx);
   await worker.scheduled({ cron: '17 3 * * *' }, {}, ctx);
   assert.equal(seen.length, 1, 'unknown crons do nothing');
   await Promise.all(seen);
+  const pending = [];
+  const env = { OFFICIAL_CACHE: kv() };
+  const { mock } = await import('node:test');
+  const network = mock.method(globalThis, 'fetch', async () => new Response('offline', { status: 503 }));
+  try {
+    await worker.scheduled({ cron: '17 20 * * *', scheduledTime: NOW.getTime() }, env, { waitUntil: (p) => pending.push(p) });
+    assert.equal(pending.length, 1);
+    await assert.rejects(pending[0], /incomplete/);
+    const receipt = await env.OFFICIAL_CACHE.get('ingest:last', 'json');
+    assert.equal(receipt.trigger, 'scheduled');
+    assert.equal(receipt.scheduled_for, AT);
+    assert.equal(receipt.confirmed, false);
+  } finally {
+    network.mock.restore();
+  }
 });
 
 // --- Daily maintenance ----------------------------------------------------- //

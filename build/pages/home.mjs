@@ -7,6 +7,7 @@ import { signupBand, trendDisclaimer, adSlot } from '../lib/partials.mjs';
 import { websiteLd, organizationLd, datasetLd, webApplicationLd } from '../lib/seo.mjs';
 import { reportSection } from '../lib/report-section.mjs';
 import { epidemicTrendHomeLine } from '../lib/epidemic-trend-render.mjs';
+import { hospitalSection, checkedTime } from '../lib/daily-ingest.mjs';
 
 export default function home(ctx) {
   const { site, states, national, weekEnding, provenance } = ctx;
@@ -25,6 +26,7 @@ export default function home(ctx) {
         <div class="hero__lead">
           <h1 class="hero__question" id="home-title">Respiratory activity by state</h1>
           <p class="lede hero__lede">Explore weekly CDC observations for flu, RSV and COVID-19 in your state or across the U.S.</p>
+          ${ctx.dailyIngest ? `<p class="daily-stamp">Last daily CDC check · ${checkedTime(ctx.dailyIngest)}</p>` : ''}
           <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/">
             <label for="state-select">State or national overview</label>
             <div class="hero__controls">
@@ -55,6 +57,7 @@ export default function home(ctx) {
   <nav class="home-sections" aria-label="In this report">
     <div class="container">
       <a href="#breakdown">By virus</a>
+      ${ctx.dailyIngest ? '<a href="#hospital-admissions">Hospital admissions</a>' : ''}
       <a href="#state-map">State map</a>
       <a href="#check-area">County lookup</a>
       <a href="#sources">Data sources</a>
@@ -76,6 +79,8 @@ export default function home(ctx) {
       <div class="trend-note">${trendDisclaimer()}</div>
     </div>
   </section>
+
+  ${hospitalSection(ctx.dailyIngest)}
 
   <section class="section below-fold" id="state-map" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
     <div class="container">

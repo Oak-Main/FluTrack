@@ -17,6 +17,7 @@ import { hasSignalData, MIN_LIVE_STATES } from '../src/scripts/data-sources.js';
 import { states } from '../src/scripts/states-data.js';
 import { formatDate } from '../src/scripts/util.js';
 import { ageDays, MAX_REPORT_AGE_DAYS } from './lib/epidemic-trend.mjs';
+import { hospitalSection, stateAdmissionsSection } from './lib/daily-ingest.mjs';
 
 const dist = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const errors = [];
@@ -427,7 +428,28 @@ for (const file of htmlFiles) {
 }
 
 // --- CDC epidemic trend: every block must match the record it was built from --- //
-// The blocks are static and the browser never re-renders them, so the only way
+// The hospital data is static on the homepage and each jurisdiction report.
+{
+  const file = join(dist, 'data/ingest-status.json');
+  const receipt = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  const snapshot = JSON.parse(readFileSync(join(dist, 'data/snapshot.json'), 'utf8'));
+  if (receipt && (snapshot.kind !== 'live' || snapshot.ingestCheckedAt !== receipt.checkedAt)) {
+    errors.push('The daily CDC receipt and the live snapshot disagree');
+  }
+  const home = readFileSync(join(dist, 'index.html'), 'utf8');
+  if (receipt ? !home.includes(hospitalSection(receipt)) : home.includes('id="hospital-title"')) {
+    errors.push('/index.html: U.S. hospital figures disagree with the daily CDC receipt');
+  }
+  for (const state of states) {
+    const html = readFileSync(join(dist, 'state', state.slug, 'index.html'), 'utf8');
+    const expected = stateAdmissionsSection(receipt, state);
+    if (expected ? !html.includes(expected) : html.includes('id="state-admissions-title"')) {
+      errors.push(`/state/${state.slug}/: hospital figures disagree with the daily CDC receipt`);
+    }
+  }
+}
+
+// The modeled trend blocks are static and the browser never re-renders them, so the only way
 // they can mislead is by disagreeing with dist/data/epidemic-trends.json. This
 // ties each page to that record, and checks the house rules the renderer keeps.
 {

@@ -89,9 +89,9 @@ npx wrangler kv key get --namespace-id 91b560ebf86148e0b8c9cc29b1aa48cc official
 ```
 
 Expect `nssp_ed`, `nssp_ari`, `nhsn_levels`, `nhsn_hrd`, `nhsn_hrd_prelim` with 50+
-geographies and `nwss_wval` with hundreds of counties, all for the latest CDC week.
+geographies and `nwss_wval` with hundreds of counties. Each feed has its own latest week.
 
-Crons (UTC): `0 18 * * 3` and `0 18 * * 5` (official pulls), `0 8 * * *` (salt
+Crons (UTC): `17 20 * * *` (daily official pull), `0 8 * * *` (salt
 rotation, 90-day purge, anomaly checks, aggregates). Manual maintenance:
 `POST /__maintenance`.
 
