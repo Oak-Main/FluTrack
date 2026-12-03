@@ -4,6 +4,7 @@
 //
 //   "17 20 * * *" daily official pull
 //   "0 8 * * *"   salt rotation, 90-day purge, anomaly checks, aggregates
+//   "*/10 * * * *" verify or retry an outstanding Pages publication
 //
 // The daily pull runs every enabled source; each source fails independently and a
 // failed or thin pull writes nothing (D1 keeps the last good week).
@@ -21,6 +22,7 @@
 // ===========================================================================
 
 import { sourceDefs, runSource } from './pull.js';
+import { readPublication, recordPublication, reconcilePublication } from './publication.js';
 import { dailyMaintenance } from './maintenance.js';
 import { seedZipCrosswalk } from './zip-seed.js';
 import { upsertOfficial, loadOfficialRows, docsFromRows } from '../../../src/server/official-store.js';
@@ -29,6 +31,7 @@ import { states } from '../../../src/scripts/states-data.js';
 import { COUNTY_NAMES } from '../../../src/server/county-names.js';
 
 const PULL_CRON = '17 20 * * *';
+const PUBLICATION_CRON = '*/10 * * * *';
 const MAINTENANCE_CRON = '0 8 * * *';
 const LAST_RUN_KEY = 'ingest:last';
 const CONFIRMED_KEY = 'ingest:last-confirmed';
@@ -142,6 +145,10 @@ export async function runIngest(env, options = {}) {
     ).bind(owner, now + 30 * 60_000, now).run();
     if (lock.meta.changes === 1) {
       try {
+        if (options.scheduledTime != null) {
+          const existing = await readPublication(env.DB, new Date(options.scheduledTime).toISOString().slice(0, 10));
+          if (existing) return existing.receipt;
+        }
         return await pullAndStore(env, options);
       } finally {
         await env.DB.prepare('DELETE FROM ingest_lease WHERE id=1 AND owner=?').bind(owner).run();
@@ -188,6 +195,9 @@ async function pullAndStore(env, { only = null, fetchImpl = fetch, now = new Dat
 }
 
 async function saveReceipt(env, summary) {
+  // Store the confirmed receipt and publication obligation together. The
+  // Pages builder may run in a region that still sees yesterday's KV values.
+  await recordPublication(env.DB, summary);
   if (env.OFFICIAL_CACHE) {
     const receipt = JSON.stringify(summary);
     await env.OFFICIAL_CACHE.put(LAST_RUN_KEY, receipt);
@@ -203,10 +213,13 @@ async function saveReceipt(env, summary) {
 export default {
   async scheduled(event, env, ctx) {
     if (event.cron === PULL_CRON) {
-      ctx.waitUntil(runIngest(env, { ctx, scheduledTime: event.scheduledTime }).then((s) => {
+      ctx.waitUntil(runIngest(env, { ctx, scheduledTime: event.scheduledTime }).then(async (s) => {
         console.log('ingest', JSON.stringify({ confirmed: s.confirmed, rows: s.rows, kv_docs: s.kv_docs, kv_failed: s.kv_failed }));
         if (!s.confirmed) throw new Error('Daily CDC ingest incomplete; see /health');
+        await reconcilePublication(env);
       }));
+    } else if (event.cron === PUBLICATION_CRON) {
+      ctx.waitUntil(reconcilePublication(env));
     } else if (event.cron === MAINTENANCE_CRON) {
       ctx.waitUntil(dailyMaintenance(env).then((s) => console.log('maintenance', JSON.stringify(s))));
     }
@@ -223,8 +236,15 @@ export default {
         }
       }
       const keys = [LAST_RUN_KEY, CONFIRMED_KEY, day ? `ingest:scheduled:${day}` : LAST_SCHEDULED_KEY];
-      const [last, confirmed, scheduled] = await Promise.all(keys.map((key) => env.OFFICIAL_CACHE?.get(key, 'json')));
-      return json({ ok: true, worker: 'flutrack-ingest', last_run: last ?? null, last_confirmed: confirmed ?? null, scheduled_run: scheduled ?? null });
+      const [[last, confirmed, scheduled], latest, dated] = await Promise.all([
+        Promise.all(keys.map((key) => env.OFFICIAL_CACHE?.get(key, 'json'))),
+        readPublication(env.DB), day ? readPublication(env.DB, day) : null,
+      ]);
+      const selected = day ? dated : latest;
+      const newest = (cached, saved) => saved && (!cached || saved.finished_at >= cached.finished_at) ? saved : cached ?? null;
+      return json({ ok: true, worker: 'flutrack-ingest', last_run: newest(last, latest?.receipt),
+        last_confirmed: newest(confirmed, latest?.receipt), scheduled_run: newest(scheduled, selected?.receipt),
+        pages_publication: selected?.publication ?? null });
     }
     if (request.method !== 'POST' || !url.pathname.startsWith('/__')) return json({ error: 'not_found' }, 404);
     if (!(await authorized(request, env))) return json({ error: 'unauthorized' }, 401);

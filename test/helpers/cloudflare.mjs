@@ -21,7 +21,7 @@ const { emitWarning } = process;
 process.emitWarning = (w, ...rest) => (String(w).includes('SQLite') ? undefined : emitWarning.call(process, w, ...rest));
 const { DatabaseSync } = await import('node:sqlite');
 
-export const MIGRATION = ['0001_init.sql', '0002_ingest_lease.sql']
+export const MIGRATION = ['0001_init.sql', '0002_ingest_lease.sql', '0003_pages_publication.sql']
   .map((name) => readFileSync(resolve(root, 'migrations', name), 'utf8')).join('\n');
 
 export function d1({ migrate = true } = {}) {

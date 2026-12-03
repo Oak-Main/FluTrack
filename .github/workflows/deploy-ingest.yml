@@ -16,8 +16,11 @@ on:
     branches: [main]
     paths:
       - workers/ingest/**
+      - build/lib/daily-ingest.mjs
+      - build/lib/publication-match.mjs
       - src/server/**
       - src/scripts/states-data.js
+      - src/scripts/util.js
       - src/scripts/data-sources.js
       - src/scripts/threat-index.js
       - .github/workflows/deploy-ingest.yml
@@ -42,7 +45,7 @@ jobs:
           node-version: 22
 
       - name: Tests for the Worker
-        run: node --test test/ingest.test.mjs
+        run: node --test test/ingest.test.mjs test/pages-publication.test.mjs
 
       - name: Deploy flutrack-ingest
         env:

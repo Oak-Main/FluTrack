@@ -10,7 +10,7 @@
   },
   "scripts": {
     "clean": "node build/clean.mjs",
-    "build": "node build/build.mjs",
+    "build": "node build/build.mjs && node build/check.mjs",
     "build:snapshot": "node build/lib/snapshot.mjs",
     "dev": "node build/build.mjs && node build/serve.mjs",
     "serve": "node build/serve.mjs",

@@ -119,24 +119,26 @@ already is the newest week.
 The standalone Worker checks six CDC feeds daily at 20:17 UTC. Its public
 `/health` records the last attempt, last completed full pull and last scheduled
 attempt. `/health?day=YYYY-MM-DD` includes the scheduled receipt for that UTC
-day for 35 days, independently of subsequent manual pulls. Observation
-weeks are separate from the check date. At 20:47 UTC the daily Pages workflow
-(`.github/workflows/weekly-rebuild.yml`) requires a live build and that day's
-scheduled receipt for a same-week refresh, checks the site, and calls the
-production hook for a newer week or a newly confirmed pull. An independent
-observation week can still publish when a supplemental feed is late. The last
-full pull retains its timestamp, and an overdue check is labeled. The workflow
-then verifies the scheduled receipt and
-hospital figures on flufollower.com. Manual dispatch supports a dry run or
-an explicit rebuild. The homepage and `/data/ingest-status.json` share one receipt.
+day for at least 35 days, independently of subsequent manual pulls. Observation
+weeks are separate from the check date. Once all sources and geographic writes
+succeed, the Worker records the scheduled receipt in D1 and requests a
+production Pages build. Pages runs the live build and site checks. A ten-minute
+Worker timer checks the homepage and both public JSON documents, records the
+verified time, and retries outstanding publications with backoff. The dated
+health response includes `pages_publication` with the attempt count, Pages
+deployment ID and verification time.
+
+At 20:47 UTC the GitHub workflow independently checks the published dates and
+hospital figures. If a supplemental feed is late, the workflow can still
+publish an independently verified primary observation week or an overdue notice.
+Manual dispatch supports a dry run or an explicit rebuild.
 
 **One-time setup (two steps):**
 
-1. Cloudflare dashboard → Workers & Pages → `flufollower` → Settings → Builds →
-   **Deploy hooks** → add a hook for branch `main`, then save the URL as the
-   GitHub repository secret **`CF_PAGES_DEPLOY_HOOK`** (Settings → Secrets and
-   variables → Actions). Until it exists the workflow fails with that
-   instruction rather than silently skipping.
+1. Apply the Worker D1 migrations. In the `flufollower` Pages project, create a
+   deploy hook on `main` for the ingest Worker and bind its URL as the Worker
+   secret **`PAGES_DEPLOY_HOOK`**. The independent GitHub fallback uses its own
+   `main` hook in the repository secret **`CF_PAGES_DEPLOY_HOOK`**.
 2. Set `LIVE_PRERENDER` = `require` for **production** builds. A push-triggered
    production build during a feed outage then fails and Cloudflare keeps
    serving the last live deploy, instead of replacing it with sample data.

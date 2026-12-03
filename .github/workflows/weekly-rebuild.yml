@@ -1,18 +1,9 @@
-name: Daily CDC rebuild
+name: Daily CDC publication check
 
-# Pages are pre-rendered from the live CDC feed at build time
-# (build/lib/live-snapshot.mjs), so a production build is what moves the data
-# that crawlers and first-paint visitors see. Run after the daily CDC Worker
-# and publish revisions even when the observation week stays the same.
-#
-# The preflight build uses LIVE_PRERENDER=require and fails red if the feed is
-# down or stale, leaving the last live deploy in place. A new observation week
-# or confirmed ingest receipt triggers a rebuild (build/rebuild-gate.mjs), by
-# POSTing a Cloudflare Pages deploy hook. That hook starts a Cloudflare build,
-# and that build honours the Pages project's own LIVE_PRERENDER, which defaults
-# to auto: set it to require in wrangler.toml (see README "Daily data refresh";
-# the dashboard shows variables read-only now that wrangler.toml manages the
-# project), or a feed hiccup during the deploy can ship sample data. build/staleness-alarm.mjs reports it the next day either way.
+# The ingest Worker submits confirmed daily pulls directly to Pages. This
+# independent checkpoint verifies the custom domain. If a full pull is missing,
+# the existing gate can still publish a newer primary observation week or an
+# overdue notice. Operator dispatch retains its force and dry-run options.
 #
 # dry_run runs everything except the POST, so the whole chain can be proven on a
 # fresh runner without touching production.
