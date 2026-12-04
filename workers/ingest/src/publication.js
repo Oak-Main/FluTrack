@@ -30,7 +30,7 @@ export async function readPublication(db, day = null) {
 
 async function visibleOnSite(receipt, fetchImpl) {
   const [snapshot, status, html] = await Promise.all(['/data/snapshot.json', '/data/ingest-status.json', '/'].map(async (path) => {
-    const response = await fetchImpl(SITE + path, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(12_000) });
+    const response = await fetchImpl(SITE + path, { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(12_000) });
     if (!response.ok) throw new Error('Public site returned HTTP ' + response.status);
     return path === '/' ? response.text() : response.json();
   }));
@@ -47,7 +47,9 @@ async function requestBuild(hook, fetchImpl) {
   if (!HOOK.test(hook)) throw new Error('Production Pages hook is missing or invalid');
   let response;
   try {
-    response = await fetchImpl(hook, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15_000) });
+    // This Worker's compatibility date supports manual redirect handling.
+    // A 3xx fails the response.ok check without forwarding the hook request.
+    response = await fetchImpl(hook, { method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(15_000) });
   } catch {
     // Fetch errors can contain the URL, which is a credential.
     throw new Error('Pages hook request did not return a response');
