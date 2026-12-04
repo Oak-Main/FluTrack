@@ -37,7 +37,7 @@ test('the scheduled handler publishes one fully stored receipt, then verifies it
     if (url === hook) {
       posts++;
       assert.equal(options.method, 'POST');
-      assert.equal(options.redirect, 'error');
+      assert.equal(options.redirect, 'manual');
       assert.equal((await info(bindings)).last_confirmed.kv_failed.length, 0);
       return Response.json({ success: true, result: { id: deployment } });
     }
@@ -63,8 +63,9 @@ test('the scheduled handler publishes one fully stored receipt, then verifies it
   const snapshot = { kind: 'live', weekEnding: week, ingestCheckedAt: status.checkedAt };
   const html = () => `<main data-week="${week}">${dailyStamp(status)}${hospitalSection(status)}</main>`;
   let visible = false;
-  const publicRead = async url => {
+  const publicRead = async (url, options) => {
     assert.equal(new URL(url).origin, 'https://flufollower.com');
+    assert.equal(options.redirect, 'manual');
     if (url.endsWith('/snapshot.json')) return Response.json(snapshot);
     if (url.endsWith('/ingest-status.json')) return Response.json(status);
     return new Response(visible ? html() : '<main>Previous build</main>');
@@ -115,6 +116,20 @@ test('a 200 without a Pages deployment ID is an unaccepted request', async () =>
   const bindings = env();
   await recordPublication(bindings.DB, { confirmed: true, trigger: 'scheduled', scheduled_for: '2026-11-28T20:17:00Z' });
   await assert.rejects(reconcilePublication(bindings, { fetchImpl: () => Response.json({ success: false }) }), /no deployment ID/);
+  assert.equal((await readPublication(bindings.DB)).publication.deployment_id, null);
+});
+
+test('a redirect from Pages is rejected without following its location', async () => {
+  const bindings = env();
+  await recordPublication(bindings.DB, { confirmed: true, trigger: 'scheduled', scheduled_for: '2026-11-28T20:17:00Z' });
+  const seen = [];
+  const redirected = async (url, options) => {
+    seen.push(url);
+    assert.equal(options.redirect, 'manual');
+    return Response.redirect('https://example.invalid/other', 307);
+  };
+  await assert.rejects(reconcilePublication(bindings, { fetchImpl: redirected }), /HTTP 307/);
+  assert.deepEqual(seen, [hook]);
   assert.equal((await readPublication(bindings.DB)).publication.deployment_id, null);
 });
 
