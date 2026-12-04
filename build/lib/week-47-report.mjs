@@ -11,6 +11,6 @@ export function week47Report() {
       <li><strong>Hospitalizations.</strong> In its Dec. 4 national summary, CDC described overall COVID-19 activity as low and hospitalizations as low but increasing. <a href="https://www.cdc.gov/respiratory-viruses/data/">CDC respiratory summary</a></li>
     </ul>
     <h3>Influenza in Week 47</h3>
-    <p>For the week ending Nov. 28, a flu discharge diagnosis accounted for <strong>3.6%</strong> of reported U.S. emergency department visits. FluView’s Dec. 4 report counted <strong>18,673</strong> U.S. hospital admissions with laboratory-confirmed flu. <a href="https://www.cdc.gov/fluview/surveillance/2026-week-47.html">FluView Week 47</a></p>
+    <p>CDC’s Dec. 4 FluView report found that <strong>3.6%</strong> of reported U.S. emergency department visits had a flu discharge diagnosis in the week ending Nov. 28. FluView counted <strong>18,673</strong> U.S. hospital admissions with laboratory-confirmed flu that week. <a href="https://www.cdc.gov/fluview/surveillance/2026-week-47.html">FluView Week 47</a></p>
     <p>CDC’s hospital files for that same week recorded <strong>17,955</strong> flu admissions in the Dec. 2 preliminary release and <strong>18,732</strong> in the Dec. 4 update. FluTrack’s admissions card follows those hospital files. <a href="https://data.cdc.gov/d/mpgq-jmmr">Preliminary NHSN series</a> · <a href="https://data.cdc.gov/d/ua7e-t2fy">Updated NHSN series</a></p>`;
 }

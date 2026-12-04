@@ -85,7 +85,11 @@ test('the national Week 47 report keeps CDC releases separate and stays archived
     assert.match(copy, /Dec\. 2 release.*0\.82%.*week ending Nov\. 28.*0\.68%.*week ending Nov\. 21/);
     assert.match(copy, /wastewater activity high.*sampling coverage varies/i);
     assert.match(copy, /hospitalizations as low but increasing/);
-    assert.match(copy, /3\.6%.*FluView.*18,673/);
+    const fluParagraph = page.body.match(/<p>(CDC’s Dec\. 4 FluView report[^]*?)<\/p>/)?.[1];
+    assert.ok(fluParagraph, 'missing the dated FluView paragraph');
+    assert.equal(plain(fluParagraph),
+      'CDC’s Dec. 4 FluView report found that 3.6% of reported U.S. emergency department visits had a flu discharge diagnosis in the week ending Nov. 28. ' +
+      'FluView counted 18,673 U.S. hospital admissions with laboratory-confirmed flu that week. FluView Week 47');
     assert.match(copy, /17,955.*preliminary release.*18,732.*Dec\. 4 update/);
     for (const source of ['rdmq-nq56', 'atcp-73re', '2026-week-47.html', 'mpgq-jmmr', 'ua7e-t2fy']) {
       assert.ok(page.body.includes(source), source);
