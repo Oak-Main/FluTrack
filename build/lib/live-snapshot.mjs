@@ -22,7 +22,7 @@
 // not be pre-rendered as current.
 // ===========================================================================
 
-import { fetchLiveSignals, hasSignalData, MIN_LIVE_STATES, MAX_OBSERVATION_AGE_DAYS, observationAgeDays } from '../../src/scripts/data-sources.js';
+import { fetchFeedRows, fetchLiveSignals, hasSignalData, MIN_LIVE_STATES, MAX_OBSERVATION_AGE_DAYS, observationAgeDays } from '../../src/scripts/data-sources.js';
 import { states } from '../../src/scripts/states-data.js';
 
 export const MODES = Object.freeze(['auto', 'require', 'off']);
@@ -61,6 +61,41 @@ export function liveSnapshot(live, now = new Date()) {
       'Public-domain CDC surveillance data, fetched when this site was built. ' +
       'Figures are weekly and typically reflect illness from one to two weeks earlier.',
     states: Object.fromEntries(live.signalsByAbbr),
+  };
+}
+
+// Only the build receives the standalone Worker's confirmed per-dataset weeks.
+// Keep the normal cache path unless that same feed has a newer confirmed week.
+export function confirmedFeedReader(sources, readRows = fetchFeedRows) {
+  const weeks = new Map(Object.values(sources).map((feed) => [feed.dataset, feed.weekEnding]));
+  return async (url, options) => {
+    const { dataset } = options;
+    const expected = weeks.get(dataset.id);
+    if (!expected) return readRows(url, options);
+    const reachesWeek = (result) => result.rows.some((row) => {
+      const date = String(row[dataset.fields.week[0]] || '').slice(0, 10);
+      return /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= expected;
+    });
+
+    let cached;
+    try {
+      cached = await readRows(url, options);
+      if (reachesWeek(cached)) return cached;
+    } catch (error) {
+      if (options.signal.aborted) throw error;
+    }
+
+    const upstream = new URL(`https://data.cdc.gov/resource/${dataset.id}.json`);
+    upstream.search = new URL(url).search;
+    try {
+      const current = await readRows(upstream.href, options);
+      if (reachesWeek(current)) return current;
+      throw new Error(`CDC has no rows through the confirmed week ${expected}`);
+    } catch (error) {
+      if (!cached) throw error;
+      console.warn(`  ! ${dataset.id} still uses its dated cache: ${error.message}`);
+      return cached;
+    }
   };
 }
 
@@ -103,6 +138,7 @@ export async function resolveSnapshot({
   mode = 'auto',
   loadSample,
   fetchLive = fetchLiveSignals,
+  confirmedSources,
   now = new Date(),
   attempts = 3,
   backoffMs = [2000, 5000],
@@ -115,11 +151,12 @@ export async function resolveSnapshot({
     return { snapshot: loadSample(), live: false, reason: 'LIVE_PRERENDER=off' };
   }
 
+  const readRows = confirmedSources ? confirmedFeedReader(confirmedSources) : undefined;
   let reason = '';
   for (let i = 0; i < attempts; i += 1) {
     if (i > 0) await sleep(backoffMs[Math.min(i - 1, backoffMs.length - 1)] ?? 0);
     try {
-      const live = await fetchLive({ timeoutMs, now });
+      const live = await fetchLive({ timeoutMs, now, readRows });
       const age = liveAgeDays(live.weekEnding, now);
       if (age < 0 || age > MAX_LIVE_AGE_DAYS) {
         // Not transient: the upstream copy itself is old. Retrying won't help.

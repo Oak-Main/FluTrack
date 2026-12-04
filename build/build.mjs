@@ -426,19 +426,25 @@ async function main() {
   // variable, and wrangler.toml [env.production.vars] carries the same policy.
   const mode = resolveLivePrerenderMode({ livePrerender: process.env.LIVE_PRERENDER, cfPages: process.env.CF_PAGES, cfPagesBranch: process.env.CF_PAGES_BRANCH });
   log(`data policy: LIVE_PRERENDER=${mode} (${modeSource(process.env)})`);
-  const { snapshot, live, reason } = await resolveSnapshot({ mode, loadSample: loadSampleSnapshot });
-  if (live) log(`data: LIVE CDC pre-render — ${reason}`);
-  else console.warn(`  ! data: SAMPLE fallback — pages will say "Sample data" (${reason})`);
-  const ctx = buildContext(snapshot);
-  if (live) {
+  let dailyIngest;
+  if (mode !== 'off') {
     try {
-      ctx.dailyIngest = await fetchDailyIngest();
-      snapshot.ingestCheckedAt = ctx.dailyIngest.checkedAt;
-      snapshot.ingestOverdue = ctx.dailyIngest.overdue;
-      log(`confirmed daily CDC ingest: ${ctx.dailyIngest.checkedAt}`);
+      dailyIngest = await fetchDailyIngest();
     } catch (error) {
       console.warn(`  ! supplementary CDC receipt unavailable; keeping the independently verified observation snapshot: ${error.message}`);
     }
+  }
+  const { snapshot, live, reason } = await resolveSnapshot({
+    mode, loadSample: loadSampleSnapshot, confirmedSources: dailyIngest?.sources,
+  });
+  if (live) log(`data: LIVE CDC pre-render — ${reason}`);
+  else console.warn(`  ! data: SAMPLE fallback — pages will say "Sample data" (${reason})`);
+  const ctx = buildContext(snapshot);
+  if (live && dailyIngest) {
+    ctx.dailyIngest = dailyIngest;
+    snapshot.ingestCheckedAt = dailyIngest.checkedAt;
+    snapshot.ingestOverdue = dailyIngest.overdue;
+    log(`confirmed daily CDC ingest: ${dailyIngest.checkedAt}`);
   }
 
   // CDC's COVID-19 epidemic-trend (Rt) categories. Never fatal: any failure to

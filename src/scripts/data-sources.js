@@ -30,8 +30,8 @@ import { labelToLevel } from './threat-index.js';
 
 // TrueAPI Phase 1: the browser's live refresh reads the portfolio ingest worker's
 // warm copies (CORS-open, refreshed on the 6h cron slot) instead of querying CDC
-// Socrata per visitor. Same payloads, same SoQL queries — zero upstream calls
-// from this site, and the snapshot fallback below still covers cold starts.
+// Socrata per visitor. The build can check a lagging copy against the same
+// public CDC query after the site's own scheduled ingest confirms a newer week.
 // The worker serves only the exact pre-warmed query strings built below, so the
 // $limit / $order parameters must not change without re-warming its feeds.
 const SOCRATA_BASE = 'https://ingest.oakandmain.dev/data/cdc-socrata/resource';
@@ -188,7 +188,7 @@ function socrataUrl(id, params) {
   return `${SOCRATA_BASE}/${id}.json?${qs}`;
 }
 
-async function fetchJson(url, { signal, now = new Date() } = {}) {
+export async function fetchFeedRows(url, { signal, now = new Date() } = {}) {
   const res = await fetch(url, {
     signal,
     headers: { Accept: 'application/json' },
@@ -554,7 +554,7 @@ export function assembleLiveSignals({ ed = new Map(), ari = new Map(), ww = new 
  * valid ISO date — a response that is "successful" but empty must never be
  * labeled live. Returns { signalsByAbbr: Map, weekEnding, sources, statesWithData }.
  */
-export async function fetchLiveSignals({ timeoutMs = 12000, now = new Date() } = {}) {
+export async function fetchLiveSignals({ timeoutMs = 12000, now = new Date(), readRows = fetchFeedRows } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const signal = controller.signal;
@@ -562,7 +562,8 @@ export async function fetchLiveSignals({ timeoutMs = 12000, now = new Date() } =
 
   const entries = [['edVisits', 60000, parseEdRows], ['ari', 20000, parseAriRows], ['wastewater', 60000, parseWastewaterRows]];
   const settled = await Promise.allSettled(entries.map(async ([key, limit, parse]) => {
-    const result = await fetchJson(query(DATASETS[key], limit), { signal, now });
+    const dataset = DATASETS[key];
+    const result = await readRows(query(dataset, limit), { dataset, signal, now });
     return { ...result, parsed: parse(result.rows) };
   }));
   clearTimeout(timer);

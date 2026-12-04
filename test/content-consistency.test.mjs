@@ -76,6 +76,28 @@ test('public source explanations distinguish implemented live inputs and unavail
   assert.match(season(ctx).body, /href="https:\/\/www\.cdc\.gov\/respiratory-viruses\/data\/"/);
 });
 
+test('the national Week 47 report keeps CDC releases separate and stays archived on the season page', () => {
+  const current = context('live', { weekEnding: '2026-11-28' });
+  const archive = season(current);
+  for (const page of [home(current), archive]) {
+    assert.match(page.body, /id="cdc-week-47"/);
+    const copy = plain(page.body);
+    assert.match(copy, /Dec\. 2 release.*0\.82%.*week ending Nov\. 28.*0\.68%.*week ending Nov\. 21/);
+    assert.match(copy, /wastewater activity high.*sampling coverage varies/i);
+    assert.match(copy, /hospitalizations as low but increasing/);
+    assert.match(copy, /3\.6%.*FluView.*18,673/);
+    assert.match(copy, /17,955.*preliminary release.*18,732.*Dec\. 4 update/);
+    for (const source of ['rdmq-nq56', 'atcp-73re', '2026-week-47.html', 'mpgq-jmmr', 'ua7e-t2fy']) {
+      assert.ok(page.body.includes(source), source);
+    }
+  }
+  assert.equal(archive.lastmod, '2026-12-04');
+  for (const ctx of [context('sample', { weekEnding: '2026-11-28' }), context('live', { weekEnding: '2026-12-05' })]) {
+    assert.doesNotMatch(home(ctx).body, /cdc-week-47/);
+    assert.match(season(ctx).body, /id="cdc-week-47"/);
+  }
+});
+
 test('metro body, metadata and FAQ retain state geography and separate measurements', () => {
   const ctx = context();
   for (const metro of metros) {
