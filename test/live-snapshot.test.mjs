@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSnapshot, resolveLivePrerenderMode, liveSnapshot, liveAgeDays, MAX_LIVE_AGE_DAYS } from '../build/lib/live-snapshot.mjs';
+import { confirmedFeedReader, resolveSnapshot, resolveLivePrerenderMode, liveSnapshot, liveAgeDays, MAX_LIVE_AGE_DAYS } from '../build/lib/live-snapshot.mjs';
 import { generateSnapshot } from '../build/lib/snapshot.mjs';
 import { shouldDeploy } from '../build/rebuild-gate.mjs';
 import { states } from '../src/scripts/states-data.js';
+import { DATASETS } from '../src/scripts/data-sources.js';
 
 // The build-time policy that decides whether pages are pre-rendered from live
 // CDC data or the labeled sample. Every branch here changes what a crawler and
@@ -22,6 +23,41 @@ function liveResult(weekEnding = '2026-09-26') {
     signalsByAbbr: new Map(states.map((st) => [st.abbr, { ariLevel: 0, edCombinedSeries: [0.5, 0.6], wastewaterSeries: [], positivityCombined: null, weekEnding, pathogens: {} }])),
   };
 }
+
+test('the build checks each warm source against its own confirmed observation week', async () => {
+  const sources = {
+    nssp_ed: { dataset: 'vutn-jzwm', weekEnding: '2026-11-28' },
+    nwss_wval: { dataset: 'atcp-73re', weekEnding: '2026-11-21' },
+    nhsn_hrd_prelim: { dataset: 'mpgq-jmmr', weekEnding: '2026-12-05' },
+  };
+  const cached = { rows: [{ week_end: '2026-11-21' }], stale: true };
+  const current = { rows: [{ week_end: '2026-11-28T00:00:00.000' }], stale: false };
+  const requests = [];
+  const reader = confirmedFeedReader(sources, async (url) => {
+    requests.push(url);
+    return new URL(url).hostname === 'data.cdc.gov' ? current : cached;
+  });
+  const lookup = (dataset) => reader(`https://ingest.example/resource/${dataset.id}.json?%24limit=20&%24order=week_end+DESC`,
+    { dataset, signal: new AbortController().signal });
+  assert.equal(await lookup(DATASETS.wastewater), cached);
+  assert.equal(await lookup(DATASETS.ari), cached);
+  assert.equal(await lookup(DATASETS.edVisits), current);
+  assert.deepEqual(requests.map((url) => new URL(url).hostname),
+    ['ingest.example', 'ingest.example', 'ingest.example', 'data.cdc.gov']);
+  assert.equal(requests[3], 'https://data.cdc.gov/resource/vutn-jzwm.json?%24limit=20&%24order=week_end+DESC');
+});
+
+test('an empty or failed CDC read keeps the actual period and retrieval time of the cached rows', async () => {
+  const cached = { rows: [{ week_end: '2026-11-21' }], retrievedAt: '2026-12-03T12:11:15Z', stale: true };
+  const source = { nssp_ed: { dataset: 'vutn-jzwm', weekEnding: '2026-11-28' } };
+  const opts = { dataset: DATASETS.edVisits, signal: new AbortController().signal };
+  for (const upstream of [async () => ({ rows: [] }), async () => { throw new Error('HTTP 503'); }]) {
+    const reader = confirmedFeedReader(source, (url) => new URL(url).hostname === 'data.cdc.gov' ? upstream() : cached);
+    assert.equal(await reader('https://ingest.example/resource/vutn-jzwm.json', opts), cached);
+  }
+  const unavailable = confirmedFeedReader(source, async () => { throw new Error('HTTP 503'); });
+  await assert.rejects(unavailable('https://ingest.example/resource/vutn-jzwm.json', opts), /HTTP 503/);
+});
 
 test('auto: a healthy feed pre-renders live data', async () => {
   const r = await resolveSnapshot({ mode: 'auto', loadSample, fetchLive: async () => liveResult(), now: NOW });

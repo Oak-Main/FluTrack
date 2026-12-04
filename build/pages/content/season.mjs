@@ -2,6 +2,7 @@ import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
 import { pageHeader, prose, signupBand, trendDisclaimer, revisedOn } from '../../lib/partials.mjs';
 import { organizationLd } from '../../lib/seo.mjs';
+import { week47Report } from '../../lib/week-47-report.mjs';
 
 /**
  * 2026–27 flu season page. A data-framing page, not guidance: it describes the
@@ -30,6 +31,8 @@ export default function season(ctx) {
     <h2>What FluTrack shows during the season</h2>
     <p>FluTrack's implemented index feeds are CDC emergency-department visit percentages, the Acute Respiratory Illness activity level and wastewater viral activity. Available inputs form a combined respiratory index for flu, RSV and COVID-19; laboratory positivity is unavailable live and modeled only in labeled samples. The trend compares the latest observation with the mean of up to three prior observations. Observation periods, source publication dates and retrieval times are separate; a new build does not establish new health conditions.</p>
     <p>A seasonal calendar cannot establish the direction of COVID-19, influenza or RSV in a selected state. Read the dated by-virus observations and their coverage instead. Wastewater describes participating sewersheds, not every resident or a city infection count; missing or insufficient surveillance does not mean no illness.</p>
+
+    ${week47Report()}
 
     <h2>Dated national COVID-19 context &mdash; October 2, 2026</h2>
     <p>In its <a href="https://www.cdc.gov/respiratory-viruses/data/" rel="noopener">national respiratory summary published October 2, 2026</a>, CDC said: &ldquo;COVID-19 activity remains elevated in some regions but is declining nationally.&rdquo; This is a dated national summary, not a current-week measurement or a trend for the selected state. A national decline can coexist with regional increases; it cannot replace the selected state's observation periods and coverage, or establish independently measured city conditions.</p>
