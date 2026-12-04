@@ -133,6 +133,30 @@ test('a redirect from Pages is rejected without following its location', async (
   assert.equal((await readPublication(bindings.DB)).publication.deployment_id, null);
 });
 
+test('a redirect on any public resource leaves the publication unverified', async () => {
+  const now = Date.parse('2026-11-28T20:18:00Z');
+  for (const redirected of ['/', '/data/ingest-status.json', '/data/snapshot.json']) {
+    const bindings = env();
+    await recordPublication(bindings.DB, { confirmed: true, trigger: 'scheduled', scheduled_for: '2026-11-28T20:17:00Z' });
+    const id = crypto.randomUUID();
+    await reconcilePublication(bindings, { now, fetchImpl: () => Response.json({ success: true, result: { id } }) });
+    const reads = [];
+    await reconcilePublication(bindings, { now: now + 10 * 60_000, fetchImpl: (url, options) => {
+      const { origin, pathname } = new URL(url);
+      reads.push({ origin, pathname, mode: options.redirect });
+      if (pathname === redirected) return Response.redirect('https://example.invalid/other', 307);
+      return pathname === '/' ? new Response('<main></main>') : Response.json({});
+    } });
+    assert.equal(reads.length, 3);
+    assert.ok(reads.every(read => read.origin === 'https://flufollower.com' && read.mode === 'manual'));
+    const { publication } = await readPublication(bindings.DB);
+    assert.equal(publication.last_error, 'Public verification unavailable');
+    assert.equal(publication.verified_at, null);
+    assert.equal(publication.deployment_id, id);
+    assert.equal(publication.attempts, 1);
+  }
+});
+
 test('the scheduled GitHub checkpoint defers to the Worker, preserving independently newer primary weeks', () => {
   const built = { kind: 'live', weekEnding: '2026-11-28' };
   const deployed = { kind: 'live', weekEnding: '2026-11-21' };
