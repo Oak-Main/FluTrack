@@ -1,0 +1,938 @@
+[
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Nebraska",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Nevada",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Hampshire",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Jersey",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Mexico",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New York",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "North Carolina",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "North Dakota",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Ohio",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Oklahoma",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Oregon",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Pennsylvania",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Rhode Island",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "South Carolina",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "South Dakota",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Tennessee",
+  "pathogen": "RSV",
+  "percent_visits": "0.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Texas",
+  "pathogen": "RSV",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Utah",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Vermont",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Virginia",
+  "pathogen": "RSV",
+  "percent_visits": "0.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Washington",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "West Virginia",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Wisconsin",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Wyoming",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Alabama",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Alaska",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Arizona",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Arkansas",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "California",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Colorado",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Connecticut",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Delaware",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "District of Columbia",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Florida",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Georgia",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Hawaii",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Idaho",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Illinois",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Indiana",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Iowa",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Kansas",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Kentucky",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Louisiana",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Maine",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Maryland",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Massachusetts",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Michigan",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Minnesota",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Mississippi",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Missouri",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Montana",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "United States",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Nebraska",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Nevada",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Hampshire",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Jersey",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Mexico",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New York",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "North Carolina",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "North Dakota",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Ohio",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Oklahoma",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Oregon",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Pennsylvania",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Rhode Island",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "South Carolina",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "South Dakota",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Tennessee",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Texas",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Utah",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Vermont",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Virginia",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Washington",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "West Virginia",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Wisconsin",
+  "pathogen": "COVID-19",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Wyoming",
+  "pathogen": "COVID-19",
+  "percent_visits": "1.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Alabama",
+  "pathogen": "Influenza",
+  "percent_visits": "4.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Alaska",
+  "pathogen": "Influenza",
+  "percent_visits": "4.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Arizona",
+  "pathogen": "Influenza",
+  "percent_visits": "2.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Arkansas",
+  "pathogen": "Influenza",
+  "percent_visits": "3.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "California",
+  "pathogen": "Influenza",
+  "percent_visits": "3.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Colorado",
+  "pathogen": "Influenza",
+  "percent_visits": "3.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Connecticut",
+  "pathogen": "Influenza",
+  "percent_visits": "3.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Delaware",
+  "pathogen": "Influenza",
+  "percent_visits": "6.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "District of Columbia",
+  "pathogen": "Influenza",
+  "percent_visits": "2.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Florida",
+  "pathogen": "Influenza",
+  "percent_visits": "3.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Georgia",
+  "pathogen": "Influenza",
+  "percent_visits": "3.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Hawaii",
+  "pathogen": "Influenza",
+  "percent_visits": "3.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Idaho",
+  "pathogen": "Influenza",
+  "percent_visits": "2.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Illinois",
+  "pathogen": "Influenza",
+  "percent_visits": "1.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Indiana",
+  "pathogen": "Influenza",
+  "percent_visits": "3.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Iowa",
+  "pathogen": "Influenza",
+  "percent_visits": "1.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Kansas",
+  "pathogen": "Influenza",
+  "percent_visits": "1.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Kentucky",
+  "pathogen": "Influenza",
+  "percent_visits": "4.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Louisiana",
+  "pathogen": "Influenza",
+  "percent_visits": "4.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Maine",
+  "pathogen": "Influenza",
+  "percent_visits": "2.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Maryland",
+  "pathogen": "Influenza",
+  "percent_visits": "3.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Massachusetts",
+  "pathogen": "Influenza",
+  "percent_visits": "3.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Michigan",
+  "pathogen": "Influenza",
+  "percent_visits": "2.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Minnesota",
+  "pathogen": "Influenza",
+  "percent_visits": "1.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Mississippi",
+  "pathogen": "Influenza",
+  "percent_visits": "7.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Missouri",
+  "pathogen": "Influenza",
+  "percent_visits": "1.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Montana",
+  "pathogen": "Influenza",
+  "percent_visits": "2.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "United States",
+  "pathogen": "Influenza",
+  "percent_visits": "3.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Nebraska",
+  "pathogen": "Influenza",
+  "percent_visits": "2.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Nevada",
+  "pathogen": "Influenza",
+  "percent_visits": "3.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Hampshire",
+  "pathogen": "Influenza",
+  "percent_visits": "2.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Jersey",
+  "pathogen": "Influenza",
+  "percent_visits": "3.8"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New Mexico",
+  "pathogen": "Influenza",
+  "percent_visits": "3.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "New York",
+  "pathogen": "Influenza",
+  "percent_visits": "3.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "North Carolina",
+  "pathogen": "Influenza",
+  "percent_visits": "5.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "North Dakota",
+  "pathogen": "Influenza",
+  "percent_visits": "1.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Ohio",
+  "pathogen": "Influenza",
+  "percent_visits": "2.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Oklahoma",
+  "pathogen": "Influenza",
+  "percent_visits": "3.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Oregon",
+  "pathogen": "Influenza",
+  "percent_visits": "3.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Pennsylvania",
+  "pathogen": "Influenza",
+  "percent_visits": "3.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Rhode Island",
+  "pathogen": "Influenza",
+  "percent_visits": "3.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "South Carolina",
+  "pathogen": "Influenza",
+  "percent_visits": "4.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "South Dakota",
+  "pathogen": "Influenza",
+  "percent_visits": "1.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Tennessee",
+  "pathogen": "Influenza",
+  "percent_visits": "4.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Texas",
+  "pathogen": "Influenza",
+  "percent_visits": "5.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Utah",
+  "pathogen": "Influenza",
+  "percent_visits": "3.9"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Vermont",
+  "pathogen": "Influenza",
+  "percent_visits": "1.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Virginia",
+  "pathogen": "Influenza",
+  "percent_visits": "4.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Washington",
+  "pathogen": "Influenza",
+  "percent_visits": "4.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "West Virginia",
+  "pathogen": "Influenza",
+  "percent_visits": "1.7"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Wisconsin",
+  "pathogen": "Influenza",
+  "percent_visits": "1.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Wyoming",
+  "pathogen": "Influenza",
+  "percent_visits": "3.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Alabama",
+  "pathogen": "RSV",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Alaska",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Arizona",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Arkansas",
+  "pathogen": "RSV",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "California",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Colorado",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Connecticut",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Delaware",
+  "pathogen": "RSV",
+  "percent_visits": "0.6"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "District of Columbia",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Florida",
+  "pathogen": "RSV",
+  "percent_visits": "0.5"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Georgia",
+  "pathogen": "RSV",
+  "percent_visits": "0.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Hawaii",
+  "pathogen": "RSV",
+  "percent_visits": "0.4"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Idaho",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Illinois",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Indiana",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Iowa",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Kansas",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Kentucky",
+  "pathogen": "RSV",
+  "percent_visits": "0.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Louisiana",
+  "pathogen": "RSV",
+  "percent_visits": "0.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Maine",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Maryland",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Massachusetts",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Michigan",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Minnesota",
+  "pathogen": "RSV",
+  "percent_visits": "0.1"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Mississippi",
+  "pathogen": "RSV",
+  "percent_visits": "0.3"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Missouri",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "Montana",
+  "pathogen": "RSV",
+  "percent_visits": "0.0"
+ },
+ {
+  "week_end": "2026-11-28T00:00:00.000",
+  "geography": "United States",
+  "pathogen": "RSV",
+  "percent_visits": "0.2"
+ }
+]
