@@ -16,6 +16,10 @@ export function statePage(ctx, state) {
   const model = presentationModel(entry.model, provenance);
   const signals = entry.signals;
   const weekEnding = signals.weekEnding || ctx.weekEnding;
+  const covidWastewater = signals.pathogens?.covid?.provenance?.metrics?.wastewater;
+  const showOhioWastewaterNote = state.abbr === 'OH' && provenance?.live
+    && covidWastewater?.status === 'available'
+    && covidWastewater.observationPeriod?.weekEnding === '2026-11-28';
   const description = stateDescription(state, model, signals, weekEnding, provenance);
   const crumbs = [
     { name: 'Home', path: '/' },
@@ -61,6 +65,7 @@ export function statePage(ctx, state) {
             </div>
             <div data-region="pathogen-tiles">${pathogenTiles(model, { weekEnding, provenance })}</div>
           </div>
+          ${showOhioWastewaterNote ? ohioWastewaterNote() : ''}
           ${epidemicTrendBlock({ state, plan: ctx.epidemicTrend, signals, model, provenance })}
           ${stateAdmissionsSection(ctx.dailyIngest, state)}
           ${adSlot('state-by-virus')}
@@ -133,6 +138,18 @@ export function statePage(ctx, state) {
     // cards are generated per request.
     jsonld: [breadcrumbLd(crumbs), { ...statePageLd(state, weekEnding, { provenance: { ...provenance, ...model.provenance }, description, available: Number.isFinite(model.level) }), description }, faqLd(faqs.map((f) => ({ q: f.q, a: stripTags(f.a) })))],
   };
+}
+
+function ohioWastewaterNote() {
+  return `<section id="ohio-covid-wastewater" aria-labelledby="ohio-covid-wastewater-title">
+    <div class="section-head section-rule">
+      <h2 id="ohio-covid-wastewater-title" style="font-size: var(--step-2)">Ohio COVID-19 wastewater rose in late November</h2>
+    </div>
+    <div class="stack" style="--flow: var(--space-sm)">
+      <p>Ohio's COVID-19 wastewater activity moved from <strong>Low</strong> in the week ending <time datetime="2026-11-21">Nov. 21</time> to <strong>Moderate</strong> in the week ending <time datetime="2026-11-28">Nov. 28</time>. In CDC's <time datetime="2026-12-04">Dec. 4, 2026</time> release, the median among sites eligible for FluTrack rose from <strong>3.59</strong> (55 reporting sites) to <strong>6.79</strong> (50 reporting sites). The index measures viral activity in sewage. <a href="https://data.cdc.gov/d/atcp-73re">CDC sampling-site data</a> · <a href="https://www.cdc.gov/wastewater/respiratory-viruses/state.html">CDC activity levels</a> · <a href="/data-sources/">FluTrack data sources</a>.</p>
+      <p>In an Axios report on <time datetime="2026-12-09">Dec. 9</time>, Hamilton County Public Health's medical director described a local increase in COVID-19 wastewater activity. The report left the sample dates and size of the increase unspecified. <a href="https://www.axios.com/local/cincinnati/2026/12/09/covid-flu-holiday-surge-perijove-variant">Axios Cincinnati</a>.</p>
+    </div>
+  </section>`;
 }
 
 function neighborsFor(ctx, state) { return ctx.states.filter((s) => s.hhsRegion === state.hhsRegion && s.abbr !== state.abbr).slice(0, 6); }

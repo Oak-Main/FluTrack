@@ -143,6 +143,25 @@ test('the masthead names the state and the illness it covers', () => {
   assert.ok(body.includes(`data-week="${snap.weeks.at(-1)}"`), 'the report week is exposed to the client');
 });
 
+test('the Ohio wastewater note follows the live wastewater week', () => {
+  const ohio = find('OH');
+  const live = makeCtx({ provenance: { kind: 'live', live: true } });
+  const entry = live.models.get('OH');
+  const wastewater = { status: 'available', observationPeriod: { weekEnding: '2026-11-28' } };
+  const signals = structuredClone(entry.signals);
+  signals.weekEnding = '2026-12-05';
+  signals.pathogens.covid.provenance = { metrics: { wastewater } };
+  live.models.set('OH', { ...entry, signals });
+
+  const note = /id="ohio-covid-wastewater"/;
+  assert.match(statePage(live, ohio).body, note, 'the wastewater week controls visibility');
+  assert.doesNotMatch(statePage({ ...live, provenance: ctx.provenance }, ohio).body, note);
+  assert.doesNotMatch(statePage(live, find('IN')).body, note);
+
+  wastewater.observationPeriod.weekEnding = '2026-12-05';
+  assert.doesNotMatch(statePage(live, ohio).body, note);
+});
+
 // --- structured data -------------------------------------------------------- //
 
 test('breadcrumbs walk Home > States > this state with absolute URLs', () => {
