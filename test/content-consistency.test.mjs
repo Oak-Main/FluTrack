@@ -95,10 +95,32 @@ test('the national Week 47 report keeps CDC releases separate and stays archived
       assert.ok(page.body.includes(source), source);
     }
   }
-  assert.equal(archive.lastmod, '2026-12-04');
   for (const ctx of [context('sample', { weekEnding: '2026-11-28' }), context('live', { weekEnding: '2026-12-05' })]) {
-    assert.doesNotMatch(home(ctx).body, /cdc-week-47/);
+    assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)cdc-week-47"/);
     assert.match(season(ctx).body, /id="cdc-week-47"/);
+  }
+});
+
+test('the national Week 48 report separates observations, preliminary admissions and forecasts', () => {
+  const current = context('live', { weekEnding: '2026-12-05' });
+  const archive = season(current);
+  const homepage = home(current);
+  assert.match(homepage.body, /href="#cdc-week-48"/);
+  assert.match(homepage.body, /aria-labelledby="cdc-week-48"/);
+  assert.match(homepage.body, /href="\/season\/2026-27\/#cdc-week-47"/);
+  for (const page of [homepage, archive]) {
+    assert.match(page.body, /id="cdc-week-48"/);
+    const copy = plain(page.body);
+    assert.match(copy, /0\.97% of reported U\.S\. emergency department visits.*Dec\. 5.*0\.82%.*Nov\. 28.*prior release/);
+    assert.match(copy, /8,300 preliminary admissions.*Fewer than 80%.*separate hospital files/);
+    assert.match(copy, /Wastewater.*High \(index 11\.17\) for Nov\. 29–Dec\. 5/);
+    assert.match(copy, /Forecast for the week ending Dec\. 19.*projected 1\.3%.*10,200 hospital admissions.*model estimates/);
+  }
+  assert.equal(archive.lastmod, '2026-12-11');
+  assert.ok(archive.body.indexOf('id="cdc-week-48"') < archive.body.indexOf('id="cdc-week-47"'));
+  for (const ctx of [context('sample', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-12' })]) {
+    assert.doesNotMatch(home(ctx).body, /cdc-week-48/);
+    assert.match(season(ctx).body, /id="cdc-week-48"/);
   }
 });
 
