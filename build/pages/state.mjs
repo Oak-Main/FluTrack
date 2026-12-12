@@ -66,6 +66,7 @@ export function statePage(ctx, state) {
             <div data-region="pathogen-tiles">${pathogenTiles(model, { weekEnding, provenance })}</div>
           </div>
           ${showOhioWastewaterNote ? ohioWastewaterNote() : ''}
+          ${state.abbr === 'MN' && provenance?.live ? minnesotaCaseNote() : ''}
           ${epidemicTrendBlock({ state, plan: ctx.epidemicTrend, signals, model, provenance })}
           ${stateAdmissionsSection(ctx.dailyIngest, state)}
           ${adSlot('state-by-virus')}
@@ -148,6 +149,18 @@ function ohioWastewaterNote() {
     <div class="stack" style="--flow: var(--space-sm)">
       <p>Ohio's COVID-19 wastewater activity moved from <strong>Low</strong> in the week ending <time datetime="2026-11-21">Nov. 21</time> to <strong>Moderate</strong> in the week ending <time datetime="2026-11-28">Nov. 28</time>. In CDC's <time datetime="2026-12-04">Dec. 4, 2026</time> release, the median among sites eligible for FluTrack rose from <strong>3.59</strong> (55 reporting sites) to <strong>6.79</strong> (50 reporting sites). The index measures viral activity in sewage. <a href="https://data.cdc.gov/d/atcp-73re">CDC sampling-site data</a> · <a href="https://www.cdc.gov/wastewater/respiratory-viruses/state.html">CDC activity levels</a> · <a href="/data-sources/">FluTrack data sources</a>.</p>
       <p>In an Axios report on <time datetime="2026-12-09">Dec. 9</time>, Hamilton County Public Health's medical director described a local increase in COVID-19 wastewater activity. The report left the sample dates and size of the increase unspecified. <a href="https://www.axios.com/local/cincinnati/2026/12/09/covid-flu-holiday-surge-perijove-variant">Axios Cincinnati</a>.</p>
+    </div>
+  </section>`;
+}
+
+function minnesotaCaseNote() {
+  return `<section id="minnesota-covid-cases" aria-labelledby="minnesota-covid-cases-title">
+    <div class="section-head section-rule">
+      <h2 id="minnesota-covid-cases-title" style="font-size: var(--step-2)">Minnesota’s reported COVID-19 case rate</h2>
+    </div>
+    <div class="stack" style="--flow: var(--space-sm)">
+      <p>The Minnesota Department of Health’s <time datetime="2026-12-10">Dec. 10, 2026</time> update reported <strong>18.86 cases per 100,000 residents</strong><sup><a href="#minnesota-covid-cases-note" aria-label="Note on the prior week">*</a></sup> for <time datetime="2026-11-25">Nov. 25</time> through <time datetime="2026-12-01">Dec. 1</time>. The rate reflects results from people who sought in-person testing. Changes in testing behavior can affect the reported rate. <a href="https://www.health.state.mn.us/diseases/coronavirus/stats/case.html">Minnesota Department of Health case data</a></p>
+      <p id="minnesota-covid-cases-note" class="text-secondary"><small>* The prior week’s rate awaits independent verification.</small></p>
     </div>
   </section>`;
 }
