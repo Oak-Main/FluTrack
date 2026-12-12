@@ -20,6 +20,8 @@ export function statePage(ctx, state) {
   const showOhioWastewaterNote = state.abbr === 'OH' && provenance?.live
     && covidWastewater?.status === 'available'
     && covidWastewater.observationPeriod?.weekEnding === '2026-11-28';
+  // The page week limits the editorial display. MDH supplies the case dates below.
+  const showMinnesotaCaseNote = state.abbr === 'MN' && provenance?.live && weekEnding === '2026-12-05';
   const description = stateDescription(state, model, signals, weekEnding, provenance);
   const crumbs = [
     { name: 'Home', path: '/' },
@@ -66,7 +68,7 @@ export function statePage(ctx, state) {
             <div data-region="pathogen-tiles">${pathogenTiles(model, { weekEnding, provenance })}</div>
           </div>
           ${showOhioWastewaterNote ? ohioWastewaterNote() : ''}
-          ${state.abbr === 'MN' && provenance?.live ? minnesotaCaseNote() : ''}
+          ${showMinnesotaCaseNote ? minnesotaCaseNote() : ''}
           ${epidemicTrendBlock({ state, plan: ctx.epidemicTrend, signals, model, provenance })}
           ${stateAdmissionsSection(ctx.dailyIngest, state)}
           ${adSlot('state-by-virus')}
@@ -159,8 +161,8 @@ function minnesotaCaseNote() {
       <h2 id="minnesota-covid-cases-title" style="font-size: var(--step-2)">Minnesota’s reported COVID-19 case rate</h2>
     </div>
     <div class="stack" style="--flow: var(--space-sm)">
-      <p>The Minnesota Department of Health’s <time datetime="2026-12-10">Dec. 10, 2026</time> update reported <strong>18.86 cases per 100,000 residents</strong><sup><a href="#minnesota-covid-cases-note" aria-label="Note on the prior week">*</a></sup> for <time datetime="2026-11-25">Nov. 25</time> through <time datetime="2026-12-01">Dec. 1</time>. The rate reflects results from people who sought in-person testing. Changes in testing behavior can affect the reported rate. <a href="https://www.health.state.mn.us/diseases/coronavirus/stats/case.html">Minnesota Department of Health case data</a></p>
-      <p id="minnesota-covid-cases-note" class="text-secondary"><small>* The prior week’s rate awaits independent verification.</small></p>
+      <p>The Minnesota Department of Health’s <time datetime="2026-12-10">Dec. 10, 2026</time> update reported <strong>18.86 cases per 100,000 residents</strong> for <time datetime="2026-11-25">Nov. 25</time> through <time datetime="2026-12-01">Dec. 1</time>.<sup><a href="#minnesota-covid-cases-note" aria-label="Note on the Nov. 18–24 comparison">*</a></sup> The rate reflects results from people who sought in-person testing. Changes in testing behavior can affect the reported rate. <a href="https://www.health.state.mn.us/diseases/coronavirus/stats/case.html">Minnesota Department of Health case data</a></p>
+      <p id="minnesota-covid-cases-note" class="text-secondary"><small>* A comparison with Nov. 18–24 awaits independent verification of that week’s rate.</small></p>
     </div>
   </section>`;
 }
