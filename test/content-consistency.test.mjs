@@ -113,7 +113,7 @@ test('the national Week 48 report separates observations, preliminary admissions
     const copy = plain(page.body);
     assert.match(copy, /0\.97% of reported U\.S\. emergency department visits.*Dec\. 5.*0\.82%.*Nov\. 28.*prior release/);
     assert.match(copy, /8,300 preliminary admissions.*Fewer than 80%.*separate hospital files/);
-    assert.match(copy, /Wastewater.*High \(index 11\.17\) for Nov\. 29–Dec\. 5/);
+    assert.match(copy, /Wastewater\. CDC’s national COVID-19 wastewater viral activity index rose from 9\.27 in the week ending Nov\. 28 to 11\.17 in the week ending Dec\. 5\. CDC rated both weeks High\./);
     assert.match(copy, /Forecast for the week ending Dec\. 19.*projected 1\.3%.*10,200 hospital admissions.*model estimates/);
   }
   assert.equal(archive.lastmod, '2026-12-11');
