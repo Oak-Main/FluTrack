@@ -96,7 +96,7 @@ test('the national Week 47 report keeps CDC releases separate and stays archived
     }
   }
   for (const ctx of [context('sample', { weekEnding: '2026-11-28' }), context('live', { weekEnding: '2026-12-05' })]) {
-    assert.doesNotMatch(home(ctx).body, /cdc-week-47/);
+    assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)cdc-week-47"/);
     assert.match(season(ctx).body, /id="cdc-week-47"/);
   }
 });
@@ -107,6 +107,7 @@ test('the national Week 48 report separates observations, preliminary admissions
   const homepage = home(current);
   assert.match(homepage.body, /href="#cdc-week-48"/);
   assert.match(homepage.body, /aria-labelledby="cdc-week-48"/);
+  assert.match(homepage.body, /href="\/season\/2026-27\/#cdc-week-47"/);
   for (const page of [homepage, archive]) {
     assert.match(page.body, /id="cdc-week-48"/);
     const copy = plain(page.body);
