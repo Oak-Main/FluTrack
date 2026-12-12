@@ -9,10 +9,16 @@ import { reportSection } from '../lib/report-section.mjs';
 import { epidemicTrendHomeLine } from '../lib/epidemic-trend-render.mjs';
 import { hospitalSection, dailyStamp } from '../lib/daily-ingest.mjs';
 import { week47Ending, week47Report } from '../lib/week-47-report.mjs';
+import { week48Ending, week48Report } from '../lib/week-48-report.mjs';
+
+const weeklyReports = new Map([
+  [week47Ending, { id: 'cdc-week-47', render: week47Report }],
+  [week48Ending, { id: 'cdc-week-48', render: week48Report }],
+]);
 
 export default function home(ctx) {
   const { site, states, national, weekEnding, provenance } = ctx;
-  const showWeek47 = provenance.live && weekEnding === week47Ending;
+  const weeklyReport = provenance.live ? weeklyReports.get(weekEnding) : undefined;
   const def = { ...national, model: presentationModel(national.model, { ...provenance, weekEnding }) };
   const stateOptions = states.map((s) => `<option value="${s.abbr}">${escapeHtml(s.name)}</option>`).join('');
   const mapEntries = states.map((s) => {
@@ -60,7 +66,7 @@ export default function home(ctx) {
     <div class="container">
       <a href="#breakdown">By virus</a>
       ${ctx.dailyIngest ? '<a href="#hospital-admissions">Hospital admissions</a>' : ''}
-      ${showWeek47 ? '<a href="#cdc-week-47">CDC weekly update</a>' : ''}
+      ${weeklyReport ? `<a href="#${weeklyReport.id}">CDC weekly update</a>` : ''}
       <a href="#state-map">State map</a>
       <a href="#check-area">County lookup</a>
       <a href="#sources">Data sources</a>
@@ -85,8 +91,8 @@ export default function home(ctx) {
 
   ${hospitalSection(ctx.dailyIngest)}
 
-  ${showWeek47 ? `<section class="section section--tight" aria-labelledby="cdc-week-47"><div class="container container--narrow prose">
-    ${week47Report()}
+  ${weeklyReport ? `<section class="section section--tight" aria-labelledby="${weeklyReport.id}"><div class="container container--narrow prose">
+    ${weeklyReport.render()}
   </div></section>` : ''}
 
   <section class="section below-fold" id="state-map" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
