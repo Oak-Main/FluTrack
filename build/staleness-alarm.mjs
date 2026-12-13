@@ -13,8 +13,15 @@
 // the generator's ceiling. The ceiling is imported, not copied, so the two
 // layers cannot disagree.
 //
+// It also fails when production's newest week is behind the release CDC has
+// published — a missed weekly release, which the age ceiling alone tolerates
+// for three publishing intervals (21 days). That judgement comes from
+// build/lib/publishing-interval.mjs, whose interval is the source's own
+// documented Friday cadence, not a number picked here.
+//
 // Usage: node build/staleness-alarm.mjs [--url URL | --file PATH]
 //                                       [--max-age-days N] [--now YYYY-MM-DD]
+//                                       [--expect-week YYYY-MM-DD]
 // Exit 0: production is live and fresh. Exit 1: it is not, and the reason says
 // why. Exit 2: bad arguments. It fails closed everywhere: any doubt is a fail.
 // ===========================================================================
@@ -22,6 +29,7 @@
 import { readFileSync, appendFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { liveAgeDays, MAX_LIVE_AGE_DAYS } from './lib/live-snapshot.mjs';
+import { assessFreshness } from './lib/publishing-interval.mjs';
 import { hasSignalData, MIN_LIVE_STATES } from '../src/scripts/data-sources.js';
 import { states } from '../src/scripts/states-data.js';
 
@@ -71,6 +79,27 @@ export function assessProduction(snapshot, { now = new Date(), maxAgeDays = MAX_
     return { ok: false, reason: `live snapshot has usable observations for only ${usable} jurisdictions at ${weekEnding}, minimum ${MIN_LIVE_STATES}; keys and retrieval timestamps do not establish coverage`, ...base, ageDays, usableJurisdictions: usable };
   }
   return { ok: true, reason: `live CDC week ending ${weekEnding}, ${ageDays} day(s) old (ceiling ${maxAgeDays}); ${usable} jurisdictions with usable observations`, ...base, ageDays, usableJurisdictions: usable };
+}
+
+/**
+ * Judge the snapshot production is serving, with the source's publishing
+ * interval applied.
+ *
+ * Two independent conditions must hold. The snapshot must be live, complete
+ * and inside the conservative age ceiling (assessProduction). And its newest
+ * week must not be behind the release the source has published
+ * (assessFreshness) — the condition that catches a missed weekly release,
+ * which the age ceiling alone tolerates for three publishing intervals.
+ *
+ * @param {object} snapshot
+ * @param {{ now?: Date, maxAgeDays?: number, expectedWeek?: string|null }} [options]
+ */
+export function assessPublication(snapshot, { now = new Date(), maxAgeDays = MAX_LIVE_AGE_DAYS, expectedWeek = null } = {}) {
+  const production = assessProduction(snapshot, { now, maxAgeDays });
+  if (!production.ok) return production;
+  const freshness = assessFreshness(production.weekEnding, now, { expectedWeek });
+  if (freshness.ok) return production;
+  return { ...production, ok: false, reason: freshness.reason, expectedWeek: freshness.expectedWeek, weeksBehind: freshness.weeksBehind };
 }
 
 /** Fetch with retries: a transient blip must not look like a stopped pipeline. */
@@ -132,6 +161,15 @@ async function main(argv) {
     process.exitCode = 2;
     return;
   }
+  // An operator override for a release CDC did not publish. It names the
+  // newest week the source is expected to have, so a skipped release is not
+  // held against the site.
+  const expectedWeek = args['expect-week'] ?? null;
+  if (expectedWeek !== null && !ISO_DATE.test(expectedWeek)) {
+    console.error('--expect-week must be a YYYY-MM-DD date');
+    process.exitCode = 2;
+    return;
+  }
   let snapshot;
   try {
     snapshot = args.file ? JSON.parse(readFileSync(args.file, 'utf8')) : await fetchSnapshot(args.url || DEFAULT_URL);
@@ -139,7 +177,7 @@ async function main(argv) {
     report({ ok: false, reason: `production snapshot is unreadable: ${err.message}` });
     return;
   }
-  report(assessProduction(snapshot, { now, maxAgeDays }));
+  report(assessPublication(snapshot, { now, maxAgeDays, expectedWeek }));
 }
 
 // pathToFileURL, not a string splice: `file://${argv[1]}` never matches on
