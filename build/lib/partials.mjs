@@ -75,7 +75,7 @@ export function breadcrumbs(crumbs) {
 export function adSlot(slot) {
   const configured = Boolean(site.ads && site.ads.publisherId);
   if (!configured) {
-    return `<aside class="ad-slot" data-empty="true" data-ad-slot="${escapeHtml(slot)}"></aside>`;
+    return `<aside class="ad-slot" data-empty="true" aria-hidden="true" data-ad-slot="${escapeHtml(slot)}"></aside>`;
   }
   return `<aside class="ad-slot" data-ad-slot="${escapeHtml(slot)}" aria-label="Advertisement"><span class="ad-slot__label">Advertisement</span></aside>`;
 }
@@ -124,7 +124,7 @@ export const contentRevised = Object.freeze({
   '/privacy/': '2026-10-09',
   '/terms/': '2026-09-21',
   '/vendors/': '2026-10-09',
-  '/about/': '2026-09-21',
+  '/about/': '2026-12-13',
   '/alerts/': '2026-09-21',
   '/contact/': '2026-09-21',
   '/data-sources/': '2026-10-09',

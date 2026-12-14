@@ -337,7 +337,10 @@ function headers() {
   // Directory URLs never collide with the asset rules below: a placeholder
   // matches everything except "/", and each of these ends in "/".
   const htmlRules = ['/', '/:page/', '/:section/:page/', '/404.html', '/offline.html']
-    .map((pattern) => `${pattern}\n  Cache-Control: ${HTML_CACHE}\n`)
+    .map((pattern) => {
+      const extra = pattern === '/' ? `\n  Link: <${site.origin}/index.md>; rel="alternate"; type="text/markdown"` : '';
+      return `${pattern}\n  Cache-Control: ${HTML_CACHE}${extra}\n`;
+    })
     .join('\n');
 
   return `/*
@@ -375,6 +378,19 @@ ${htmlRules}
 
 /sw.js
   Cache-Control: no-cache
+
+/about/
+  Link: <${site.origin}/about.md>; rel="alternate"; type="text/markdown"
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=300
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=300
 `;
 }
 

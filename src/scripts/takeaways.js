@@ -172,7 +172,7 @@ export function takeawaysBlock(state, model, signals, { live = false, peers = []
   const items = weeklyTakeaways(state, model, signals, { live, peers, weekEnding, provenance });
   if (!items.length) return '';
   const asOf = weekEnding ? `Week ending ${escapeHtml(formatDate(weekEnding))} · ` : '';
-  return `<section class="takeaways" aria-labelledby="takeaways-title">
+  return `<section class="takeaways" id="reported-observations" data-aeo-interactive="true" aria-labelledby="takeaways-title">
     <div class="section-head section-rule">
       <h2 id="takeaways-title" style="font-size: var(--step-2)">Reported observations in ${escapeHtml(state.name)}, in plain English</h2>
       <p class="text-secondary">${asOf}what the contributing CDC surveillance observations show; not current-day conditions.</p>

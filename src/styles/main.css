@@ -357,3 +357,82 @@
 .usmap { width: 100%; max-width: 32rem; height: auto; display: block; margin-inline: auto; }
 .usmap__state { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 0.75; }
 .usmap__state--on { fill: var(--sev, var(--brand-500)); stroke: var(--text); stroke-width: 1.5; }
+
+/* CITABLE AEO editorial panels ------------------------------------------- */
+.aeo-updated { margin-top: var(--space-sm); font-size: var(--step--1); }
+.aeo-lead { max-width: 68ch; color: var(--text-secondary); }
+.aeo-header-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+.aeo-key-facts,
+.aeo-credibility {
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--brand-500);
+  background: var(--surface);
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--step--1);
+}
+.aeo-aside__title {
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-xs);
+}
+.aeo-key-facts ul {
+  margin: var(--space-xs) 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--text-secondary);
+}
+.aeo-credibility p { color: var(--text-secondary); }
+.aeo-signals-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: var(--step--1);
+}
+.aeo-signals-table caption {
+  text-align: start;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xs);
+  font-weight: var(--weight-semibold);
+}
+.aeo-signals-table th,
+.aeo-signals-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+.aeo-signals-table thead th {
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--border-strong);
+  font-weight: var(--weight-semibold);
+}
+.aeo-decision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.aeo-decision-grid h3 {
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-xs);
+}
+.aeo-decision-grid ul {
+  margin: var(--space-xs) 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--text-secondary);
+}
+@media (max-width: 56rem) {
+  .aeo-header-panels,
+  .aeo-decision-grid { grid-template-columns: 1fr; }
+}

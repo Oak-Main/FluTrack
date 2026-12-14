@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "master_checks": true,
+  "origin": "https://flufollower.com",
+  "name": "FluTrack",
+  "description": "Independent U.S. respiratory illness tracker translating public-domain CDC flu, RSV, and COVID-19 surveillance into state-level indices and trends.",
+  "stale_blacklist": [
+    "2024-2025 respiratory season",
+    "2025-2026 respiratory season",
+    "2024–2025 respiratory season",
+    "2025–2026 respiratory season",
+    "official CDC tracker",
+    "CDC-endorsed tracker",
+    "WastewaterSCAN is included",
+    "hello@flutrack.example"
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "path": "/",
+      "file": "index.html",
+      "title": "FluTrack — U.S. Respiratory Activity by State (Flu, RSV & COVID-19)",
+      "description": "Combined 0–4 state respiratory index and directional trend for influenza, RSV, and COVID-19 from public-domain CDC surveillance (FluView 2026–2027 Week 48)."
+    },
+    {
+      "id": "about",
+      "path": "/about/",
+      "file": "about/index.html",
+      "title": "About FluTrack — Independent CDC Respiratory Data Utility",
+      "description": "How FluTrack (flufollower.com) translates public-domain CDC surveillance feeds into plain-English state indices with transparent lag and non-affiliation disclosures."
+    },
+    {
+      "id": "state-california",
+      "path": "/state/california/",
+      "file": "state/california/index.html",
+      "title": "California Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for California."
+    },
+    {
+      "id": "state-texas",
+      "path": "/state/texas/",
+      "file": "state/texas/index.html",
+      "title": "Texas Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Texas."
+    },
+    {
+      "id": "state-new-york",
+      "path": "/state/new-york/",
+      "file": "state/new-york/index.html",
+      "title": "New York Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for New York."
+    },
+    {
+      "id": "state-florida",
+      "path": "/state/florida/",
+      "file": "state/florida/index.html",
+      "title": "Florida Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Florida."
+    },
+    {
+      "id": "state-illinois",
+      "path": "/state/illinois/",
+      "file": "state/illinois/index.html",
+      "title": "Illinois Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Illinois."
+    },
+    {
+      "id": "state-ohio",
+      "path": "/state/ohio/",
+      "file": "state/ohio/index.html",
+      "title": "Ohio Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Ohio."
+    },
+    {
+      "id": "state-minnesota",
+      "path": "/state/minnesota/",
+      "file": "state/minnesota/index.html",
+      "title": "Minnesota Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Minnesota."
+    },
+    {
+      "id": "state-washington",
+      "path": "/state/washington/",
+      "file": "state/washington/index.html",
+      "title": "Washington Respiratory Observations",
+      "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Washington."
+    }
+  ],
+  "vector_targets": [
+    {
+      "file": "index.html",
+      "path": "/",
+      "section_id": "cdc-respiratory-surveillance-signals-compared",
+      "queries": [
+        "How does FluTrack compare CDC emergency department visits, lab test positivity, and wastewater viral activity for flu, RSV, and COVID-19?",
+        "What is the reporting lag for CDC respiratory surveillance signals on flufollower.com?",
+        "How does FluTrack weight NWSS wastewater viral activity versus NSSP emergency department visits?"
+      ]
+    },
+    {
+      "file": "index.html",
+      "path": "/",
+      "section_id": "when-to-use-flutrack",
+      "queries": [
+        "When should I use FluTrack flufollower.com versus consulting a healthcare provider or state health department?",
+        "Is FluTrack affiliated with the CDC or a source of medical advice?"
+      ]
+    },
+    {
+      "file": "state/california/index.html",
+      "path": "/state/california/",
+      "section_id": "cdc-respiratory-surveillance-signals-compared",
+      "queries": [
+        "How are CDC emergency department visits, lab test positivity, and wastewater viral activity compared for state flu RSV COVID-19 tracking?"
+      ]
+    }
+  ]
+}

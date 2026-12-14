@@ -4,12 +4,20 @@ import { usMap } from '../../src/scripts/map-render.js';
 import { presentationModel } from '../../src/scripts/reading-provenance.js';
 import { icon } from '../../src/scripts/icons.js';
 import { signupBand, trendDisclaimer, adSlot } from '../lib/partials.mjs';
-import { websiteLd, organizationLd, datasetLd, webApplicationLd } from '../lib/seo.mjs';
+import { websiteLd, organizationLd, datasetLd, webApplicationLd, faqLd } from '../lib/seo.mjs';
 import { reportSection } from '../lib/report-section.mjs';
 import { epidemicTrendHomeLine } from '../lib/epidemic-trend-render.mjs';
 import { hospitalSection, dailyStamp } from '../lib/daily-ingest.mjs';
 import { week47Ending, week47Report } from '../lib/week-47-report.mjs';
 import { week48Ending, week48Report } from '../lib/week-48-report.mjs';
+import {
+  aeoUpdatedLine,
+  aeoHeaderAsides,
+  signalsComparedSection,
+  whenToUseSection,
+  syncedFaqSection,
+  HOME_FAQS,
+} from '../lib/aeo.mjs';
 
 const weeklyReports = new Map([
   [week47Ending, { id: 'cdc-week-47', render: week47Report }],
@@ -27,18 +35,20 @@ export default function home(ctx) {
   });
 
   const body = `
-  <section class="hero" aria-labelledby="home-title">
+  <article id="flutrack-home">
+  <header class="hero" aria-labelledby="home-title">
     <div class="hero__bg" aria-hidden="true"${Number.isFinite(def.model.level) ? ` data-sev="${def.model.level}"` : ''}></div>
     <div class="container">
       <div class="hero__grid">
         <div class="hero__lead">
           <h1 class="hero__question" id="home-title">Respiratory activity by state</h1>
-          <p class="lede hero__lede">Explore weekly CDC observations for flu, RSV and COVID-19 in your state or across the U.S.</p>
+          ${aeoUpdatedLine()}
+          <p class="lede hero__lede aeo-bluf"><strong>FluTrack (flufollower.com)</strong> aggregates public-domain CDC surveillance feeds into a single 0–4 state respiratory index and directional trend for influenza, RSV, and COVID-19. The tracker combines NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity across 50 states and DC for CDC FluView 2026–2027 Season Week 48 (week ending Dec. 5, 2026). FluTrack is an independent informational utility, not affiliated with the CDC and not medical advice.</p>
           ${ctx.dailyIngest ? dailyStamp(ctx.dailyIngest) : ''}
-          <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/">
+          <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/" toolname="lookup_state_cdc_respiratory_trend" tooldescription="Look up the latest FluTrack (flufollower.com) state or national CDC respiratory index level, directional trend, and influenza, RSV, and COVID-19 breakdown from public-domain CDC surveillance data.">
             <label for="state-select">State or national overview</label>
             <div class="hero__controls">
-              <select class="select" id="state-select" name="state" data-default="${escapeHtml(def.state.abbr)}">
+              <select class="select" id="state-select" name="state" data-default="${escapeHtml(def.state.abbr)}" toolparamdescription="Two-letter U.S. state or District of Columbia postal abbreviation (e.g., CA, NY, TX, DC) or US for the unweighted national rollup.">
                 <option value="US">United States (overall)</option>
                 ${stateOptions}
               </select>
@@ -59,8 +69,9 @@ export default function home(ctx) {
           </details>
         </div>
       </div>
+      ${aeoHeaderAsides()}
     </div>
-  </section>
+  </header>
 
   <nav class="home-sections" aria-label="In this report">
     <div class="container">
@@ -69,13 +80,15 @@ export default function home(ctx) {
       ${weeklyReport ? `<a href="#${weeklyReport.id}">CDC weekly update</a>` : ''}
       <a href="#state-map">State map</a>
       <a href="#check-area">County lookup</a>
+      <a href="#cdc-respiratory-surveillance-signals-compared">Signals compared</a>
+      <a href="#when-to-use-flutrack">When to use</a>
       <a href="#sources">Data sources</a>
     </div>
   </nav>
 
   ${adSlot('home-readout')}
 
-  <section class="section home-breakdown" id="breakdown" tabindex="-1" aria-labelledby="breakdown-title">
+  <section class="section home-breakdown" id="breakdown" data-aeo-interactive="true" tabindex="-1" aria-labelledby="breakdown-title">
     <div class="container">
       <div class="section-head section-rule">
         <h2 id="breakdown-title">Virus activity in <span data-region="state-name">the U.S.</span></h2>
@@ -91,11 +104,11 @@ export default function home(ctx) {
 
   ${hospitalSection(ctx.dailyIngest)}
 
-  ${weeklyReport ? `<section class="section section--tight" aria-labelledby="${weeklyReport.id}"><div class="container container--narrow prose">
+  ${weeklyReport ? `<section class="section section--tight" id="cdc-weekly-update" data-aeo-interactive="true" aria-labelledby="${weeklyReport.id}"><div class="container container--narrow prose">
     ${weeklyReport.render()}
   </div></section>` : ''}
 
-  <section class="section below-fold" id="state-map" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
+  <section class="section below-fold" id="state-map" data-aeo-interactive="true" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
     <div class="container">
       <div class="section-head section-rule">
         <h2>United States activity</h2>
@@ -111,7 +124,7 @@ export default function home(ctx) {
 
   ${reportSection({ siteKey: site.turnstile?.siteKey, enabled: site.features?.report !== false })}
 
-  <section class="section below-fold">
+  <section class="section below-fold" id="how-to-read-the-index" data-aeo-interactive="true">
     <div class="container">
       <div class="section-head section-rule">
         <h2>How to read the index</h2>
@@ -133,7 +146,11 @@ export default function home(ctx) {
     </div>
   </section>
 
-  <section class="section below-fold" id="sources" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
+  ${signalsComparedSection()}
+
+  ${whenToUseSection()}
+
+  <section class="section below-fold" id="sources" data-aeo-interactive="true" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
     <div class="container">
       <div class="section-head section-rule">
         <h2>Data sources and availability</h2>
@@ -152,7 +169,7 @@ export default function home(ctx) {
     </div>
   </section>
 
-  <section class="section below-fold">
+  <section class="section below-fold" id="find-your-state" data-aeo-interactive="true">
     <div class="container">
       <div class="section-head section-rule">
         <h2>Find your state</h2>
@@ -164,6 +181,9 @@ export default function home(ctx) {
     </div>
   </section>
 
+  ${syncedFaqSection({ id: 'flutrack-faq' })}
+  </article>
+
   ${signupBand()}
   ${adSlot('home-footer')}
   `;
@@ -172,9 +192,10 @@ export default function home(ctx) {
     title: '',
     description: site.description,
     path: '/',
+    mdAlternate: '/index.md',
     body,
     scripts: ['/assets/js/app.js', '/assets/js/map-keyboard.js', '/assets/js/report-boot.js'],
-    jsonld: [websiteLd(), organizationLd(), datasetLd(), webApplicationLd()],
+    jsonld: [websiteLd(), organizationLd(), datasetLd(), webApplicationLd(), faqLd(HOME_FAQS)],
   };
 }
 

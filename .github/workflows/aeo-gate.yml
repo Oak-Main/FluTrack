@@ -1,0 +1,59 @@
+name: AEO Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  aeo-gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20 for static build
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build site and run post-build QA
+        run: |
+          node build/build.mjs
+          node build/check.mjs
+
+      - name: Set up Node 22 for unit and integration tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run unit and integration tests
+        run: node --test test/*.test.mjs
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python AEO dependencies
+        run: python -m pip install --upgrade pip && pip install beautifulsoup4 httpx
+
+      - name: Compile Markdown mirrors, llms.txt, and KV upload manifest
+        run: python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir dist
+
+      - name: Run Master AEO Build Linter
+        run: python scripts/aeo_build_linter.py --config aeo.config.json --dist-dir dist --mode master
+
+      - name: Run AEO Cosine Vector Gate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/aeo_cosine_gate.py --config aeo.config.json --dist-dir dist
+
+      - name: Upload AEO KV manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aeo-kv-upload
+          path: dist/_aeo_kv/kv_upload.json
+          if-no-files-found: error
