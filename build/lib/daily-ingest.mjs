@@ -103,14 +103,14 @@ function admissionFigures(entry) {
 export function stateAdmissionsSection(receipt, state) {
   const entry = receipt?.stateAdmissions?.[state.abbr];
   if (!entry) return '';
-  return `<section aria-labelledby="state-admissions-title"><div class="section-head section-rule"><h2 id="state-admissions-title">Hospital admissions in ${escapeHtml(state.name)}</h2></div>
+  return `<section id="state-hospital-admissions" data-aeo-interactive="true" aria-labelledby="state-admissions-title"><div class="section-head section-rule"><h2 id="state-admissions-title">Hospital admissions in ${escapeHtml(state.name)}</h2></div>
     ${admissionFigures(entry)}<p class="hospital-caption">New hospital admissions with laboratory-confirmed infection, as reported to CDC.${entry.preliminary ? ' CDC may revise these preliminary counts.' : ''} <a href="${datasetLink(entry.dataset)}">CDC hospital data</a></p></section>`;
 }
 
 export function hospitalSection(receipt) {
   if (!receipt) return '';
   const entry = receipt.nationalAdmissions;
-  return `<section class="section hospital-report" id="hospital-admissions" tabindex="-1" aria-labelledby="hospital-title">
+  return `<section class="section hospital-report" id="hospital-admissions" data-aeo-interactive="true" tabindex="-1" aria-labelledby="hospital-title">
     <div class="container"><div class="section-head section-rule"><h2 id="hospital-title">U.S. hospital admissions</h2></div>
     ${entry ? `${admissionFigures(entry)}<p class="hospital-caption">New hospital admissions with laboratory-confirmed infection, as reported in CDC’s U.S. total.${entry.preliminary ? ' CDC may revise these preliminary counts.' : ''} <a href="${datasetLink(entry.dataset)}">CDC hospital data</a></p>` : '<p>CDC’s U.S. admissions totals are unavailable for the latest releases.</p>'}
     ${dailyCoverage(receipt)}</div></section>`;

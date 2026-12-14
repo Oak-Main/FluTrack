@@ -1,58 +1,82 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, revisedOn } from '../../lib/partials.mjs';
-import { organizationLd } from '../../lib/seo.mjs';
+import { signupBand, revisedOn } from '../../lib/partials.mjs';
+import { organizationLd, datasetLd, webApplicationLd, faqLd } from '../../lib/seo.mjs';
+import {
+  aeoUpdatedLine,
+  aeoHeaderAsides,
+  signalsComparedSection,
+  whenToUseSection,
+  syncedFaqSection,
+  HOME_FAQS,
+} from '../../lib/aeo.mjs';
 
 /**
  * About page — mission, editorial stance (E-E-A-T), independence, funding,
  * and contact. Static, sterile data-visualizer voice; no medical guidance.
  */
 export default function about(ctx) {
-  const { site, disclaimers } = ctx;
+  const { disclaimers } = ctx;
 
   const body = `
-  ${pageHeader({
-    eyebrow: 'About FluTrack',
-    title: 'Dense CDC data, one plain-English answer',
-    lede:
-      "FluTrack reads the CDC's weekly respiratory surveillance and translates it into a single, local answer to the question people actually ask: how much flu, RSV and COVID-19 is going around near me — and is it rising or falling?",
-  })}
-
-  ${prose(`
-    <h2>What FluTrack is</h2>
-    <p>Every week, the Centers for Disease Control and Prevention publish an enormous amount about respiratory illness: the share of emergency-department visits tied to flu, RSV and COVID-19, laboratory test positivity, wastewater viral activity, and categorical activity levels — all sliced by state and by pathogen. It is authoritative and public-domain, and it is almost impossible to read at a glance.</p>
-    <p>FluTrack exists to close that last mile. We combine those signals into one transparent 0–4 threat level for your state, alongside a plain rising-or-falling trend — the same picture a public-health analyst would assemble, rendered in language anyone can use. We describe what the data shows. We do not tell you what to do about it.</p>
-
-    <h2>Who it's for</h2>
-    <p>FluTrack is for the person deciding whether to visit an older relative this weekend, the parent weighing a crowded indoor party, the manager watching for a wave of sick days, and anyone who simply wants to know whether respiratory illness is climbing or easing where they live. Getting that answer should not require an epidemiology degree, a paid subscription, or a login. FluTrack asks for none of them.</p>
-
-    <h2>Our editorial principle: a neutral data visualizer</h2>
-    <p>FluTrack is a data-visualization utility — not a publisher of opinion, and not a source of medical guidance. We hold to one editorial rule above all others: <strong>we publish only what the public CDC data shows.</strong> We do not forecast beyond it, we do not editorialize about it, and we do not add advice about vaccination, testing, or treatment. When the underlying data is thin or unsettled — during holiday reporting gaps, say, or within the one-to-two-week window before a week's figures firm up — we label that plainly rather than paper over it. Our job is to represent the CDC's numbers faithfully and legibly. Nothing more, and nothing less.</p>
-
-    <h3>How we show our work</h3>
-    <p>Every threat level on FluTrack is traceable back to its inputs. We document exactly which surveillance systems feed the index, and how they are combined, on our <a href="/methodology/">methodology</a> and <a href="/data-sources/">data sources</a> pages. We label whether a reading is live or cached, and we date every figure to the week it represents. We deliberately draw on U.S. Government public-domain sources only, so that anyone can audit, reproduce, or reuse the very same inputs we do.</p>
-
-    <h3>Corrections</h3>
-    <p>Surveillance data is revised as later reports arrive, and no translation of it is ever perfect. When an underlying CDC figure is restated, FluTrack's numbers move with it on the next weekly refresh. If we find a mistake in how we have computed or described something, we correct it promptly — and where a change materially alters what a page said, we note the correction rather than quietly editing it away. If something here looks wrong to you, please <a href="/contact/">tell us</a> and we will look into it.</p>
-
-    <h2>Independence from the CDC</h2>
-    <p>FluTrack is built entirely on the CDC's public-domain data, but it is an independent project. We have no affiliation, funding relationship, or special access; we read the same open feeds that are available to anyone. Building on government data does not imply that the government endorses this site.</p>
-    <div class="callout">
-      <p class="callout__title">${icon('check')} Independent, not official</p>
-      <p class="text-secondary">${escapeHtml(disclaimers.notAffiliated)}</p>
+  <article id="about-flutrack">
+  <header class="section section--tight page-header">
+    <div class="page-header__bg" aria-hidden="true"></div>
+    <div class="container">
+      <div class="container--narrow">
+        <h1>Dense CDC data, one plain-English answer</h1>
+        ${aeoUpdatedLine()}
+        <p class="lede aeo-bluf" style="margin-top: var(--space-md)"><strong>FluTrack (flufollower.com)</strong> is an independent respiratory surveillance tracker published by Oak and Main Developers LLC that translates weekly public-domain CDC flu, RSV, and COVID-19 feeds into a plain-English 0–4 state index and trend. Updated for CDC FluView 2026–2027 Season Week 48 (week ending Dec. 5, 2026), FluTrack discloses a 1-to-2 week reporting lag, is not affiliated with the CDC, and never provides medical advice.</p>
+      </div>
+      ${aeoHeaderAsides()}
     </div>
+  </header>
 
-    <h2>How FluTrack is funded</h2>
-    <p>FluTrack is free to use, and we intend to keep it that way. It is supported by advertising and by clearly disclosed affiliate links — where we may earn a commission if you buy something through certain links, at no extra cost to you. That revenue never influences the threat levels we report or the way we describe the data: the index is computed the same way no matter who advertises, and it always reflects the CDC's figures alone. You can read exactly how these relationships work on our <a href="/affiliate-disclosure/">affiliate disclosure</a> page.</p>
-
-    <div class="callout callout--warn" role="note">
-      <p class="callout__title">${icon('clock')} Not medical advice</p>
-      <p>${escapeHtml(disclaimers.notMedical)}</p>
+  <section class="section section--tight" id="what-flutrack-is" aria-labelledby="what-flutrack-title">
+    <div class="container container--narrow prose">
+      <h2 id="what-flutrack-title">What FluTrack is</h2>
+      <p>FluTrack (flufollower.com) summarizes weekly Centers for Disease Control and Prevention surveillance streams—including state emergency-department visit shares, Acute Respiratory Illness activity ratings, and wastewater viral activity across influenza, RSV, and COVID-19—into one transparent 0–4 respiratory index and directional trend. The public-domain feeds are authoritative yet difficult to read quickly, so FluTrack closes that last mile by describing what the data shows without telling readers what to do about it.</p>
+      <h3>Who it's for</h3>
+      <p>FluTrack is built for the person deciding whether to visit an older relative this weekend, the parent weighing a crowded indoor gathering, the manager watching for a wave of sick days, and anyone who wants to know whether respiratory illness is climbing or easing where they live. Getting that answer requires no epidemiology degree, no paid subscription, and no login.</p>
     </div>
+  </section>
 
-    <h2>Get in touch</h2>
-    <p>Questions, corrections, press inquiries, and partnership ideas are all welcome. <a href="/contact/">Contact us</a> and a real person will read it.</p>
-  `)}
+  <section class="section section--tight" id="editorial-principle-and-corrections" aria-labelledby="editorial-principle-title">
+    <div class="container container--narrow prose">
+      <h2 id="editorial-principle-title">Our editorial principle: a neutral data visualizer</h2>
+      <p>FluTrack operates strictly as a neutral data-visualization utility rather than a publisher of opinion or clinical guidance, publishing only what public CDC surveillance shows without forecasting beyond it or advising on vaccination, testing, or treatment. Whenever underlying federal data is thin, unsettled, or within the one-to-two-week reporting lag before weekly figures stabilize, FluTrack labels those limits plainly instead of papering over them.</p>
+      <h3>How we show our work</h3>
+      <p>Every respiratory level on FluTrack traces directly back to its inputs, with every signal weight and threshold documented on our <a href="/methodology/">methodology</a> and <a href="/data-sources/">data sources</a> pages. Each reading states whether it is live or sample data, dates every figure to its observation week, and uses U.S. Government public-domain sources exclusively so anyone can audit or reproduce the same inputs.</p>
+      <h3>Corrections</h3>
+      <p>Public surveillance figures are routinely revised as late reports arrive, so FluTrack's numbers move with restated CDC releases on the next weekly refresh. When we discover an error in how we computed or described a figure, we correct it promptly and note material changes publicly; if something looks wrong, please <a href="/contact/">tell us</a>.</p>
+    </div>
+  </section>
+
+  ${signalsComparedSection({ compact: true })}
+
+  ${whenToUseSection({ compact: true })}
+
+  <section class="section section--tight" id="independence-funding-and-contact" aria-labelledby="independence-title">
+    <div class="container container--narrow prose">
+      <h2 id="independence-title">Independence from the CDC and how FluTrack is funded</h2>
+      <p>FluTrack (flufollower.com) is an independent project published by Oak and Main Developers LLC with no CDC affiliation, funding relationship, or special data access, reading the same open public-domain feeds available to anyone. The service remains free to use through advertising and clearly disclosed affiliate links that never alter index calculations, while optional surge-alert emails stay strictly zero-spam and privacy-respecting.</p>
+      <div class="callout">
+        <p class="callout__title">${icon('check')} Independent, not official</p>
+        <p class="text-secondary">${escapeHtml(disclaimers.notAffiliated)}</p>
+      </div>
+      <h3>Funding transparency</h3>
+      <p>Revenue from advertising or clearly labeled affiliate links never influences the respiratory levels we report or how we describe CDC figures. Read the full terms on our <a href="/affiliate-disclosure/">affiliate disclosure</a> and <a href="/privacy/">privacy policy</a> pages.</p>
+      <div class="callout callout--warn" role="note">
+        <p class="callout__title">${icon('clock')} Not medical advice</p>
+        <p>${escapeHtml(disclaimers.notMedical)}</p>
+      </div>
+      <h3>Get in touch</h3>
+      <p>Questions, corrections, press inquiries, and partnership ideas are all welcome. <a href="/contact/">Contact us</a> and a real person will read it.</p>
+    </div>
+  </section>
+
+  ${syncedFaqSection({ id: 'about-flutrack-faq', compact: true })}
+  </article>
 
   ${signupBand()}
   `;
@@ -62,10 +86,11 @@ export default function about(ctx) {
     description:
       "What FluTrack is and how we turn public-domain CDC respiratory data into one plain-English state threat level — independent, free, not medical advice.",
     path: '/about/',
+    mdAlternate: '/about.md',
     lastmod: revisedOn('/about/'),
     body,
     changefreq: 'monthly',
     priority: 0.5,
-    jsonld: [organizationLd()],
+    jsonld: [organizationLd(), datasetLd(), webApplicationLd(), faqLd(HOME_FAQS)],
   };
 }

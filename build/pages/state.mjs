@@ -1,13 +1,19 @@
 import { escapeHtml, formatDate } from '../../src/scripts/util.js';
 import { threatCard, pathogenTiles, signalRows, levelToken, trendChip } from '../../src/scripts/render.js';
 import { signupBand, trendDisclaimer, breadcrumbs, adSlot, seasonKitModule } from '../lib/partials.mjs';
-import { breadcrumbLd, statePageLd, faqLd } from '../lib/seo.mjs';
+import { breadcrumbLd, statePageLd, faqLd, organizationLd, datasetLd } from '../lib/seo.mjs';
 import { metros } from './metro.mjs';
 import { takeawaysBlock } from '../../src/scripts/takeaways.js';
 import { stateIntro, weekInBrief, stateFaqs, stateDescription, sourceEvidence } from '../../src/scripts/state-narrative.js';
 import { presentationModel } from '../../src/scripts/reading-provenance.js';
 import { epidemicTrendBlock } from '../lib/epidemic-trend-render.mjs';
 import { stateAdmissionsSection } from '../lib/daily-ingest.mjs';
+import {
+  aeoUpdatedLine,
+  aeoHeaderAsides,
+  signalsComparedSection,
+  whenToUseSection,
+} from '../lib/aeo.mjs';
 
 /** Build a per-state report without changing its data or URL contract. */
 export function statePage(ctx, state) {
@@ -41,16 +47,19 @@ export function statePage(ctx, state) {
     <span class="status-strip__level" data-region="sticky-level" ${Number.isFinite(model.level) ? `data-sev="${model.level}"` : ''}>${levelToken(model.level, model.label)}</span>
     <span data-region="sticky-trend">${trendChip(model.trend, { provenance })}</span>
   </div>
-  <section class="section section--tight state-masthead" data-state-masthead>
+  <article id="state-${escapeHtml(state.slug)}">
+  <header class="section section--tight state-masthead" data-state-masthead>
     <div class="container">
       ${breadcrumbs(crumbs)}
       <h1>Respiratory observations in ${escapeHtml(state.name)}: flu, RSV &amp; COVID-19</h1>
-      <p class="lede" style="margin-top: var(--space-sm); max-width: 44rem">A combined respiratory index and separate influenza, RSV and COVID-19 readings from available public-domain CDC surveillance observations. Read the period and provenance before interpreting a level or trend.</p>
+      ${aeoUpdatedLine()}
+      <p class="lede aeo-bluf" style="margin-top: var(--space-sm); max-width: 48rem"><strong>FluTrack (flufollower.com)</strong> summarizes dated public-domain CDC respiratory surveillance for ${escapeHtml(state.name)} across influenza, RSV, and COVID-19 using NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity. Updated for CDC FluView 2026–2027 Season Week 48 (week ending Dec. 5, 2026), readings reflect a 1-to-2 week public reporting lag, are independent of the CDC, and are not medical advice.</p>
       <p class="text-secondary" data-region="state-intro" style="margin-top: var(--space-md); max-width: 48rem">${escapeHtml(stateIntro(state, others, model, signals, provenance))}</p>
+      ${aeoHeaderAsides({ stateName: state.name })}
     </div>
-  </section>
+  </header>
 
-  <section class="section" style="padding-top: var(--space-xl)">
+  <div class="section" style="padding-top: var(--space-xl)">
     <div class="container">
       <div class="state-layout">
         <div class="stack" style="--flow: var(--space-2xl)">
@@ -112,14 +121,19 @@ export function statePage(ctx, state) {
         </aside>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="section below-fold" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
+  ${signalsComparedSection({ compact: true })}
+
+  ${whenToUseSection({ compact: true })}
+
+  <section class="section below-fold" id="state-common-questions" data-aeo-interactive="true" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
     <div class="container container--narrow">
       <h2 style="font-size: var(--step-2)">${escapeHtml(state.name)}: common questions</h2>
       <div data-region="state-faqs" style="margin-top: var(--space-md)">${faqs.map((f) => `<details class="faq-item"><summary>${escapeHtml(f.q)}</summary><div class="faq-item__body">${f.a}</div></details>`).join('')}</div>
     </div>
   </section>
+  </article>
 
   ${signupBand({ compact: true })}
   `;
@@ -128,6 +142,7 @@ export function statePage(ctx, state) {
     title: `Respiratory observations in ${state.name}: flu, RSV & COVID-19`,
     description,
     path: `/state/${state.slug}/`,
+    mdAlternate: `/state/${state.slug}.md`,
     body,
     scripts: ['/assets/js/app.js', '/assets/js/sticky-status.js'],
     ogType: 'article',
@@ -139,12 +154,21 @@ export function statePage(ctx, state) {
     // threat reading that changes weekly, so a committed PNG would freeze it and
     // start contradicting the page. A dataless brand card is correct until the
     // cards are generated per request.
-    jsonld: [breadcrumbLd(crumbs), { ...statePageLd(state, weekEnding, { provenance: { ...provenance, ...model.provenance }, description, available: Number.isFinite(model.level) }), description }, faqLd(faqs.map((f) => ({ q: f.q, a: stripTags(f.a) })))],
+    jsonld: [
+      breadcrumbLd(crumbs),
+      {
+        ...statePageLd(state, weekEnding, { provenance: { ...provenance, ...model.provenance }, description, available: Number.isFinite(model.level) }),
+        description,
+        publisher: organizationLd(),
+        mainEntity: datasetLd(),
+      },
+      faqLd(faqs.map((f) => ({ q: f.q, a: stripTags(f.a) }))),
+    ],
   };
 }
 
 function ohioWastewaterNote() {
-  return `<section id="ohio-covid-wastewater" aria-labelledby="ohio-covid-wastewater-title">
+  return `<section id="ohio-covid-wastewater" data-aeo-interactive="true" aria-labelledby="ohio-covid-wastewater-title">
     <div class="section-head section-rule">
       <h2 id="ohio-covid-wastewater-title" style="font-size: var(--step-2)">Ohio COVID-19 wastewater rose in late November</h2>
     </div>
@@ -156,7 +180,7 @@ function ohioWastewaterNote() {
 }
 
 function minnesotaCaseNote() {
-  return `<section id="minnesota-covid-cases" aria-labelledby="minnesota-covid-cases-title">
+  return `<section id="minnesota-covid-cases" data-aeo-interactive="true" aria-labelledby="minnesota-covid-cases-title">
     <div class="section-head section-rule">
       <h2 id="minnesota-covid-cases-title" style="font-size: var(--step-2)">Minnesota’s reported COVID-19 case rate</h2>
     </div>

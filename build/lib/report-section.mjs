@@ -89,7 +89,7 @@ export function reportSection({ siteKey = '', enabled = true } = {}) {
     </div>`;
 
   return `
-  <section class="section report" id="check-area" aria-labelledby="check-area-title" data-report-section>
+  <section class="section report" id="check-area" aria-labelledby="check-area-title" data-report-section data-aeo-interactive="true">
     <div class="container">
       <div class="section-head section-rule">
         <h2 id="check-area-title">County lookup</h2>

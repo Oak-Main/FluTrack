@@ -51,6 +51,9 @@ function head(page) {
   const title = page.title ? `${page.title} · ${site.name}` : `${site.name} — ${site.tagline}`;
   const desc = page.description || site.description;
   const canonical = `${site.origin}${page.path}`;
+  const mdAlternate = page.mdAlternate
+    ? `\n  <link rel="alternate" type="text/markdown" href="${escapeHtml(`${site.origin}${page.mdAlternate}`)}">`
+    : '';
   const ogType = page.ogType || 'website';
   const ogImage = `${site.origin}${page.ogImage || site.assets?.ogImage || '/assets/og-default.png'}`;
   const jsonld = (page.jsonld || []).map((obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`).join('\n  ');
@@ -68,7 +71,7 @@ function head(page) {
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
   <meta name="author" content="${escapeHtml(site.publisher.name)}">
-  <link rel="canonical" href="${escapeHtml(canonical)}">
+  <link rel="canonical" href="${escapeHtml(canonical)}">${mdAlternate}
   <meta name="theme-color" content="${page.path === '/' ? '#e8f3ff' : '#f5f0e6'}" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#102126" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">

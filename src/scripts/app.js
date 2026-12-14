@@ -280,20 +280,26 @@ function wirePicker(store, onChange) {
   const saved = readSavedSelection();
   if (saved && [...select.options].some((o) => o.value === saved)) select.value = saved;
 
-  const apply = (abbr) => {
+  const apply = (abbr, { scroll = true } = {}) => {
     onChange(abbr);
     saveSelection(abbr);
     const r = render(store, abbr);
     if (r) announceSelection(r.st, r.model);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const breakdown = document.getElementById('breakdown');
-    breakdown?.focus({ preventScroll: true });
-    breakdown?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    if (scroll) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const breakdown = document.getElementById('breakdown');
+      breakdown?.focus({ preventScroll: true });
+      breakdown?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+    return r;
   };
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    apply(select.value);
+    const res = apply(select.value, { scroll: !e.agentInvoked });
+    if (e.agentInvoked && typeof e.respondWith === 'function') {
+      e.respondWith(Promise.resolve(buildAgentTrendPayload(store, res)));
+    }
   });
   select.addEventListener('change', () => {
     onChange(select.value);
@@ -343,4 +349,59 @@ async function locate(select, apply, btn) {
 function announceLive(live) {
   const region = document.getElementById('live-status');
   if (region) region.textContent = `CDC observations loaded (week ending ${formatDate(live.weekEnding)}); the retrieval date does not describe today's health conditions.`;
+}
+
+/** Deterministic structured JSON payload for WebMCP agent invocations of #state-picker. */
+export function buildAgentTrendPayload(store, rendered) {
+  const st = rendered?.st || US;
+  const model = rendered?.model || {};
+  const provenance = resolveProvenance(model.provenance, store?.provenance || {});
+  const weekEnding = observationWeek(model, provenance) || null;
+  const status = readingStatus(model, provenance);
+  const pathogens = {};
+  for (const key of ['influenza', 'rsv', 'covid']) {
+    const p = model.pathogens?.[key];
+    pathogens[key] = p
+      ? {
+          level: Number.isFinite(p.level) ? p.level : null,
+          label: p.label || 'No data',
+          score: Number.isFinite(p.score) ? p.score : null,
+          trend_direction: p.trend?.direction || 'unknown',
+          trend_label: p.trend?.label || 'Not enough data',
+          trend_change_pct: Number.isFinite(p.trend?.changePct) ? p.trend.changePct : null,
+          contributors: Array.isArray(p.contributors) ? p.contributors : [],
+        }
+      : { level: null, label: 'No data', score: null, trend_direction: 'unknown', trend_label: 'Not enough data', trend_change_pct: null, contributors: [] };
+  }
+  return {
+    tool: 'lookup_state_cdc_respiratory_trend',
+    site: 'FluTrack (flufollower.com)',
+    geography: {
+      abbr: st.abbr,
+      name: st.name,
+      is_national: Boolean(st.isNational),
+      report_url: st.isNational ? 'https://flufollower.com/' : `https://flufollower.com/state/${st.slug}/`,
+    },
+    provenance_status: status,
+    observation_week_ending: weekEnding,
+    combined_respiratory_index: {
+      level: Number.isFinite(model.level) ? model.level : null,
+      label: model.label || 'No data',
+      composite_score: Number.isFinite(model.composite) ? model.composite : null,
+      contributors: Array.isArray(model.contributors) ? model.contributors : [],
+    },
+    trend: {
+      direction: model.trend?.direction || 'unknown',
+      label: model.trend?.label || 'Not enough data',
+      change_pct: Number.isFinite(model.trend?.changePct) ? model.trend.changePct : null,
+      measurement: MEASUREMENT_NAMES[model.trend?.source] || null,
+      comparison_rule: TREND_COMPARISON,
+    },
+    pathogens,
+    disclaimers: {
+      independent_from_cdc: true,
+      reporting_lag: '1 to 2 weeks',
+      informational_only_not_medical_advice: true,
+    },
+  };
 }

@@ -123,7 +123,7 @@ function shown({ state, estimate, plan, measures, provenance }) {
     </div>`
     : '';
 
-  return `<section class="epi" data-block="epidemic-trend" data-status="shown" data-category="${escapeHtml(estimate.category)}" aria-labelledby="${HEADING_ID}">
+  return `<section class="epi" id="cdc-epidemic-trend" data-aeo-interactive="true" data-block="epidemic-trend" data-status="shown" data-category="${escapeHtml(estimate.category)}" aria-labelledby="${HEADING_ID}">
     ${heading(state, '\n      <p class="text-secondary">A separate direction-of-change estimate from CDC’s modeling team. It is not part of the FluTrack combined respiratory index and does not change it.</p>')}
     <div class="card epi__card">
       <div class="epi__headline">
@@ -148,7 +148,7 @@ function withheld({ state, decision }) {
   const basis = gap
     ? `${escapeHtml(gap.text)} <a href="${escapeHtml(gap.source)}" rel="noopener">Source: CDC</a>.`
     : `FluTrack does not currently have a COVID-19 emergency-department series for ${escapeHtml(state.name)} that passes its checks.`;
-  return `<section class="epi" data-block="epidemic-trend" data-status="withheld" aria-labelledby="${HEADING_ID}">
+  return `<section class="epi" id="cdc-epidemic-trend" data-aeo-interactive="true" data-block="epidemic-trend" data-status="withheld" aria-labelledby="${HEADING_ID}">
     ${heading(state)}
     <div class="callout" role="note">
       <p class="callout__title">Not shown for ${escapeHtml(state.name)}</p>
@@ -158,7 +158,7 @@ function withheld({ state, decision }) {
 }
 
 function notEstimated({ state, plan }) {
-  return `<section class="epi" data-block="epidemic-trend" data-status="not-estimated" aria-labelledby="${HEADING_ID}">
+  return `<section class="epi" id="cdc-epidemic-trend" data-aeo-interactive="true" data-block="epidemic-trend" data-status="not-estimated" aria-labelledby="${HEADING_ID}">
     ${heading(state)}
     <div class="callout" role="note">
       <p class="callout__title">No CDC estimate for ${escapeHtml(state.name)}</p>
