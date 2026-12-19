@@ -132,16 +132,28 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
   for (const page of [homepage, archive]) {
     const copy = plain(page.body);
     assert.match(copy, /Influenza accounted for 3\.4%.*6\.0 per 100,000/);
-    assert.match(copy, /Observed COVID-19 burden.*1\.0%.*Dec\. 12.*0\.97%.*Dec\. 5/);
+    assert.match(copy, /Current national COVID-19 observations\..*1\.0%.*Dec\. 12/);
+    assert.match(copy, /Historical national comparison \(Week 48 ending Dec\. 5\)\..*0\.97%.*11\.17 \(High\)/);
     assert.match(copy, /Modeled COVID-19 direction.*Dec\. 16.*Dec\. 15.*California, Ohio and Pennsylvania/);
-    assert.match(copy, /Wastewater.*11\.17.*Dec\. 5.*yet to be verified/);
+    assert.match(copy, /Current national wastewater category\..*high.*Week 49.*yet to be verified/);
     assert.match(copy, /Forecast for the week ending Dec\. 26.*1\.1%.*10,200 hospital admissions.*forecast estimates/);
     assert.match(copy, /Holiday publication schedule.*Week 50 on Dec\. 29/);
+    assert.match(copy, /San Mateo County COVID-19 wastewater update Current county observation\..*Dec\. 18, 2026.*medium and rising through Dec\. 12.*test positivity, emergency department visits, hospitalizations and deaths/);
+    assert.match(copy, /Historical county comparison\..*Dec\. 11 report.*same wastewater category.*Dec\. 5/);
+    assert.match(copy, /county signal cannot establish individual infection counts or a nationwide surge.*national summary rated overall U\.S\. COVID-19 activity low.*California and U\.S\. indices using CDC surveillance inputs/);
+    for (const date of ['2026-12-12', '2026-12-05']) {
+      assert.match(page.body, new RegExp(`<time datetime="${date}">`));
+    }
+    for (const day of ['18', '11']) {
+      assert.ok(page.body.includes(`https://smchealth.org/respiratory-virus-update-dec-${day}-2026/`));
+    }
   }
   assert.ok(archive.body.indexOf('id="cdc-week-49"') < archive.body.indexOf('id="cdc-week-48"'));
-  for (const ctx of [context('sample', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2026-12-05' })]) {
+  for (const ctx of [context('sample', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-19' })]) {
     assert.doesNotMatch(home(ctx).body, /id="cdc-week-49"/);
+    assert.doesNotMatch(home(ctx).body, /id="san-mateo-covid-week-49"/);
     assert.match(season(ctx).body, /id="cdc-week-49"/);
+    assert.match(season(ctx).body, /id="san-mateo-covid-week-49"/);
   }
 });
 

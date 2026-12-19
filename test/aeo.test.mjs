@@ -44,9 +44,12 @@ test('home, about, and state pages render CITABLE landmarks, freshness, signals 
     assert.match(page.body, /<article id="[a-z0-9-]+">/, page.path);
     assert.match(page.body, /<header[\s>]/, page.path);
     assert.match(page.body, /Last updated: <time datetime="2026-12-19">2026-12-19<\/time>/, page.path);
+    assert.match(page.body, /Current national FluView report \(Week 49, observations through Dec\. 12, 2026, published Dec\. 18, 2026\)/, page.path);
     assert.match(page.body, /FluTrack \(flufollower\.com\)/, page.path);
     assert.match(page.body, /CDC FluView 2026–2027 Season/, page.path);
     assert.match(page.body, /class="aeo-key-facts"/, page.path);
+    assert.match(page.body, /Key facts \(current CDC FluView Week 49 and historical context\)/, page.path);
+    assert.match(page.body, /Historical national wastewater comparison \(Week 48 ending Dec\. 5, 2026\)\.<\/strong>[^<]*11\.17 \(High\)/, page.path);
     assert.match(page.body, /class="aeo-credibility"/, page.path);
     assert.match(page.body, /id="cdc-respiratory-surveillance-signals-compared"/, page.path);
     assert.match(page.body, /id="when-to-use-flutrack"/, page.path);

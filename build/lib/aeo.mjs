@@ -12,7 +12,7 @@ import { escapeHtml } from '../../src/scripts/util.js';
 
 export const AEO_LAST_UPDATED = '2026-12-19';
 export const AEO_SEASON_NOTE =
-  'Latest national FluView report: Week 49 ending Dec. 12, 2026, published Dec. 18, 2026';
+  'Current national FluView report (Week 49, observations through Dec. 12, 2026, published Dec. 18, 2026)';
 
 /** Visible freshness stamp placed inside <article><header>. */
 export function aeoUpdatedLine() {
@@ -27,17 +27,17 @@ export function aeoHeaderAsides({ stateName = '' } = {}) {
   const scopeLabel = stateName ? `for ${escapeHtml(stateName)} and across the U.S.` : 'across 50 U.S. states and Washington, D.C.';
   return `<div class="aeo-header-panels">
     <aside class="aeo-key-facts" aria-label="Key facts">
-      <h2 class="aeo-aside__title">Key facts (CDC FluView 2026–2027 Week 49)</h2>
+      <h2 class="aeo-aside__title">Key facts (current CDC FluView Week 49 and historical context)</h2>
       <ul>
-        <li><strong>CDC FluView 2026–2027 Season (Week 49 ending Dec. 12, 2026; published Dec. 18, 2026):</strong> Influenza accounted for 3.4% of U.S. emergency-department visits; the NHSN flu admission rate was 6.0 per 100,000. Week 50 is scheduled for Dec. 29. <a href="https://www.cdc.gov/fluview/surveillance/2026-week-49.html" rel="noopener">CDC FluView Week 49</a> and <a href="https://www.cdc.gov/respiratory-viruses/data/" rel="noopener">CDC Respiratory Illnesses Data Channel</a>.</li>
+        <li><strong>Current CDC FluView 2026–2027 Season (Week 49 ending Dec. 12, 2026, published Dec. 18, 2026).</strong> Influenza accounted for 3.4% of U.S. emergency-department visits. The NHSN flu admission rate was 6.0 per 100,000. Week 50 is scheduled for Dec. 29. <a href="https://www.cdc.gov/fluview/surveillance/2026-week-49.html" rel="noopener">CDC FluView Week 49</a> and <a href="https://www.cdc.gov/respiratory-viruses/data/" rel="noopener">CDC Respiratory Illnesses Data Channel</a>.</li>
         <li><strong>Emergency-department &amp; ARI inputs (NSSP):</strong> FluTrack scores state-level influenza, RSV, and COVID-19 emergency-department visit shares and categorical Acute Respiratory Illness levels ${scopeLabel} using public-domain <a href="https://data.cdc.gov/d/vutn-jzwm" rel="noopener">CDC NSSP ED Visits (vutn-jzwm)</a> and <a href="https://data.cdc.gov/d/f3zz-zga5" rel="noopener">CDC NSSP ARI Activity (f3zz-zga5)</a>.</li>
-        <li><strong>Wastewater viral activity (NWSS):</strong> The last verified comparable national COVID-19 wastewater value for this editorial update was 11.17 (High) for the week ending Dec. 5. Local inputs have their own dates and coverage. <a href="https://www.cdc.gov/wastewater/respiratory-viruses/national.html" rel="noopener">CDC National Wastewater Surveillance</a> and <a href="https://data.cdc.gov/d/atcp-73re" rel="noopener">NWSS Site Data (atcp-73re)</a>.</li>
+        <li><strong>Historical national wastewater comparison (Week 48 ending Dec. 5, 2026).</strong> The last comparable national COVID-19 wastewater value verified for this update was 11.17 (High). A comparable Week 49 value has yet to be verified for this report. Local inputs have their own dates and coverage. <a href="https://www.cdc.gov/wastewater/respiratory-viruses/national.html" rel="noopener">CDC National Wastewater Surveillance</a> and <a href="https://data.cdc.gov/d/atcp-73re" rel="noopener">NWSS Site Data (atcp-73re)</a> · <a href="/season/2026-27/#cdc-week-48">Week 48 report</a>.</li>
         <li><strong>1-to-2 week lag &amp; independence:</strong> Public CDC respiratory feeds carry an inherent one-to-two-week reporting and revision lag rather than live daily case counts; FluTrack reads open <a href="https://data.cdc.gov/" rel="noopener">data.cdc.gov</a> releases independently, is not affiliated with the CDC, and does not provide medical advice.</li>
       </ul>
     </aside>
     <aside class="aeo-credibility" aria-label="Source credibility and editorial scope">
       <h2 class="aeo-aside__title">Editorial credibility &amp; transparency</h2>
-      <p>Published by <strong>Oak and Main Developers LLC</strong> (<strong>FluTrack</strong>, <code>flufollower.com</code>, Sacramento, CA), this utility reads U.S. Government public-domain CDC surveillance feeds exclusively and excludes non-commercial WastewaterSCAN/Verily rows in code. Every scoring threshold, signal weight, and 1-to-2 week reporting lag is openly documented on <a href="/methodology/">Methodology</a> and <a href="/data-sources/">Data Sources</a>. FluTrack is not clinically reviewed, is not affiliated with the CDC, and never gives medical advice; optional state surge alerts are strictly zero-spam with instant unsubscribe.</p>
+      <p>Published by <strong>Oak and Main Developers LLC</strong> (<strong>FluTrack</strong>, <code>flufollower.com</code>, Sacramento, CA), the FluTrack index uses only U.S. Government public-domain CDC surveillance feeds and excludes non-commercial WastewaterSCAN/Verily rows in code. Dated editorial updates may also cite official local health reports. Every scoring threshold, signal weight, and 1-to-2 week reporting lag is openly documented on <a href="/methodology/">Methodology</a> and <a href="/data-sources/">Data Sources</a>. FluTrack is not clinically reviewed, is not affiliated with the CDC, and never gives medical advice; optional state surge alerts are strictly zero-spam with instant unsubscribe.</p>
     </aside>
   </div>`;
 }

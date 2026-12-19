@@ -10,7 +10,7 @@ import { epidemicTrendHomeLine } from '../lib/epidemic-trend-render.mjs';
 import { hospitalSection, dailyStamp } from '../lib/daily-ingest.mjs';
 import { week47Ending, week47Report } from '../lib/week-47-report.mjs';
 import { week48Ending, week48Report } from '../lib/week-48-report.mjs';
-import { week49Ending, week49Report } from '../lib/week-49-report.mjs';
+import { week49Ending, week49Report, sanMateoWeek49Report } from '../lib/week-49-report.mjs';
 import {
   aeoUpdatedLine,
   aeoHeaderAsides,
@@ -108,6 +108,10 @@ export default function home(ctx) {
 
   ${weeklyReport ? `<section class="section section--tight" id="cdc-weekly-update" data-aeo-interactive="true" aria-labelledby="${weeklyReport.id}"><div class="container container--narrow prose">
     ${weeklyReport.render()}
+  </div></section>` : ''}
+
+  ${weeklyReport?.id === 'cdc-week-49' ? `<section class="section section--tight" id="san-mateo-covid-update" aria-labelledby="san-mateo-covid-week-49"><div class="container container--narrow prose">
+    ${sanMateoWeek49Report()}
   </div></section>` : ''}
 
   <section class="section below-fold" id="state-map" data-aeo-interactive="true" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
