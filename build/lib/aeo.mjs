@@ -10,9 +10,9 @@
 
 import { escapeHtml } from '../../src/scripts/util.js';
 
-export const AEO_LAST_UPDATED = '2026-12-13';
+export const AEO_LAST_UPDATED = '2026-12-19';
 export const AEO_SEASON_NOTE =
-  'CDC FluView 2026–2027 Season surveillance (Week 48 ending Dec. 5, 2026, published Dec. 11, 2026)';
+  'Latest national FluView report: Week 49 ending Dec. 12, 2026, published Dec. 18, 2026';
 
 /** Visible freshness stamp placed inside <article><header>. */
 export function aeoUpdatedLine() {
@@ -27,11 +27,11 @@ export function aeoHeaderAsides({ stateName = '' } = {}) {
   const scopeLabel = stateName ? `for ${escapeHtml(stateName)} and across the U.S.` : 'across 50 U.S. states and Washington, D.C.';
   return `<div class="aeo-header-panels">
     <aside class="aeo-key-facts" aria-label="Key facts">
-      <h2 class="aeo-aside__title">Key facts (CDC FluView 2026–2027 Week 48)</h2>
+      <h2 class="aeo-aside__title">Key facts (CDC FluView 2026–2027 Week 49)</h2>
       <ul>
-        <li><strong>CDC FluView 2026–2027 Season (Week 48 ending Dec. 5, 2026; published Dec. 11, 2026):</strong> Weekly U.S. influenza, RSV, and COVID-19 surveillance tracks emergency-department visits, hospitalizations, and viral activity via the <a href="https://www.cdc.gov/fluview/index.html" rel="noopener">CDC FluView surveillance portal</a> and <a href="https://www.cdc.gov/respiratory-viruses/data/" rel="noopener">CDC Respiratory Illnesses Data Channel</a>.</li>
+        <li><strong>CDC FluView 2026–2027 Season (Week 49 ending Dec. 12, 2026; published Dec. 18, 2026):</strong> Influenza accounted for 3.4% of U.S. emergency-department visits; the NHSN flu admission rate was 6.0 per 100,000. Week 50 is scheduled for Dec. 29. <a href="https://www.cdc.gov/fluview/surveillance/2026-week-49.html" rel="noopener">CDC FluView Week 49</a> and <a href="https://www.cdc.gov/respiratory-viruses/data/" rel="noopener">CDC Respiratory Illnesses Data Channel</a>.</li>
         <li><strong>Emergency-department &amp; ARI inputs (NSSP):</strong> FluTrack scores state-level influenza, RSV, and COVID-19 emergency-department visit shares and categorical Acute Respiratory Illness levels ${scopeLabel} using public-domain <a href="https://data.cdc.gov/d/vutn-jzwm" rel="noopener">CDC NSSP ED Visits (vutn-jzwm)</a> and <a href="https://data.cdc.gov/d/f3zz-zga5" rel="noopener">CDC NSSP ARI Activity (f3zz-zga5)</a>.</li>
-        <li><strong>Wastewater viral activity (NWSS):</strong> CDC national COVID-19 wastewater viral activity rose from 9.27 in Week 47 (ending Nov. 28, 2026) to 11.17 (High) in Week 48 (ending Dec. 5, 2026), sourced from <a href="https://www.cdc.gov/wastewater/respiratory-viruses/national.html" rel="noopener">CDC National Wastewater Surveillance</a> and <a href="https://data.cdc.gov/d/atcp-73re" rel="noopener">NWSS Site Data (atcp-73re)</a>.</li>
+        <li><strong>Wastewater viral activity (NWSS):</strong> The last verified comparable national COVID-19 wastewater value for this editorial update was 11.17 (High) for the week ending Dec. 5. Local inputs have their own dates and coverage. <a href="https://www.cdc.gov/wastewater/respiratory-viruses/national.html" rel="noopener">CDC National Wastewater Surveillance</a> and <a href="https://data.cdc.gov/d/atcp-73re" rel="noopener">NWSS Site Data (atcp-73re)</a>.</li>
         <li><strong>1-to-2 week lag &amp; independence:</strong> Public CDC respiratory feeds carry an inherent one-to-two-week reporting and revision lag rather than live daily case counts; FluTrack reads open <a href="https://data.cdc.gov/" rel="noopener">data.cdc.gov</a> releases independently, is not affiliated with the CDC, and does not provide medical advice.</li>
       </ul>
     </aside>
@@ -128,7 +128,7 @@ export function whenToUseSection({ compact = false } = {}) {
 export const HOME_FAQS = Object.freeze([
   {
     q: 'What CDC data does FluTrack (flufollower.com) use for the 2026–2027 season?',
-    a: 'FluTrack (flufollower.com) combines three public-domain CDC surveillance feeds for live readings: NSSP emergency-department visits (0.25 weight), NSSP Acute Respiratory Illness activity ratings (0.25 weight), and NWSS wastewater viral activity (0.30 weight) across influenza, RSV, and COVID-19, updated weekly alongside CDC FluView 2026–2027 Season surveillance (Week 48 ending Dec. 5, 2026, published Dec. 11, 2026). NREVSS laboratory test positivity has no live adapter and appears only in labeled illustrative samples.',
+    a: 'FluTrack (flufollower.com) combines three public-domain CDC surveillance feeds for live readings: NSSP emergency-department visits (0.25 weight), NSSP Acute Respiratory Illness activity ratings (0.25 weight), and NWSS wastewater viral activity (0.30 weight) across influenza, RSV, and COVID-19. The latest national FluView report covers Week 49 ending Dec. 12, 2026, and was published Dec. 18. Each input shows its own observation date. NREVSS laboratory test positivity has no live adapter and appears only in labeled illustrative samples.',
   },
   {
     q: 'Why does FluTrack disclose a 1-to-2 week reporting lag?',

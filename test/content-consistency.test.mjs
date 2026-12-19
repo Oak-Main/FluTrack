@@ -116,11 +116,32 @@ test('the national Week 48 report separates observations, preliminary admissions
     assert.match(copy, /Wastewater\. CDC’s national COVID-19 wastewater viral activity index rose from 9\.27 in the week ending Nov\. 28 to 11\.17 in the week ending Dec\. 5\. CDC rated both weeks High\./);
     assert.match(copy, /Forecast for the week ending Dec\. 19.*projected 1\.3%.*10,200 hospital admissions.*model estimates/);
   }
-  assert.equal(archive.lastmod, '2026-12-11');
+  assert.equal(archive.lastmod, '2026-12-19');
   assert.ok(archive.body.indexOf('id="cdc-week-48"') < archive.body.indexOf('id="cdc-week-47"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-12' })]) {
-    assert.doesNotMatch(home(ctx).body, /cdc-week-48/);
+    assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)cdc-week-48"/);
     assert.match(season(ctx).body, /id="cdc-week-48"/);
+  }
+});
+
+test('Week 49 editorial context keeps dated observations, modeled direction, forecasts and holiday timing separate', () => {
+  const current = context('live', { weekEnding: '2026-12-12' });
+  const homepage = home(current);
+  const archive = season(current);
+  assert.match(homepage.body, /href="#cdc-week-49"/);
+  for (const page of [homepage, archive]) {
+    const copy = plain(page.body);
+    assert.match(copy, /Influenza accounted for 3\.4%.*6\.0 per 100,000/);
+    assert.match(copy, /Observed COVID-19 burden.*1\.0%.*Dec\. 12.*0\.97%.*Dec\. 5/);
+    assert.match(copy, /Modeled COVID-19 direction.*Dec\. 16.*Dec\. 15.*California, Ohio and Pennsylvania/);
+    assert.match(copy, /Wastewater.*11\.17.*Dec\. 5.*yet to be verified/);
+    assert.match(copy, /Forecast for the week ending Dec\. 26.*1\.1%.*10,200 hospital admissions.*forecast estimates/);
+    assert.match(copy, /Holiday publication schedule.*Week 50 on Dec\. 29/);
+  }
+  assert.ok(archive.body.indexOf('id="cdc-week-49"') < archive.body.indexOf('id="cdc-week-48"'));
+  for (const ctx of [context('sample', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2026-12-05' })]) {
+    assert.doesNotMatch(home(ctx).body, /id="cdc-week-49"/);
+    assert.match(season(ctx).body, /id="cdc-week-49"/);
   }
 });
 
