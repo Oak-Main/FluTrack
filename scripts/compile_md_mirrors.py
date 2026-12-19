@@ -28,6 +28,20 @@ def normalize_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
+def text_with_source_links(node) -> str:
+    text = normalize_ws(node.get_text(" ", strip=True))
+    if not text:
+        return text
+    sources: list[str] = []
+    for anchor in node.find_all("a", href=True):
+        url = str(anchor["href"])
+        if url.startswith("https://") and url not in text and url not in sources:
+            sources.append(url)
+    if sources:
+        return f"{text} ({', '.join(sources)})"
+    return text
+
+
 def route_from_html_path(dist_dir: Path, html_path: Path) -> str:
     rel = html_path.relative_to(dist_dir).as_posix()
     if rel == "index.html":
@@ -119,7 +133,7 @@ def extract_article_markdown(html_text: str, canonical_url: str, route: str, fal
                 body_lines.append("")
             return
         if name == "p":
-            txt = normalize_ws(node.get_text(" ", strip=True))
+            txt = text_with_source_links(node)
             if txt:
                 body_lines.append(txt)
                 body_lines.append("")
@@ -127,16 +141,9 @@ def extract_article_markdown(html_text: str, canonical_url: str, route: str, fal
         if name in {"ul", "ol"}:
             for idx, li in enumerate(node.find_all("li", recursive=False), start=1):
                 prefix = f"{idx}." if name == "ol" else "-"
-                parts = []
-                txt = normalize_ws(li.get_text(" ", strip=True))
-                links = [a.get("href") for a in li.find_all("a", href=True) if str(a.get("href", "")).startswith("https://")]
+                txt = text_with_source_links(li)
                 if txt:
-                    if links and links[0] not in txt:
-                        parts.append(f"{txt} ({links[0]})")
-                    else:
-                        parts.append(txt)
-                if parts:
-                    body_lines.append(f"{prefix} {' '.join(parts)}")
+                    body_lines.append(f"{prefix} {txt}")
             body_lines.append("")
             return
         if name == "table":
