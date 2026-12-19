@@ -20,7 +20,7 @@
       "path": "/",
       "file": "index.html",
       "title": "FluTrack — U.S. Respiratory Activity by State (Flu, RSV & COVID-19)",
-      "description": "Combined 0–4 state respiratory index and directional trend for influenza, RSV, and COVID-19 from public-domain CDC surveillance (FluView 2026–2027 Week 48)."
+      "description": "Combined 0–4 state respiratory index and directional trend for influenza, RSV, and COVID-19 from public-domain CDC surveillance, with dated observations and comparisons."
     },
     {
       "id": "about",

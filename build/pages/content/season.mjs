@@ -4,7 +4,7 @@ import { pageHeader, prose, signupBand, trendDisclaimer, revisedOn } from '../..
 import { organizationLd } from '../../lib/seo.mjs';
 import { week47Report } from '../../lib/week-47-report.mjs';
 import { week48Report } from '../../lib/week-48-report.mjs';
-import { week49Report } from '../../lib/week-49-report.mjs';
+import { week49Report, sanMateoWeek49Report } from '../../lib/week-49-report.mjs';
 
 /**
  * 2026–27 flu season page. A data-framing page, not guidance: it describes the
@@ -35,6 +35,8 @@ export default function season(ctx) {
     <p>A seasonal calendar cannot establish the direction of COVID-19, influenza or RSV in a selected state. Read the dated by-virus observations and their coverage instead. Wastewater describes participating sewersheds, not every resident or a city infection count; missing or insufficient surveillance does not mean no illness.</p>
 
     ${week49Report()}
+
+    ${sanMateoWeek49Report()}
 
     ${week48Report()}
 

@@ -40,6 +40,9 @@ jobs:
       - name: Install Python AEO dependencies
         run: python -m pip install --upgrade pip && pip install beautifulsoup4 httpx
 
+      - name: Test Markdown source-link preservation
+        run: python -m unittest discover -s test -p 'test_compile_md_mirrors.py'
+
       - name: Compile Markdown mirrors, llms.txt, and KV upload manifest
         run: python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir dist
 
