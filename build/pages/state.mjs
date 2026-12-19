@@ -53,7 +53,7 @@ export function statePage(ctx, state) {
       ${breadcrumbs(crumbs)}
       <h1>Respiratory observations in ${escapeHtml(state.name)}: flu, RSV &amp; COVID-19</h1>
       ${aeoUpdatedLine()}
-      <p class="lede aeo-bluf" style="margin-top: var(--space-sm); max-width: 48rem"><strong>FluTrack (flufollower.com)</strong> summarizes dated public-domain CDC respiratory surveillance for ${escapeHtml(state.name)} across influenza, RSV, and COVID-19 using NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity. Updated for CDC FluView 2026–2027 Season Week 48 (week ending Dec. 5, 2026), readings reflect a 1-to-2 week public reporting lag, are independent of the CDC, and are not medical advice.</p>
+      <p class="lede aeo-bluf" style="margin-top: var(--space-sm); max-width: 48rem"><strong>FluTrack (flufollower.com)</strong> summarizes dated public-domain CDC respiratory surveillance for ${escapeHtml(state.name)} across influenza, RSV, and COVID-19 using NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity. Individual readings retain their source observation dates and reflect a 1-to-2 week public reporting lag. FluTrack is independent of the CDC and does not provide medical advice.</p>
       <p class="text-secondary" data-region="state-intro" style="margin-top: var(--space-md); max-width: 48rem">${escapeHtml(stateIntro(state, others, model, signals, provenance))}</p>
       ${aeoHeaderAsides({ stateName: state.name })}
     </div>

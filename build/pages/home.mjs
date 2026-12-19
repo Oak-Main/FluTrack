@@ -10,6 +10,7 @@ import { epidemicTrendHomeLine } from '../lib/epidemic-trend-render.mjs';
 import { hospitalSection, dailyStamp } from '../lib/daily-ingest.mjs';
 import { week47Ending, week47Report } from '../lib/week-47-report.mjs';
 import { week48Ending, week48Report } from '../lib/week-48-report.mjs';
+import { week49Ending, week49Report } from '../lib/week-49-report.mjs';
 import {
   aeoUpdatedLine,
   aeoHeaderAsides,
@@ -22,6 +23,7 @@ import {
 const weeklyReports = new Map([
   [week47Ending, { id: 'cdc-week-47', render: week47Report }],
   [week48Ending, { id: 'cdc-week-48', render: week48Report }],
+  [week49Ending, { id: 'cdc-week-49', render: week49Report }],
 ]);
 
 export default function home(ctx) {
@@ -43,7 +45,7 @@ export default function home(ctx) {
         <div class="hero__lead">
           <h1 class="hero__question" id="home-title">Respiratory activity by state</h1>
           ${aeoUpdatedLine()}
-          <p class="lede hero__lede aeo-bluf"><strong>FluTrack (flufollower.com)</strong> aggregates public-domain CDC surveillance feeds into a single 0–4 state respiratory index and directional trend for influenza, RSV, and COVID-19. The tracker combines NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity across 50 states and DC for CDC FluView 2026–2027 Season Week 48 (week ending Dec. 5, 2026). FluTrack is an independent informational utility, not affiliated with the CDC and not medical advice.</p>
+          <p class="lede hero__lede aeo-bluf"><strong>FluTrack (flufollower.com)</strong> aggregates public-domain CDC surveillance feeds into a single 0–4 state respiratory index and directional trend for influenza, RSV, and COVID-19. The tracker combines available NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity across 50 states and DC. Read each underlying signal’s observation date and reporting coverage. FluTrack is an independent informational utility, not affiliated with the CDC and not medical advice.</p>
           ${ctx.dailyIngest ? dailyStamp(ctx.dailyIngest) : ''}
           <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/" toolname="lookup_state_cdc_respiratory_trend" tooldescription="Look up the latest FluTrack (flufollower.com) state or national CDC respiratory index level, directional trend, and influenza, RSV, and COVID-19 breakdown from public-domain CDC surveillance data.">
             <label for="state-select">State or national overview</label>

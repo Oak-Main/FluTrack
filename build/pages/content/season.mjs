@@ -4,6 +4,7 @@ import { pageHeader, prose, signupBand, trendDisclaimer, revisedOn } from '../..
 import { organizationLd } from '../../lib/seo.mjs';
 import { week47Report } from '../../lib/week-47-report.mjs';
 import { week48Report } from '../../lib/week-48-report.mjs';
+import { week49Report } from '../../lib/week-49-report.mjs';
 
 /**
  * 2026–27 flu season page. A data-framing page, not guidance: it describes the
@@ -32,6 +33,8 @@ export default function season(ctx) {
     <h2>What FluTrack shows during the season</h2>
     <p>FluTrack's implemented index feeds are CDC emergency-department visit percentages, the Acute Respiratory Illness activity level and wastewater viral activity. Available inputs form a combined respiratory index for flu, RSV and COVID-19; laboratory positivity is unavailable live and modeled only in labeled samples. The trend compares the latest observation with the mean of up to three prior observations. Observation periods, source publication dates and retrieval times are separate; a new build does not establish new health conditions.</p>
     <p>A seasonal calendar cannot establish the direction of COVID-19, influenza or RSV in a selected state. Read the dated by-virus observations and their coverage instead. Wastewater describes participating sewersheds, not every resident or a city infection count; missing or insufficient surveillance does not mean no illness.</p>
+
+    ${week49Report()}
 
     ${week48Report()}
 

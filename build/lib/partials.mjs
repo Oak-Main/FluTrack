@@ -124,11 +124,11 @@ export const contentRevised = Object.freeze({
   '/privacy/': '2026-10-09',
   '/terms/': '2026-09-21',
   '/vendors/': '2026-10-09',
-  '/about/': '2026-12-13',
+  '/about/': '2026-12-19',
   '/alerts/': '2026-09-21',
   '/contact/': '2026-09-21',
   '/data-sources/': '2026-10-09',
-  '/season/2026-27/': '2026-12-11',
+  '/season/2026-27/': '2026-12-19',
 });
 
 /** ISO revision date for a content page, for sitemap <lastmod>. */

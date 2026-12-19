@@ -26,7 +26,7 @@ export default function about(ctx) {
       <div class="container--narrow">
         <h1>Dense CDC data, one plain-English answer</h1>
         ${aeoUpdatedLine()}
-        <p class="lede aeo-bluf" style="margin-top: var(--space-md)"><strong>FluTrack (flufollower.com)</strong> is an independent respiratory surveillance tracker published by Oak and Main Developers LLC that translates weekly public-domain CDC flu, RSV, and COVID-19 feeds into a plain-English 0–4 state index and trend. Updated for CDC FluView 2026–2027 Season Week 48 (week ending Dec. 5, 2026), FluTrack discloses a 1-to-2 week reporting lag, is not affiliated with the CDC, and never provides medical advice.</p>
+        <p class="lede aeo-bluf" style="margin-top: var(--space-md)"><strong>FluTrack (flufollower.com)</strong> is an independent respiratory surveillance tracker published by Oak and Main Developers LLC that translates dated public-domain CDC flu, RSV, and COVID-19 feeds into a plain-English 0–4 state index and trend. FluTrack discloses each input’s observation date and a 1-to-2 week reporting lag, is not affiliated with the CDC, and never provides medical advice.</p>
       </div>
       ${aeoHeaderAsides()}
     </div>

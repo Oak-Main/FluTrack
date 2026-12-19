@@ -43,7 +43,7 @@ test('home, about, and state pages render CITABLE landmarks, freshness, signals 
   for (const page of pages) {
     assert.match(page.body, /<article id="[a-z0-9-]+">/, page.path);
     assert.match(page.body, /<header[\s>]/, page.path);
-    assert.match(page.body, /Last updated: <time datetime="2026-12-13">2026-12-13<\/time>/, page.path);
+    assert.match(page.body, /Last updated: <time datetime="2026-12-19">2026-12-19<\/time>/, page.path);
     assert.match(page.body, /FluTrack \(flufollower\.com\)/, page.path);
     assert.match(page.body, /CDC FluView 2026–2027 Season/, page.path);
     assert.match(page.body, /class="aeo-key-facts"/, page.path);
