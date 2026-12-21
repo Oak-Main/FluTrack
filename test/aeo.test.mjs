@@ -43,7 +43,8 @@ test('home, about, and state pages render CITABLE landmarks, freshness, signals 
   for (const page of pages) {
     assert.match(page.body, /<article id="[a-z0-9-]+">/, page.path);
     assert.match(page.body, /<header[\s>]/, page.path);
-    assert.match(page.body, /Last updated: <time datetime="2026-12-19">2026-12-19<\/time>/, page.path);
+    const updated = page.path === '/' ? '2026-12-21' : '2026-12-19';
+    assert.ok(page.body.includes(`Last updated: <time datetime="${updated}">${updated}</time>`), page.path);
     assert.match(page.body, /Current national FluView report \(Week 49, observations through Dec\. 12, 2026, published Dec\. 18, 2026\)/, page.path);
     assert.match(page.body, /FluTrack \(flufollower\.com\)/, page.path);
     assert.match(page.body, /CDC FluView 2026–2027 Season/, page.path);
