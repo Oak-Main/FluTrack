@@ -45,10 +45,10 @@ export const site = {
     // address in any commercial email — so the surge-alert programme could not
     // carry promotional content at all until this existed.
     address: {
-      street: '2108 N St.',
-      locality: 'Sacramento',
+      street: '1223 Cleveland Ave, Suite 200',
+      locality: 'San Diego',
       region: 'CA',
-      postalCode: '95816',
+      postalCode: '92103',
       country: 'US',
     },
     // Operating jurisdiction, used for the governing-law clause in /terms/ and
