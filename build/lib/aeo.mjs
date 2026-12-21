@@ -37,7 +37,7 @@ export function aeoHeaderAsides({ stateName = '' } = {}) {
     </aside>
     <aside class="aeo-credibility" aria-label="Source credibility and editorial scope">
       <h2 class="aeo-aside__title">Editorial credibility &amp; transparency</h2>
-      <p>Published by <strong>Oak and Main Developers LLC</strong> (<strong>FluTrack</strong>, <code>flufollower.com</code>, Sacramento, CA), the FluTrack index uses only U.S. Government public-domain CDC surveillance feeds and excludes non-commercial WastewaterSCAN/Verily rows in code. Dated editorial updates may also cite official local health reports. Every scoring threshold, signal weight, and 1-to-2 week reporting lag is openly documented on <a href="/methodology/">Methodology</a> and <a href="/data-sources/">Data Sources</a>. FluTrack is not clinically reviewed, is not affiliated with the CDC, and never gives medical advice; optional state surge alerts are strictly zero-spam with instant unsubscribe.</p>
+      <p>Published by <strong>Oak and Main Developers LLC</strong> (<strong>FluTrack</strong>, <code>flufollower.com</code>, San Diego, CA), the FluTrack index uses only U.S. Government public-domain CDC surveillance feeds and excludes non-commercial WastewaterSCAN/Verily rows in code. Dated editorial updates may also cite official local health reports. Every scoring threshold, signal weight, and 1-to-2 week reporting lag is openly documented on <a href="/methodology/">Methodology</a> and <a href="/data-sources/">Data Sources</a>. FluTrack is not clinically reviewed, is not affiliated with the CDC, and never gives medical advice; optional state surge alerts are strictly zero-spam with instant unsubscribe.</p>
     </aside>
   </div>`;
 }

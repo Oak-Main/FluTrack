@@ -60,7 +60,7 @@ export const site = {
     // Live mailboxes (Cloudflare Email Routing → central inbox). Every one of
     // these is verified to deliver; see the note on hasPublisherEmail().
     email: 'hello@flufollower.com',
-    privacyEmail: 'privacy@flufollower.com',
+    privacyEmail: 'admin@oakandmain.dev',
     securityEmail: 'security@flufollower.com',
     // Editorial responsibility statement shown in the footer / about page.
     role: 'Independent data-visualization utility',
@@ -179,7 +179,7 @@ export const processors = [
     basis: 'Legitimate interest (operating and securing the service)',
     dataCategories: 'IP address, request time, URL requested, user-agent (server logs)',
     retention: 'Short operational window, then deleted or aggregated by Cloudflare',
-    deletionPath: 'privacy@flufollower.com',
+    deletionPath: 'admin@oakandmain.dev',
     consentClass: 'essential',
     status: 'Live',
     docs: 'https://www.cloudflare.com/privacypolicy/',
@@ -207,7 +207,7 @@ export const processors = [
     dataCategories:
       'Page URL, referrer, approximate location derived from IP, device/browser type; _ga and _ga_* cookies',
     retention: 'Per the retention setting of the Google Analytics property',
-    deletionPath: 'privacy@flufollower.com; opt out with https://tools.google.com/dlpage/gaoptout',
+    deletionPath: 'admin@oakandmain.dev; opt out with https://tools.google.com/dlpage/gaoptout',
     consentClass: 'analytics',
     status: 'Live — only after analytics consent',
     docs: 'https://policies.google.com/privacy',
@@ -220,7 +220,7 @@ export const processors = [
     basis: 'Consent (you submit the form)',
     dataCategories: 'Email address, chosen state, submission timestamp, country, user-agent',
     retention: 'Until you unsubscribe or ask us to delete it',
-    deletionPath: 'privacy@flufollower.com',
+    deletionPath: 'admin@oakandmain.dev',
     consentClass: 'essential',
     status: 'Live',
     docs: 'https://www.cloudflare.com/privacypolicy/',
@@ -233,7 +233,7 @@ export const processors = [
     basis: 'Legitimate interest (abuse prevention); loads only once you use the report form',
     dataCategories: 'Browser and device signals and IP address, processed by Cloudflare for the check; FluTrack receives only pass/fail',
     retention: 'Per Cloudflare; nothing from the check is stored with your report',
-    deletionPath: 'privacy@flufollower.com',
+    deletionPath: 'admin@oakandmain.dev',
     consentClass: 'essential',
     status: site.turnstile.siteKey ? 'Live — only when you use the report form' : 'Engaged — the report form opens once it is configured',
     docs: 'https://www.cloudflare.com/turnstile-privacy-policy/',
@@ -260,7 +260,7 @@ export const processors = [
     basis: 'Consent (you subscribe, and can withdraw at any time)',
     dataCategories: 'Email address, delivery metadata',
     retention: 'Until you unsubscribe; delivery logs per the processor’s own retention',
-    deletionPath: 'privacy@flufollower.com',
+    deletionPath: 'admin@oakandmain.dev',
     consentClass: 'essential',
     status: 'Engaged — no alert email has been sent yet',
     docs: 'https://resend.com/legal/privacy-policy',
