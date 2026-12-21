@@ -1,7 +1,7 @@
 {
   "kind": "sample",
-  "generatedAt": "2026-12-11T12:00:00Z",
-  "weekEnding": "2026-12-11",
+  "generatedAt": "2026-12-18T12:00:00Z",
+  "weekEnding": "2026-12-18",
   "scenario": "Mid 2026–27 respiratory season: flu and RSV climbing toward their winter peak",
   "note": "Illustrative sample data for demonstration only — not real-time CDC surveillance. The live feed loads in your browser and replaces this.",
   "season": {
@@ -10,7 +10,6 @@
     "endsISO": "2027-05-22"
   },
   "weeks": [
-    "2026-09-25",
     "2026-10-02",
     "2026-10-09",
     "2026-10-16",
@@ -21,11 +20,12 @@
     "2026-11-20",
     "2026-11-27",
     "2026-12-04",
-    "2026-12-11"
+    "2026-12-11",
+    "2026-12-18"
   ],
   "states": {
     "AL": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.75,
@@ -192,7 +192,7 @@
       }
     },
     "AK": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         3.84,
@@ -359,7 +359,7 @@
       }
     },
     "AZ": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         6.16,
@@ -526,7 +526,7 @@
       }
     },
     "AR": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.67,
@@ -693,7 +693,7 @@
       }
     },
     "CA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.32,
@@ -860,7 +860,7 @@
       }
     },
     "CO": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.42,
@@ -1027,7 +1027,7 @@
       }
     },
     "CT": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.27,
@@ -1194,7 +1194,7 @@
       }
     },
     "DE": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         4.12,
@@ -1361,7 +1361,7 @@
       }
     },
     "DC": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.92,
@@ -1528,7 +1528,7 @@
       }
     },
     "FL": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.12,
@@ -1695,7 +1695,7 @@
       }
     },
     "GA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.36,
@@ -1862,7 +1862,7 @@
       }
     },
     "HI": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.96,
@@ -2029,7 +2029,7 @@
       }
     },
     "ID": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.97,
@@ -2196,7 +2196,7 @@
       }
     },
     "IL": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.73,
@@ -2363,7 +2363,7 @@
       }
     },
     "IN": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.81,
@@ -2530,7 +2530,7 @@
       }
     },
     "IA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.1,
@@ -2697,7 +2697,7 @@
       }
     },
     "KS": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.7,
@@ -2864,7 +2864,7 @@
       }
     },
     "KY": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.91,
@@ -3031,7 +3031,7 @@
       }
     },
     "LA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.97,
@@ -3198,7 +3198,7 @@
       }
     },
     "ME": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         3.72,
@@ -3365,7 +3365,7 @@
       }
     },
     "MD": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.03,
@@ -3532,7 +3532,7 @@
       }
     },
     "MA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.07,
@@ -3699,7 +3699,7 @@
       }
     },
     "MI": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.33,
@@ -3866,7 +3866,7 @@
       }
     },
     "MN": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.19,
@@ -4033,7 +4033,7 @@
       }
     },
     "MS": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.03,
@@ -4200,7 +4200,7 @@
       }
     },
     "MO": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.95,
@@ -4367,7 +4367,7 @@
       }
     },
     "MT": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.51,
@@ -4534,7 +4534,7 @@
       }
     },
     "NE": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.56,
@@ -4701,7 +4701,7 @@
       }
     },
     "NV": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.66,
@@ -4868,7 +4868,7 @@
       }
     },
     "NH": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.37,
@@ -5035,7 +5035,7 @@
       }
     },
     "NJ": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.78,
@@ -5202,7 +5202,7 @@
       }
     },
     "NM": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.52,
@@ -5369,7 +5369,7 @@
       }
     },
     "NY": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         3.78,
@@ -5536,7 +5536,7 @@
       }
     },
     "NC": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.6,
@@ -5703,7 +5703,7 @@
       }
     },
     "ND": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.02,
@@ -5870,7 +5870,7 @@
       }
     },
     "OH": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.58,
@@ -6037,7 +6037,7 @@
       }
     },
     "OK": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         6.39,
@@ -6204,7 +6204,7 @@
       }
     },
     "OR": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.67,
@@ -6371,7 +6371,7 @@
       }
     },
     "PA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.79,
@@ -6538,7 +6538,7 @@
       }
     },
     "RI": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.42,
@@ -6705,7 +6705,7 @@
       }
     },
     "SC": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         6.02,
@@ -6872,7 +6872,7 @@
       }
     },
     "SD": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.64,
@@ -7039,7 +7039,7 @@
       }
     },
     "TN": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.78,
@@ -7206,7 +7206,7 @@
       }
     },
     "TX": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         5.94,
@@ -7373,7 +7373,7 @@
       }
     },
     "UT": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.69,
@@ -7540,7 +7540,7 @@
       }
     },
     "VT": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.28,
@@ -7707,7 +7707,7 @@
       }
     },
     "VA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.77,
@@ -7874,7 +7874,7 @@
       }
     },
     "WA": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.31,
@@ -8041,7 +8041,7 @@
       }
     },
     "WV": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.57,
@@ -8208,7 +8208,7 @@
       }
     },
     "WI": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 1,
       "edCombinedSeries": [
         3.79,
@@ -8375,7 +8375,7 @@
       }
     },
     "WY": {
-      "weekEnding": "2026-12-11",
+      "weekEnding": "2026-12-18",
       "ariLevel": 2,
       "edCombinedSeries": [
         4.01,
