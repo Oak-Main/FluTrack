@@ -116,7 +116,7 @@ test('the national Week 48 report separates observations, preliminary admissions
     assert.match(copy, /Wastewater\. CDC’s national COVID-19 wastewater viral activity index rose from 9\.27 in the week ending Nov\. 28 to 11\.17 in the week ending Dec\. 5\. CDC rated both weeks High\./);
     assert.match(copy, /Forecast for the week ending Dec\. 19.*projected 1\.3%.*10,200 hospital admissions.*model estimates/);
   }
-  assert.equal(archive.lastmod, '2026-12-19');
+  assert.equal(archive.lastmod, '2026-12-21');
   assert.ok(archive.body.indexOf('id="cdc-week-48"') < archive.body.indexOf('id="cdc-week-47"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-12' })]) {
     assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)cdc-week-48"/);
@@ -129,15 +129,20 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
   const homepage = home(current);
   const archive = season(current);
   assert.match(homepage.body, /href="#cdc-week-49"/);
+  assert.match(homepage.body, /id="cdc-covid-direction-update" aria-labelledby="cdc-covid-direction-dec-16"/);
+  assert.match(archive.body, /id="cdc-covid-direction-dec-16"/);
   for (const page of [homepage, archive]) {
     const copy = plain(page.body);
     assert.match(copy, /Influenza accounted for 3\.4%.*6\.0 per 100,000/);
     assert.match(copy, /Current national COVID-19 observations\..*1\.0%.*Dec\. 12/);
     assert.match(copy, /Historical national comparison \(Week 48 ending Dec\. 5\)\..*0\.97%.*11\.17 \(High\)/);
-    assert.match(copy, /Modeled COVID-19 direction.*Dec\. 16.*Dec\. 15.*California, Ohio and Pennsylvania/);
+    assert.match(copy, /Modeled COVID-19 direction.*Dec\. 21, 2026.*Dec\. 18 release.*40 states.*Dec\. 16.*21 states.*Dec\. 9.*Dec\. 15.*California, Ohio and Pennsylvania/);
+    assert.match(copy, /modeled categories describe direction, not case counts or illness severity.*coverage checks.*count may differ.*national COVID-19 activity as low/);
+    assert.ok(page.body.includes('https://data.cdc.gov/Public-Health-Surveillance/CDC-Epidemic-Trends-and-Rt/5dqz-y4ea'));
+    assert.match(page.body, /<time datetime="2026-12-21">Dec\. 21, 2026<\/time>/);
     assert.match(copy, /Current national wastewater category\..*high.*Week 49.*yet to be verified/);
     assert.match(copy, /Forecast for the week ending Dec\. 26.*1\.1%.*10,200 hospital admissions.*forecast estimates/);
-    assert.match(copy, /Holiday publication schedule.*Week 50 on Dec\. 29/);
+    assert.match(copy, /Holiday publication schedule.*Week 50 on Dec\. 29.*next COVID-19 epidemic-trend model and national wastewater updates are scheduled for Dec\. 29 rather than Dec\. 25/);
     assert.match(copy, /San Mateo County COVID-19 wastewater update Current county observation\..*Dec\. 18, 2026.*medium and rising through Dec\. 12.*test positivity, emergency department visits, hospitalizations and deaths/);
     assert.match(copy, /Historical county comparison\..*Dec\. 11 report.*same wastewater category.*Dec\. 5/);
     assert.match(copy, /county signal cannot establish individual infection counts or a nationwide surge.*national summary rated overall U\.S\. COVID-19 activity low.*California and U\.S\. indices using CDC surveillance inputs/);
@@ -148,10 +153,13 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
       assert.ok(page.body.includes(`https://smchealth.org/respiratory-virus-update-dec-${day}-2026/`));
     }
   }
+  assert.equal(archive.lastmod, '2026-12-21');
   assert.ok(archive.body.indexOf('id="cdc-week-49"') < archive.body.indexOf('id="cdc-week-48"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-19' })]) {
     assert.doesNotMatch(home(ctx).body, /id="cdc-week-49"/);
     assert.doesNotMatch(home(ctx).body, /id="san-mateo-covid-week-49"/);
+    assert.doesNotMatch(home(ctx).body, /id="cdc-covid-direction-dec-16"/);
+    assert.match(season(ctx).body, /id="cdc-covid-direction-dec-16"/);
     assert.match(season(ctx).body, /id="cdc-week-49"/);
     assert.match(season(ctx).body, /id="san-mateo-covid-week-49"/);
   }

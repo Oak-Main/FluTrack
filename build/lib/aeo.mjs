@@ -15,8 +15,8 @@ export const AEO_SEASON_NOTE =
   'Current national FluView report (Week 49, observations through Dec. 12, 2026, published Dec. 18, 2026)';
 
 /** Visible freshness stamp placed inside <article><header>. */
-export function aeoUpdatedLine() {
-  return `<p class="aeo-updated muted">Last updated: <time datetime="${AEO_LAST_UPDATED}">${AEO_LAST_UPDATED}</time> · ${escapeHtml(AEO_SEASON_NOTE)}.</p>`;
+export function aeoUpdatedLine(updated = AEO_LAST_UPDATED) {
+  return `<p class="aeo-updated muted">Last updated: <time datetime="${escapeHtml(updated)}">${escapeHtml(updated)}</time> · ${escapeHtml(AEO_SEASON_NOTE)}.</p>`;
 }
 
 /**
