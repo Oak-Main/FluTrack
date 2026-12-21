@@ -138,7 +138,7 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
     assert.match(copy, /Historical national comparison \(Week 48 ending Dec\. 5\)\..*0\.97%.*11\.17 \(High\)/);
     assert.match(copy, /Modeled COVID-19 direction.*Dec\. 21, 2026.*Dec\. 18 release.*40 states.*Dec\. 16.*21 states.*Dec\. 9.*Dec\. 15.*California, Ohio and Pennsylvania/);
     assert.match(copy, /modeled categories describe direction, not case counts or illness severity.*coverage checks.*count may differ.*national COVID-19 activity as low/);
-    assert.ok(page.body.includes('https://data.cdc.gov/Public-Health-Surveillance/CDC-Epidemic-Trends-and-Rt/5dqz-y4ea'));
+    assert.ok([...page.body.matchAll(/href="([^"]+)"/g)].some(([, href]) => href === 'https://data.cdc.gov/Public-Health-Surveillance/CDC-Epidemic-Trends-and-Rt/5dqz-y4ea'));
     assert.match(page.body, /<time datetime="2026-12-21">Dec\. 21, 2026<\/time>/);
     assert.match(copy, /Current national wastewater category\..*high.*Week 49.*yet to be verified/);
     assert.match(copy, /Forecast for the week ending Dec\. 26.*1\.1%.*10,200 hospital admissions.*forecast estimates/);
