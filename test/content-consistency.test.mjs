@@ -116,7 +116,7 @@ test('the national Week 48 report separates observations, preliminary admissions
     assert.match(copy, /Wastewater\. CDC’s national COVID-19 wastewater viral activity index rose from 9\.27 in the week ending Nov\. 28 to 11\.17 in the week ending Dec\. 5\. CDC rated both weeks High\./);
     assert.match(copy, /Forecast for the week ending Dec\. 19.*projected 1\.3%.*10,200 hospital admissions.*model estimates/);
   }
-  assert.equal(archive.lastmod, '2026-12-21');
+  assert.equal(archive.lastmod, '2026-12-22');
   assert.ok(archive.body.indexOf('id="cdc-week-48"') < archive.body.indexOf('id="cdc-week-47"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-12' })]) {
     assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)cdc-week-48"/);
@@ -140,7 +140,9 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
     assert.match(copy, /modeled categories describe direction, not case counts or illness severity.*coverage checks.*count may differ.*national COVID-19 activity as low/);
     assert.ok([...page.body.matchAll(/href="([^"]+)"/g)].some(([, href]) => href === 'https://data.cdc.gov/Public-Health-Surveillance/CDC-Epidemic-Trends-and-Rt/5dqz-y4ea'));
     assert.match(page.body, /<time datetime="2026-12-21">Dec\. 21, 2026<\/time>/);
-    assert.match(copy, /Current national wastewater category\..*high.*Week 49.*yet to be verified/);
+    assert.match(copy, /Current national wastewater level \(Week 49 ending Dec\. 12\)\..*Dec\. 18 update.*11\.48 \(High\) for Dec\. 6–12.*Dec\. 5 from 11\.17 to 11\.35 \(High\)/);
+    assert.match(copy, /not a percentage increase in infections.*recent weeks can change.*own wastewater input and combined index do not use this national median/);
+    assert.doesNotMatch(copy, /yet to be verified/);
     assert.match(copy, /Forecast for the week ending Dec\. 26.*1\.1%.*10,200 hospital admissions.*forecast estimates/);
     assert.match(copy, /Holiday publication schedule.*Week 50 on Dec\. 29.*next COVID-19 epidemic-trend model and national wastewater updates are scheduled for Dec\. 29 rather than Dec\. 25/);
     assert.match(copy, /San Mateo County COVID-19 wastewater update Current county observation\..*Dec\. 18, 2026.*medium and rising through Dec\. 12.*test positivity, emergency department visits, hospitalizations and deaths/);
@@ -153,7 +155,7 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
       assert.ok(page.body.includes(`https://smchealth.org/respiratory-virus-update-dec-${day}-2026/`));
     }
   }
-  assert.equal(archive.lastmod, '2026-12-21');
+  assert.equal(archive.lastmod, '2026-12-22');
   assert.ok(archive.body.indexOf('id="cdc-week-49"') < archive.body.indexOf('id="cdc-week-48"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-19' })]) {
     assert.doesNotMatch(home(ctx).body, /id="cdc-week-49"/);
