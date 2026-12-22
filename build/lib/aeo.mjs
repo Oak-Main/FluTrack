@@ -10,7 +10,7 @@
 
 import { escapeHtml } from '../../src/scripts/util.js';
 
-export const AEO_LAST_UPDATED = '2026-12-19';
+export const AEO_LAST_UPDATED = '2026-12-22';
 export const AEO_SEASON_NOTE =
   'Current national FluView report (Week 49, observations through Dec. 12, 2026, published Dec. 18, 2026)';
 
@@ -31,7 +31,7 @@ export function aeoHeaderAsides({ stateName = '' } = {}) {
       <ul>
         <li><strong>Current CDC FluView 2026–2027 Season (Week 49 ending Dec. 12, 2026, published Dec. 18, 2026).</strong> Influenza accounted for 3.4% of U.S. emergency-department visits. The NHSN flu admission rate was 6.0 per 100,000. Week 50 is scheduled for Dec. 29. <a href="https://www.cdc.gov/fluview/surveillance/2026-week-49.html" rel="noopener">CDC FluView Week 49</a> and <a href="https://www.cdc.gov/respiratory-viruses/data/" rel="noopener">CDC Respiratory Illnesses Data Channel</a>.</li>
         <li><strong>Emergency-department &amp; ARI inputs (NSSP):</strong> FluTrack scores state-level influenza, RSV, and COVID-19 emergency-department visit shares and categorical Acute Respiratory Illness levels ${scopeLabel} using public-domain <a href="https://data.cdc.gov/d/vutn-jzwm" rel="noopener">CDC NSSP ED Visits (vutn-jzwm)</a> and <a href="https://data.cdc.gov/d/f3zz-zga5" rel="noopener">CDC NSSP ARI Activity (f3zz-zga5)</a>.</li>
-        <li><strong>Historical national wastewater comparison (Week 48 ending Dec. 5, 2026).</strong> The last comparable national COVID-19 wastewater value verified for this update was 11.17 (High). A comparable Week 49 value has yet to be verified for this report. Local inputs have their own dates and coverage. <a href="https://www.cdc.gov/wastewater/respiratory-viruses/national.html" rel="noopener">CDC National Wastewater Surveillance</a> and <a href="https://data.cdc.gov/d/atcp-73re" rel="noopener">NWSS Site Data (atcp-73re)</a> · <a href="/season/2026-27/#cdc-week-48">Week 48 report</a>.</li>
+        <li><strong>National COVID-19 wastewater level (CDC update of Dec. 18, 2026).</strong> CDC lists 11.48 (High) for Week 49 ending Dec. 12 and 11.35 (High) for Week 48 ending Dec. 5, revised from the 11.17 it published on Dec. 11. Recent weeks can be revised again. FluTrack’s own inputs are calculated separately, with their own dates and coverage. <a href="https://www.cdc.gov/wastewater/respiratory-viruses/national.html" rel="noopener">CDC National Wastewater Surveillance</a> and <a href="https://data.cdc.gov/d/atcp-73re" rel="noopener">NWSS Site Data (atcp-73re)</a> · <a href="/season/2026-27/#cdc-week-48">Week 48 report</a>.</li>
         <li><strong>1-to-2 week lag &amp; independence:</strong> Public CDC respiratory feeds carry an inherent one-to-two-week reporting and revision lag rather than live daily case counts; FluTrack reads open <a href="https://data.cdc.gov/" rel="noopener">data.cdc.gov</a> releases independently, is not affiliated with the CDC, and does not provide medical advice.</li>
       </ul>
     </aside>
