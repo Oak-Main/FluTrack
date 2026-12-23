@@ -55,8 +55,10 @@ Implemented in `src/scripts/threat-index.js` (pure, fully unit-tested).
    `≥ +8%` Rising, `≤ −8%` Falling, otherwise Holding steady.
 
 Per-pathogen scores use the same machinery with pathogen-specific breakpoints.
-These thresholds are FluTrack's transparent editorial choices — not CDC-defined
-cut points — and are published on `/methodology/`.
+Wastewater is scored per virus on the CDC's own WVAL cut points, and the composite
+takes the highest-scoring virus (`leadWastewater`), never the largest raw number.
+The ED-visit and positivity thresholds are FluTrack's editorial choices, not
+CDC-defined cut points. All are published on `/methodology/`.
 
 ## Compliance guardrails (by design)
 

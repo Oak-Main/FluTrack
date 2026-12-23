@@ -77,8 +77,8 @@ test('Maryland (no usable wastewater): says what the level rests on instead of i
 test('Georgia: states separate wastewater readings without ranking pathogen prevalence', () => {
   const items = weeklyTakeaways(find('GA'), computeModel(GA), GA, { live: true, peers: [{ name: 'Alabama', level: 0 }, { name: 'Florida', level: 0 }].map(verifiedPeer) });
   const all = texts(items);
-  assert.match(all, /COVID-19 7\.2 \(high on FluTrack's scale\)/);
-  assert.match(all, /These indices are measured against each pathogen's baseline; they do not rank how common the viruses are\./);
+  assert.match(all, /COVID-19 7\.2 \(moderate\)/);
+  assert.match(all, /the same number can mean different levels, and the numbers do not rank how common the viruses are\./);
   assert.doesNotMatch(all, /most viral activity/);
   assert.match(all, /Georgia has the highest available index level among the 2 other states with usable readings for the same observation period in Georgia’s HHS region — 2 of 2 compared states are lower\./);
 });

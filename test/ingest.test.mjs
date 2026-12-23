@@ -13,6 +13,7 @@ import {
   countyFipsByName,
   MAX_WVAL,
 } from '../workers/ingest/src/normalize.js';
+import { MAX_SITE_WVAL } from '../src/scripts/data-sources.js';
 import { runSource, sourceDefs, epiweek } from '../workers/ingest/src/pull.js';
 import { runIngest, writeKvForStates, authorized, loopback } from '../workers/ingest/src/index.js';
 import worker from '../workers/ingest/src/index.js';
@@ -96,6 +97,7 @@ test('NWSS WVAL: multi-county sites count toward each county; absurd values are 
   assert.equal(wval('06111').value, 4, 'median site of {4, 9} (lower middle)');
   assert.equal(rows.find((r) => r.geo_id === '06111' && r.metric === 'site_count').value, 2, 'the outlier site is not counted');
   assert.ok(MAX_WVAL < 1e6);
+  assert.equal(MAX_WVAL, MAX_SITE_WVAL, 'county and state readings share one bound');
 });
 
 test('WVAL method version splits at 2026-08-14', () => {

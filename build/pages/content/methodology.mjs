@@ -44,9 +44,10 @@ export default function methodology(ctx) {
     <p>Two principles guide the whole method. First, <strong>we only ever describe the data</strong> —
     the index summarizes reported activity; it is not a forecast, a case count, or clinical guidance.
     Second, <strong>every threshold is published</strong>. The numbers below are the actual values the
-    code uses; they are FluTrack's transparent editorial thresholds, chosen to reflect typical seasonal
-    ranges in the underlying CDC products. They are <em>not</em> CDC-defined cut points, and no U.S.
-    government agency sets, reviews, or endorses them.</p>
+    code uses. The wastewater cut points are the CDC's own, one set per virus. The other thresholds and
+    every weight are FluTrack's editorial choices, chosen to reflect typical seasonal ranges in the
+    underlying CDC products; they are <em>not</em> CDC-defined cut points. No U.S. government agency
+    sets, reviews, or endorses the combined index.</p>
 
     <p>Source coverage also limits interpretation. CDC's <a href="https://www.cdc.gov/respiratory-viruses/data/activity-levels.html" rel="noopener">October 2, 2026 activity-level notes</a> document Iowa's NSSP feed termination on May 6 and a historical-baseline substitution for Missouri's 2026&ndash;27 categories. CDC's <a href="https://www.cdc.gov/wastewater/respiratory-viruses/state.html?cove-tab=1" rel="noopener">October 2 wastewater notice</a> describes a September 28 contract award and warns of a brief gap affecting about 200 sites. These are source-specific limitations, not a reason to infer no illness or change the index's thresholds. See <a href="/data-sources/">data sources</a> for the affected dates and scope.</p>
 
@@ -127,8 +128,11 @@ export default function methodology(ctx) {
       is the <strong>median</strong> across its reporting sites, so a single small sewershed cannot set the
       whole state's value. Two safeguards back that up: a reading needs <strong>at least three</strong>
       eligible sites that week, and a site that repeats the identical value above the 1.0 floor for three
-      or more reports in a row is treated as a possible carried-forward value and left out. The composite
-      wastewater signal is the highest of the three virus medians. A state without enough eligible sites
+      or more reports in a row is treated as a possible carried-forward value and left out. A site
+      value below 0 or above 500 is treated as a data error and left out. Each virus's median is scored on
+      that virus's own CDC scale, and the composite wastewater signal is the <strong>highest-scoring</strong>
+      virus, not the largest number: a level of 10.0 is Moderate for influenza A, High for COVID-19 and
+      Very High for RSV. The wastewater trend follows that one virus. A state without enough eligible sites
       that week has no wastewater signal, and its level rests on the others.</li>
       <li><strong>Laboratory test positivity.</strong> There is no live adapter for NREVSS yet, so a live
       reading rests on up to three signals; only the illustrative sample models positivity.</li>
@@ -147,7 +151,9 @@ export default function methodology(ctx) {
 
     <h2>The breakpoints</h2>
     <p>These are the thresholds that separate the five levels for each signal. A reading at or above a
-    breakpoint moves up into the next level. Units are noted per row. Again: these are FluTrack's
+    breakpoint moves up into the next level. Units are noted per row. The wastewater rows are the
+    <a href="https://www.cdc.gov/wastewater/about/wval.html" rel="noopener">CDC's published categories</a>, where a reading equal to a cut point
+    stays in the lower level and the CDC calls the lowest level Very Low. The other rows are FluTrack's
     editorial thresholds, informed by typical seasonal ranges in the CDC products &mdash; not official
     CDC cut points.</p>
     <div class="table-wrap">
@@ -165,9 +171,19 @@ export default function methodology(ctx) {
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Wastewater (WVAL index)</th>
-            <td>index</td>
-            <td>&lt;&nbsp;3</td><td>3&nbsp;&ndash;&nbsp;5</td><td>5&nbsp;&ndash;&nbsp;7</td><td>7&nbsp;&ndash;&nbsp;8.5</td><td>&ge;&nbsp;8.5</td>
+            <th scope="row">Wastewater &mdash; influenza A</th>
+            <td>CDC index (WVAL)</td>
+            <td>up to 2.4</td><td>up to 5.5</td><td>up to 10.2</td><td>up to 15.6</td><td>&gt;&nbsp;15.6</td>
+          </tr>
+          <tr>
+            <th scope="row">Wastewater &mdash; COVID-19</th>
+            <td>CDC index (WVAL)</td>
+            <td>up to 2.6</td><td>up to 4.9</td><td>up to 7.9</td><td>up to 11.6</td><td>&gt;&nbsp;11.6</td>
+          </tr>
+          <tr>
+            <th scope="row">Wastewater &mdash; RSV</th>
+            <td>CDC index (WVAL)</td>
+            <td>up to 1.7</td><td>up to 3.4</td><td>up to 5.4</td><td>up to 8.1</td><td>&gt;&nbsp;8.1</td>
           </tr>
           <tr>
             <th scope="row">ED visits &mdash; combined</th>
@@ -214,7 +230,7 @@ export default function methodology(ctx) {
     they do not enter this index.</p>
 
     <h2>A worked example</h2>
-    <p>Suppose a state reports three signals for the latest week: a wastewater index of 6.0, combined
+    <p>Suppose a state reports three signals for the latest week: COVID-19 as the highest-scoring virus in wastewater at 6.4, combined
     ED visits at 4.2% of all visits, and an ARI label of <em>High</em>. Test positivity is missing.
     Each present signal is scored, then blended:</p>
     <div class="table-wrap">
@@ -223,7 +239,7 @@ export default function methodology(ctx) {
           <tr><th scope="col">Signal</th><th scope="col">Reading</th><th scope="col">Sub-score</th><th scope="col">Weight</th></tr>
         </thead>
         <tbody>
-          <tr><td>Wastewater</td><td>6.0 (band 5&ndash;7)</td><td>50</td><td>0.30</td></tr>
+          <tr><td>Wastewater (COVID-19)</td><td>6.4 (band 4.9&ndash;7.9)</td><td>50</td><td>0.30</td></tr>
           <tr><td>ED visits (combined)</td><td>4.2% (band 3.5&ndash;5.5)</td><td>47</td><td>0.25</td></tr>
           <tr><td>ARI level</td><td>High (level 3)</td><td>70</td><td>0.25</td></tr>
           <tr><td>Positivity</td><td>&mdash; not reported &mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
@@ -318,7 +334,7 @@ export default function methodology(ctx) {
     <p>An honest index states plainly what it cannot do. The respiratory threat level:</p>
     <ul>
       <li><strong>Is not real-time.</strong> It reflects reported surveillance with an inherent one-to-two-week lag, not today's conditions.</li>
-      <li><strong>Uses editorial thresholds.</strong> The breakpoints and weights on this page are FluTrack's own, informed by typical seasonal ranges &mdash; not official CDC classifications. Reasonable analysts could choose different cut points.</li>
+      <li><strong>Uses editorial thresholds.</strong> Apart from the CDC's wastewater cut points, the breakpoints and weights on this page are FluTrack's own, informed by typical seasonal ranges &mdash; not official CDC classifications. Reasonable analysts could choose different cut points.</li>
       <li><strong>Depends on federal reporting.</strong> Coverage varies by state and week; sparse wastewater sites or missing signals mean some composites rest on fewer inputs than others.</li>
       <li><strong>Is a state-level summary.</strong> Activity can differ substantially within a state, and the index does not resolve county or neighborhood detail.</li>
       <li><strong>Reflects measured activity, not risk to any individual.</strong> It describes what the surveillance data shows in aggregate and says nothing about a specific person's circumstances.</li>
@@ -417,7 +433,7 @@ function methodologyFaqs(disclaimers) {
   return [
     {
       q: 'Are these thresholds defined by the CDC?',
-      a: `<p>No. The breakpoints, weights and cut points on this page are FluTrack's own transparent editorial thresholds, chosen to reflect typical seasonal ranges in the underlying CDC products. They are not official CDC classifications, and no government agency sets or endorses them. ${escapeHtml(
+      a: `<p>Only the wastewater ones. Those are the CDC's published cut points for influenza A, COVID-19 and RSV. The other breakpoints, the weights and the level cut points are FluTrack's own editorial choices, chosen to reflect typical seasonal ranges in the underlying CDC products. No government agency sets or endorses the combined index. ${escapeHtml(
         disclaimers.notAffiliated
       )}</p>`,
     },
