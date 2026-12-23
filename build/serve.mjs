@@ -1,7 +1,5 @@
 // ===========================================================================
-// Minimal static file server for local preview of dist/. Also emulates the
-// /api/subscribe Pages Function (returns 501) so the signup form can be
-// exercised end-to-end without Cloudflare. Dependency-free.
+// Minimal static file server for local preview of dist/. Dependency-free.
 //   node build/serve.mjs [port]
 // ===========================================================================
 
@@ -47,13 +45,6 @@ async function tryFiles(urlPath) {
 }
 
 const server = createServer(async (req, res) => {
-  // Emulate the subscribe endpoint locally.
-  if (req.url.split('?')[0] === '/api/subscribe' && req.method === 'POST') {
-    res.writeHead(501, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: false, message: 'Local preview: subscription endpoint not configured.' }));
-    return;
-  }
-
   const file = await tryFiles(req.url);
   if (!file) {
     const notFound = join(dist, '404.html');

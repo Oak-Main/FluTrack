@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, trendDisclaimer, revisedOn } from '../../lib/partials.mjs';
+import { pageHeader, prose, trendDisclaimer, revisedOn } from '../../lib/partials.mjs';
 import { organizationLd } from '../../lib/seo.mjs';
 import { week47Report } from '../../lib/week-47-report.mjs';
 import { week48Report } from '../../lib/week-48-report.mjs';
@@ -51,7 +51,6 @@ export default function season(ctx) {
     <ul>
       <li><a href="/states/"><strong>Your state's page</strong></a> — the weekly threat level, trend, and per-pathogen read for flu, RSV, and COVID-19.</li>
       <li><a href="/metro/atlanta/">Atlanta</a>, <a href="/metro/boston/">Boston</a>, and <a href="/metro/bay-area/">SF Bay Area</a> — metro pages that pair the state-level read with the official metro-scale sources that exist, including wastewater programs.</li>
-      <li><a href="/alerts/"><strong>Season alerts</strong></a> — sign up to hear when your state's level moves.</li>
       <li><a href="/methodology/">Methodology and data sources</a> — exactly which CDC systems feed the index and how they are combined.</li>
     </ul>
 
@@ -65,7 +64,6 @@ export default function season(ctx) {
   `)}
 
   ${trendDisclaimer()}
-  ${signupBand()}
   `;
 
   return {

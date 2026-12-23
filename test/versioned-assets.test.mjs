@@ -47,7 +47,7 @@ test('layout uses the same version for every entry and the content-addressed sha
     site.assets = { js: 'js/012345abcdef', ogImage: '/assets/og-default.abcdef012345.png' };
     const html = layout({ path: '/', body: '<h1>Reading</h1>', scripts: ['/assets/js/app.js', '/assets/js/report-boot.js'] });
     const entries = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
-    assert.ok(entries.length >= 5);
+    assert.ok(entries.length >= 4);
     assert.ok(entries.every((src) => src.startsWith('/assets/js/012345abcdef/')));
     assert.match(html, /og:image" content="https:\/\/flufollower.com\/assets\/og-default.abcdef012345.png/);
     assert.match(html, /twitter:image" content="https:\/\/flufollower.com\/assets\/og-default.abcdef012345.png/);

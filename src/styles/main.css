@@ -222,12 +222,6 @@
 .season-kit__slot:last-child { border-right: 0; }
 .copy-slot { display: block; color: var(--text-muted); font-size: var(--step--1); line-height: 1.45; }
 
-/* Alerts ------------------------------------------------------------------ */
-.signup { position: relative; padding: clamp(var(--space-xl), 4vw, var(--space-3xl)); border-top: 5px solid var(--brand-500); border-bottom: 1px solid var(--border-strong); background: var(--surface); }
-.signup h2 { max-width: 18ch; }
-.signup .lede { max-width: 40rem; margin-top: var(--space-sm); }
-.signup__form { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(12rem, 0.75fr) auto; gap: var(--space-sm); max-width: 52rem; margin-top: var(--space-lg); }
-.signup__fine { max-width: 54rem; margin-top: var(--space-md); color: var(--text-secondary); font-size: var(--step--1); }
 .form-status { min-height: 1.45em; margin-top: var(--space-sm); font-weight: var(--weight-semibold); }
 .form-status[data-state='error'] { color: var(--sev-4-ink); }
 .form-status[data-state='success'] { color: var(--sev-0-ink); }
@@ -264,8 +258,6 @@
   .source-card,
   .source-card:nth-child(odd),
   .source-card:nth-child(even) { min-height: 0; padding-inline: 0; border-right: 0; }
-  .signup__form { grid-template-columns: 1fr; max-width: 32rem; }
-  .signup__form .btn { justify-self: start; }
 }
 @media (max-width: 36rem) {
   .status-strip { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); }
@@ -290,11 +282,10 @@
    =========================================================================== */
 .report { border-bottom: 1px solid var(--border); }
 .report__grid { display: grid; gap: var(--space-xl); }
-@media (min-width: 52rem) { .report__grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; } }
+@media (min-width: 52rem) { .report__grid--pair { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; } }
 .report__h { font-size: var(--step-1); margin-bottom: var(--space-xs); }
 .report__check, .report__form { border: 1px solid var(--border-strong); background: var(--surface); padding: var(--space-lg); border-radius: var(--radius-md); }
 .report__form { display: grid; gap: var(--space-md); }
-.report__form--soon { display: block; }
 .report__zip-row { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-top: var(--space-2xs); }
 .report__zip { max-width: 9rem; font-variant-numeric: tabular-nums; }
 .report__confirm { margin-top: var(--space-md); padding: var(--space-md); background: var(--surface-2); border-left: 3px solid var(--accent); }

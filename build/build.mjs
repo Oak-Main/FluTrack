@@ -398,6 +398,8 @@ function redirects() {
   return `# Legacy / convenience redirects
 /states  /states/  301
 /state   /states/  301
+/alerts  /states/  301
+/alerts/ /states/  301
 `;
 }
 

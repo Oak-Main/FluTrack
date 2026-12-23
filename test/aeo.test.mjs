@@ -59,7 +59,7 @@ test('home, about, and state pages render CITABLE landmarks, freshness, signals 
   }
 });
 
-test('WebMCP annotates only the non-PII state lookup form, never email signup forms, and never uses toolautosubmit', () => {
+test('WebMCP annotates the state lookup form, never uses toolautosubmit, and no page asks for an email address', () => {
   const ctx = makeCtx();
   const h = home(ctx);
   assert.match(h.body, /id="state-picker"[^>]*toolname="lookup_state_cdc_respiratory_trend"/);
@@ -68,9 +68,7 @@ test('WebMCP annotates only the non-PII state lookup form, never email signup fo
   assert.doesNotMatch(h.body, /toolautosubmit/i);
 
   for (const page of [h, about(ctx), statePage(ctx, states.find((s) => s.abbr === 'NY'))]) {
-    const alertForm = page.body.match(/<form[^>]*id="alert-form"[\s\S]*?<\/form>/)?.[0] || '';
-    assert.ok(alertForm, `expected alert form on ${page.path}`);
-    assert.doesNotMatch(alertForm, /toolname|tooldescription|toolparamdescription|toolautosubmit/i);
+    assert.doesNotMatch(page.body, /type="email"|alert-form|\/alerts\/|surge alert/i, page.path);
   }
 });
 

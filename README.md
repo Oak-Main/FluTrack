@@ -34,7 +34,7 @@ Browser ──▶ /data/snapshot.json (the build's own data; instant first paint
 | Design system | `src/styles/*.css` | Tokens, light/dark, severity scale, components. |
 | Build | `build/build.mjs` | Emits `dist/` — home, 51 state pages, content pages, SEO, PWA. |
 | Consent gate | `src/scripts/consent.js` | Default-deny gate for non-essential storage; honors GPC. |
-| Backend | `functions/api/subscribe.js` | Cloudflare Pages Function for surge-alert signup. |
+| Backend | `functions/api/subscribe.js` | Dormant. No page links to it; see Deploy. |
 | CSP reports | `functions/api/csp-report.js` | First-party collector for CSP violation reports. |
 | Check your area | `functions/api/area.js`, `functions/api/official.js` | Official-first county/state payload; `/api/official` is CORS-open. Shared logic in `src/server/`. |
 | Symptom reports | `functions/api/report.js`, `src/scripts/report-*.js` | Anonymous, Turnstile-gated, rate-limited reports into D1; community counts suppressed below 5. |
@@ -88,12 +88,10 @@ node build/lib/rasterize.mjs
 - **Output directory:** `dist`
 - **Functions:** the `functions/` directory is picked up automatically.
 
-Optional bindings for live surge-alert delivery (Settings → Functions):
-
-- KV namespace **`SUBSCRIBERS`** — **required**: persists signups and backs the per-IP rate limiter.
-- Env var **`ALERTS_WEBHOOK_URL`** — forwards signups to an email provider/automation.
-
-Without the KV binding, `/api/subscribe` returns `501` and the form shows a friendly "not switched on" message — the site remains fully functional. KV is required rather than optional because the rate limiter is backed by it; a webhook-only deployment would accept unlimited unauthenticated submissions with arbitrary recipient addresses.
+The surge-alert signup was removed from the site in December 2026 because no storage
+was connected to it. `functions/api/subscribe.js` is kept, unused, and returns `501`
+without a `SUBSCRIBERS` KV binding. Do not put a form back until that binding, an
+unsubscribe path and real delivery all exist.
 
 ### Live data at build time
 

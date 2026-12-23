@@ -27,12 +27,11 @@ export const NAV = [
   { href: '/', label: 'Home', match: (p) => p === '/' },
   { href: '/states/', label: 'All states', match: (p) => p.startsWith('/state') },
   { href: '/methodology/', label: 'How it works', match: (p) => p.startsWith('/methodology') },
-  { href: '/alerts/', label: 'Surge alerts', match: (p) => p.startsWith('/alerts') },
   { href: '/about/', label: 'About', match: (p) => p.startsWith('/about') },
 ];
 
 const FOOTER = {
-  Product: [['/states/', 'All states'], ['/alerts/', 'Surge alert signup'], ['/methodology/', 'How the index works'], ['/faq/', 'FAQ']],
+  Product: [['/states/', 'All states'], ['/methodology/', 'How the index works'], ['/faq/', 'FAQ']],
   Data: [['/data-sources/', 'Data sources'], ['/methodology/', 'Methodology'], ['https://data.cdc.gov/', 'CDC Open Data ↗']],
   Company: [['/about/', 'About'], ['/contact/', 'Contact']],
   Legal: [['/medical-disclaimer/', 'Medical disclaimer'], ['/privacy/', 'Privacy policy'], ['/consumer-health-data-privacy/', 'Consumer health data privacy'], ['/terms/', 'Terms of use'], ['/affiliate-disclosure/', 'Affiliate disclosure'], ['/accessibility/', 'Accessibility']],
@@ -143,5 +142,5 @@ export function layout(page) {
   const scripts = (page.scripts || []).map((src) => `<script type="module" src="${escapeHtml(scriptHref(src, site.assets))}"></script>`).join('\n  ');
   return `<!doctype html><html lang="en"${page.path === '/' ? ' class="home-palette"' : ''}><head>${head(page)}</head><body${page.bodyClass ? ` class="${page.bodyClass}"` : ''}>
   <a class="skip-link" href="#main">Skip to content</a>${header(page)}<main id="main" tabindex="-1">${page.body}</main>${footer()}<p class="visually-hidden" id="live-status" role="status" aria-live="polite"></p>
-  <script type="module" src="${scriptHref('/assets/js/ui.js', site.assets)}"></script><script type="module" src="${scriptHref('/assets/js/alerts.js', site.assets)}"></script>${scripts}</body></html>`;
+  <script type="module" src="${scriptHref('/assets/js/ui.js', site.assets)}"></script>${scripts}</body></html>`;
 }

@@ -82,11 +82,7 @@ export function reportSection({ siteKey = '', enabled = true } = {}) {
       <p class="report__fine">One report per device per week. We keep your symptoms, age band, county and the week — never your name, email, exact location, IP address or full ZIP code. Raw reports are deleted after 90 days. <a href="/consumer-health-data-privacy/">How we handle it</a>.</p>
       <p class="form-status" data-report-status role="status" aria-live="polite"></p>
     </form>`
-    : `<div class="report__form report__form--soon">
-      <h3 class="report__h">Report how you feel</h3>
-      <p class="text-secondary">Anonymous symptom reports open soon.</p>
-      <p class="report__fine"><a href="/consumer-health-data-privacy/">How reports will be handled</a></p>
-    </div>`;
+    : '';
 
   return `
   <section class="section report" id="check-area" aria-labelledby="check-area-title" data-report-section data-aeo-interactive="true">
@@ -95,7 +91,7 @@ export function reportSection({ siteKey = '', enabled = true } = {}) {
         <h2 id="check-area-title">County lookup</h2>
         <p class="text-secondary">Look up available hospital admissions, wastewater measurements and the state reading for your area. Each source lists its reporting period.</p>
       </div>
-      <div class="report__grid">
+      <div class="report__grid${canReport ? ' report__grid--pair' : ''}">
         <div class="report__check">
           <form method="get" action="/api/area" data-area-form>
             <h3 class="report__h">Check your area</h3>

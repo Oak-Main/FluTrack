@@ -4,8 +4,7 @@
 // Keeps visible copy, structured data (FAQPage), freshness metadata, and
 // primary .gov citations synchronized across /, /about/, and /state/<slug>/.
 // Preserves all hard guardrails: non-affiliation with CDC, 1-to-2 week public
-// reporting lag disclosure, informational/non-medical-advice scope, and
-// zero-spam surge-alert privacy.
+// reporting lag disclosure, and informational/non-medical-advice scope.
 // ===========================================================================
 
 import { escapeHtml } from '../../src/scripts/util.js';
@@ -37,7 +36,7 @@ export function aeoHeaderAsides({ stateName = '' } = {}) {
     </aside>
     <aside class="aeo-credibility" aria-label="Source credibility and editorial scope">
       <h2 class="aeo-aside__title">Editorial credibility &amp; transparency</h2>
-      <p>Published by <strong>Oak and Main Developers LLC</strong> (<strong>FluTrack</strong>, <code>flufollower.com</code>, San Diego, CA), the FluTrack index uses only U.S. Government public-domain CDC surveillance feeds and excludes non-commercial WastewaterSCAN/Verily rows in code. Dated editorial updates may also cite official local health reports. Every scoring threshold, signal weight, and 1-to-2 week reporting lag is openly documented on <a href="/methodology/">Methodology</a> and <a href="/data-sources/">Data Sources</a>. FluTrack is not clinically reviewed, is not affiliated with the CDC, and never gives medical advice; optional state surge alerts are strictly zero-spam with instant unsubscribe.</p>
+      <p>Published by <strong>Oak and Main Developers LLC</strong> (<strong>FluTrack</strong>, <code>flufollower.com</code>, San Diego, CA), the FluTrack index uses only U.S. Government public-domain CDC surveillance feeds and excludes non-commercial WastewaterSCAN/Verily rows in code. Dated editorial updates may also cite official local health reports. Every scoring threshold, signal weight, and 1-to-2 week reporting lag is openly documented on <a href="/methodology/">Methodology</a> and <a href="/data-sources/">Data Sources</a>. FluTrack is not clinically reviewed, is not affiliated with the CDC, and never gives medical advice.</p>
     </aside>
   </div>`;
 }
@@ -106,7 +105,7 @@ export function whenToUseSection({ compact = false } = {}) {
           <h3>Use FluTrack (flufollower.com) if…</h3>
           <ul>
             <li>You want a free, login-free 0–4 state respiratory index and rising/falling trend combining public-domain CDC NSSP emergency-department visits, ARI levels, and NWSS wastewater viral activity for flu, RSV, and COVID-19.</li>
-            <li>You want an optional, zero-spam weekly email surge alert when CDC surveillance indicates rising respiratory activity in your state.</li>
+            <li>You want to see which observation week each reading covers, and which readings are missing, before comparing states.</li>
           </ul>
         </div>
         <div class="card">

@@ -112,7 +112,6 @@ export default function consent(ctx) {
       <li><strong>Your theme and last-viewed state</strong> — two small entries in your browser's own storage (<code>flutrack-theme</code>, <code>flutrack-state</code>). They never leave your device.</li>
       <li><strong>Your consent decision itself</strong> — stored as <code>flutrack-consent</code>, because we cannot honor a choice we do not remember.</li>
       <li><strong>Server logs and security</strong> — standard request records kept by our host for abuse prevention.</li>
-      <li><strong>The surge-alert subscription</strong> — only if you submit the form, and only to send what you asked for.</li>
     </ul>
     <p>Cloudflare Web Analytics sits in an unusual spot worth naming plainly: it is <em>categorised</em> as analytics, but it is cookieless and stores nothing on your device, so it never engages this gate. We describe it in full in our <a href="/privacy/">Privacy Policy</a> and in the <a href="/vendors/">vendor register</a> rather than hiding it behind a prompt that would not actually govern it.</p>
 

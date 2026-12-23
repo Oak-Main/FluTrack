@@ -1,6 +1,6 @@
 import { escapeHtml, formatDate } from '../../src/scripts/util.js';
 import { threatCard, pathogenTiles, signalRows, levelToken, trendChip } from '../../src/scripts/render.js';
-import { signupBand, trendDisclaimer, breadcrumbs, adSlot, seasonKitModule } from '../lib/partials.mjs';
+import { trendDisclaimer, breadcrumbs, adSlot, seasonKitModule } from '../lib/partials.mjs';
 import { breadcrumbLd, statePageLd, faqLd, organizationLd, datasetLd } from '../lib/seo.mjs';
 import { metros } from './metro.mjs';
 import { takeawaysBlock } from '../../src/scripts/takeaways.js';
@@ -104,11 +104,6 @@ export function statePage(ctx, state) {
             </dl>
           </div>
           <div class="card">
-            <h2 style="font-size: var(--step-1)">Get ${escapeHtml(state.name)} alerts</h2>
-            <p class="text-secondary" style="margin: var(--space-2xs) 0 var(--space-md)">We'll email you when activity starts climbing here.</p>
-            <a class="btn btn--primary btn--block" href="/alerts/?state=${escapeHtml(state.abbr)}">Set up surge alerts</a>
-          </div>
-          <div class="card">
             <h2 style="font-size: var(--step-1)">US respiratory map</h2>
             <p class="text-secondary" style="margin: var(--space-2xs) 0 var(--space-md)">Compare the dated observations for ${escapeHtml(state.name)} with other states; availability and periods can differ.</p>
             <a class="btn btn--block" href="/states/">Open the respiratory map</a>
@@ -134,8 +129,6 @@ export function statePage(ctx, state) {
     </div>
   </section>
   </article>
-
-  ${signupBand({ compact: true })}
   `;
 
   return {

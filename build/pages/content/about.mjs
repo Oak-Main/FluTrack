@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { signupBand, revisedOn } from '../../lib/partials.mjs';
+import { revisedOn } from '../../lib/partials.mjs';
 import { organizationLd, datasetLd, webApplicationLd, faqLd } from '../../lib/seo.mjs';
 import {
   aeoUpdatedLine,
@@ -59,7 +59,7 @@ export default function about(ctx) {
   <section class="section section--tight" id="independence-funding-and-contact" aria-labelledby="independence-title">
     <div class="container container--narrow prose">
       <h2 id="independence-title">Independence from the CDC and how FluTrack is funded</h2>
-      <p>FluTrack (flufollower.com) is an independent project published by Oak and Main Developers LLC with no CDC affiliation, funding relationship, or special data access, reading the same open public-domain feeds available to anyone. The service remains free to use through advertising and clearly disclosed affiliate links that never alter index calculations, while optional surge-alert emails stay strictly zero-spam and privacy-respecting.</p>
+      <p>FluTrack (flufollower.com) is an independent project published by Oak and Main Developers LLC with no CDC affiliation, funding relationship, or special data access, reading the same open public-domain feeds available to anyone. The service remains free to use through advertising and clearly disclosed affiliate links that never alter index calculations, and it needs no account and asks for no email address.</p>
       <div class="callout">
         <p class="callout__title">${icon('check')} Independent, not official</p>
         <p class="text-secondary">${escapeHtml(disclaimers.notAffiliated)}</p>
@@ -77,8 +77,6 @@ export default function about(ctx) {
 
   ${syncedFaqSection({ id: 'about-flutrack-faq', compact: true })}
   </article>
-
-  ${signupBand()}
   `;
 
   return {

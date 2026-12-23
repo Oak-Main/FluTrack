@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, revisedOn, revisedLabel } from '../../lib/partials.mjs';
+import { pageHeader, prose, revisedOn, revisedLabel } from '../../lib/partials.mjs';
 import { breadcrumbLd } from '../../lib/seo.mjs';
 
 /**
@@ -45,7 +45,7 @@ export default function medicalDisclaimer(ctx) {
     <p>Everything FluTrack publishes is provided for general informational purposes. It is not a substitute for the professional judgment of a physician, nurse, pharmacist, or other qualified health provider who knows your history and circumstances. FluTrack does not recommend or endorse any specific test, treatment, vaccine, medication, procedure, or course of action, and it does not tell you what to do about the activity levels it reports. We describe what the CDC's data shows; decisions about your health belong between you and your clinician.</p>
 
     <h2>No doctor–patient relationship</h2>
-    <p>Using FluTrack, reading its threat levels, or subscribing to its surge alerts does not create a doctor–patient, provider–patient, or any other professional or fiduciary relationship between you and FluTrack. We do not know who you are, we cannot evaluate your individual condition, and we provide no personalized medical opinion. If you have a question about your own health, or about anyone in your care, consult a qualified health provider.</p>
+    <p>Using FluTrack or reading its threat levels does not create a doctor–patient, provider–patient, or any other professional or fiduciary relationship between you and FluTrack. We do not know who you are, we cannot evaluate your individual condition, and we provide no personalized medical opinion. If you have a question about your own health, or about anyone in your care, consult a qualified health provider.</p>
 
     <h2>A delayed weekly trend, not a real-time or personal risk score</h2>
     <p>${escapeHtml(disclaimers.trendNotLive)} The reading you see reflects the most recently reported week of surveillance, which typically describes illness circulating one to two weeks earlier — not the situation today, and not a live case count. FluTrack is designed to answer "which way is respiratory activity heading in my state," not "am I currently at risk," and it should never be read as a real-time or individual risk assessment.</p>
@@ -79,8 +79,6 @@ export default function medicalDisclaimer(ctx) {
   `,
     { updated: revisedLabel('/medical-disclaimer/') }
   )}
-
-  ${signupBand()}
   `;
 
   return {

@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, breadcrumbs, revisedOn, revisedLabel } from '../../lib/partials.mjs';
+import { pageHeader, prose, breadcrumbs, revisedOn, revisedLabel } from '../../lib/partials.mjs';
 import { breadcrumbLd, faqLd } from '../../lib/seo.mjs';
 import { CATEGORIES, DOCUMENTED_ED_GAPS, MAX_REPORT_AGE_DAYS } from '../../lib/epidemic-trend.mjs';
 import { states } from '../../lib/states.mjs';
@@ -357,8 +357,6 @@ export default function methodology(ctx) {
       </div>
     </div>
   </section>
-
-  ${signupBand()}
   `;
 
   return {

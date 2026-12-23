@@ -2,7 +2,7 @@ import { escapeHtml, formatDate } from '../../../src/scripts/util.js';
 import { usMap } from '../../../src/scripts/map-render.js';
 import { provenanceBadge } from '../../../src/scripts/render.js';
 import { presentationModel } from '../../../src/scripts/reading-provenance.js';
-import { signupBand, breadcrumbs } from '../../lib/partials.mjs';
+import { breadcrumbs } from '../../lib/partials.mjs';
 import { breadcrumbLd } from '../../lib/seo.mjs';
 
 export default function states(ctx) {
@@ -43,8 +43,7 @@ export default function states(ctx) {
       <p class="notice" id="state-empty" hidden style="margin-top: var(--space-lg)"><span aria-hidden="true">⌕</span> No states match that name. Try a different search.</p>
       <p class="muted" style="margin-top: var(--space-lg); font-size: var(--step--1)">Levels shown reflect the bundled snapshot. State pages may refresh when newer usable CDC observations are available. Sample data is illustrative; no data does not mean no illness. ${escapeHtml(ctx.disclaimers.short)}</p>
     </div>
-  </section>
-  ${signupBand({ compact: true })}`;
+  </section>`;
   return {
     // The layout appends "· FluTrack" — no manual brand suffix here.
     title: 'US Respiratory Activity Map — Flu, RSV & COVID by State',

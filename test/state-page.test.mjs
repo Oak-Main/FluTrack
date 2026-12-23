@@ -269,9 +269,9 @@ test('a rising and a falling trend are both rendered with a signed change', () =
   assert.ok(!flat.includes('no change +0%'));
 });
 
-test('the alert signup link is state-scoped so it can prefill the form', () => {
+test('the state page offers no alert signup', () => {
   const { body } = statePage(ctx, find('NV'));
-  assert.ok(body.includes('href="/alerts/?state=NV"'));
+  assert.doesNotMatch(body, /\/alerts\/|surge alert|email you/i);
 });
 
 test('report generation is deterministic', () => {
