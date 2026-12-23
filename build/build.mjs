@@ -458,6 +458,17 @@ async function main() {
   if (live) log(`data: LIVE CDC pre-render — ${reason}`);
   else console.warn(`  ! data: SAMPLE fallback — pages will say "Sample data" (${reason})`);
   const ctx = buildContext(snapshot);
+  {
+    const old = await import('../src/old/model.js'); const agg = await import('../src/old/aggregate.js');
+    const V = ['influenza', 'covid', 'rsv'];
+    const oldSig = states.map((st) => { const s = structuredClone(snapshot.states[st.abbr]); const m = s.provenance?.metrics?.wastewater;
+      const obs = V.map((v) => s.pathogens?.[v]?.provenance?.metrics?.wastewater?.observations || []);
+      if (m?.observations) { m.observations = m.observations.map((o) => { const x = obs.map((l) => l.find((q) => q.weekEnding === o.weekEnding)?.value).filter(Number.isFinite); return { weekEnding: o.weekEnding, value: x.length ? Math.max(...x) : null }; }); if (m.contributes) s.wastewaterSeries = m.observations.map((o) => o.value); }
+      return s; });
+    const show = (n, a, b, s) => console.log('CMP', n, a.composite, a.label, '->', b.composite, b.label, '| ww', V.map((v) => s.pathogens?.[v]?.wastewaterSeries?.at(-1) ?? '-').join('/'), 'lead', b.wastewater?.virus || '-', b.wastewater?.label || '-', '| trend', a.trend.label, '/', b.trend.label, '|', V.map((v) => a.pathogens[v].label + '>' + b.pathogens[v].label).join(', '));
+    states.forEach((st, i) => show(st.abbr, old.computeModel(oldSig[i], ctx.provenance), ctx.models.get(st.abbr).model, snapshot.states[st.abbr]));
+    show('US', old.computeModel(agg.nationalSignals(oldSig, ctx.provenance), ctx.provenance), ctx.national.model, ctx.national.signals);
+  }
   if (live && dailyIngest) {
     ctx.dailyIngest = dailyIngest;
     snapshot.ingestCheckedAt = dailyIngest.checkedAt;
