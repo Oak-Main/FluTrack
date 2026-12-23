@@ -19,6 +19,14 @@ const ENTRIES = [
   {
     date: '2026-12-23',
     kind: 'Interface',
+    title: 'State pages now open with the reading',
+    body:
+      'On state pages the rating card now sits directly under the title instead of below the introduction and key facts, which move under the virus breakdown. The card shows the level, its week, the index out of 100 and the trend, with all five levels named on one scale in place of the dial. The home page introduction is shorter, and the privacy choices fit on one row on phones. Readings are unchanged.',
+    affectsReadings: false,
+  },
+  {
+    date: '2026-12-23',
+    kind: 'Interface',
     title: 'Dates and “current” wording now follow the data',
     body:
       'The key facts on the home, about and state pages carried CDC figures typed in by hand and called “current”, so they would have stayed on Week 49 after the CDC published Week 50. Those figures now appear only while the site’s own data is for the same week. For any other week the page gives averages worked out from the data it is showing, labelled as FluTrack’s and not a CDC national estimate. The “Last updated” date is now the later of our last edit and the CDC’s latest data update, and does not move when the site is merely rebuilt. The dated Week 49 report stays on the season page, reworded so that it reads correctly later. Readings are unchanged.',

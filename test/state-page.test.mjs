@@ -291,3 +291,10 @@ test('an unconfigured ad slot collapses instead of rendering an empty labelled b
   assert.doesNotMatch(html, /ad-slot__label/, 'a collapsed slot carries no visible caption');
   assert.match(html, /data-ad-slot="state-mid"/, 'the integration boundary is preserved');
 });
+
+test('the reading comes before the introduction, and the key facts follow the virus breakdown', () => {
+  const { body } = statePage(ctx, find('MD'));
+  const order = ['<h1>', 'id="threat-reading"', 'aeo-bluf', '>By virus<', 'aeo-key-facts'].map((mark) => body.indexOf(mark));
+  assert.ok(order.every((at) => at > 0), String(order));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});

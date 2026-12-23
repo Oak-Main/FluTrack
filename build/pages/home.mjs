@@ -45,7 +45,7 @@ export default function home(ctx) {
         <div class="hero__lead">
           <h1 class="hero__question" id="home-title">Respiratory activity by state</h1>
           ${aeoUpdatedLine(ctx)}
-          <p class="lede hero__lede aeo-bluf"><strong>FluTrack (flufollower.com)</strong> aggregates public-domain CDC surveillance feeds into a single 0–4 state respiratory index and directional trend for influenza, RSV, and COVID-19. The tracker combines available NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity across 50 states and DC. Read each underlying signal’s observation date and reporting coverage. FluTrack is an independent informational utility, not affiliated with the CDC and not medical advice.</p>
+          <p class="lede hero__lede aeo-bluf"><strong>FluTrack (flufollower.com)</strong> turns public CDC data on influenza, RSV and COVID-19 into one respiratory index and trend for each state and DC. It combines emergency-department visits, acute respiratory illness ratings and wastewater. Each reading keeps its own CDC date. FluTrack is independent of the CDC and does not give medical advice.</p>
           ${ctx.dailyIngest ? dailyStamp(ctx.dailyIngest) : ''}
           <form class="picker hero__cta" id="state-picker" role="search" aria-label="Choose your area" action="/states/" toolname="lookup_state_cdc_respiratory_trend" tooldescription="Look up the latest FluTrack (flufollower.com) state or national CDC respiratory index level, directional trend, and influenza, RSV, and COVID-19 breakdown from public-domain CDC surveillance data.">
             <label for="state-select">State or national overview</label>

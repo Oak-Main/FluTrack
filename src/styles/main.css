@@ -20,7 +20,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(var(--space-xl), 4vw, var(--space-3xl));
 }
 .hero__question {
@@ -63,15 +63,7 @@
 }
 .home-readout .threat__head { align-items: center; gap: var(--space-xs); }
 .home-readout .threat__label { flex-wrap: wrap; }
-.home-readout .threat__body {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
-  grid-template-areas: "level level" "meta gauge" "trend trend";
-  align-items: center;
-  gap: var(--space-sm) var(--space-md);
-}
-.home-readout .threat__readout { display: contents; }
-.home-readout .threat__level { grid-area: level; font-size: clamp(2.8rem, 4.7vw, 4.5rem); }
-.home-readout .threat__meta { grid-area: meta; align-self: start; margin: 0; }
+.home-readout .threat__level { font-size: clamp(2.8rem, 4.7vw, 4.5rem); }
 .home-readout .threat__meta .muted {
   display: block;
   margin-top: var(--space-xs);
@@ -81,9 +73,6 @@
   font-variant-numeric: tabular-nums;
 }
 .home-readout .threat__meta .muted::first-letter { text-transform: uppercase; }
-.home-readout .threat__gauge { grid-area: gauge; }
-.home-readout .gauge__score { paint-order: stroke fill; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-.home-readout .threat__readout .cluster { grid-area: trend; margin-top: var(--space-xs); }
 .home-readout .threat__meter { margin-top: var(--space-md); }
 .hero__sources { padding-inline: clamp(var(--space-md), 2.5vw, var(--space-xl)); }
 .hero__sources summary {
@@ -105,7 +94,6 @@
   .hero__controls { display: contents; }
   .hero__controls .select { grid-column: 1 / -1; width: 100%; }
   .hero__controls .btn { justify-self: start; }
-  .home-readout .threat__body { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); column-gap: var(--space-xs); }
   .home-sections .container { justify-content: space-between; gap: 0 var(--space-xs); }
 }
 
@@ -171,6 +159,17 @@
 /* State reports ----------------------------------------------------------- */
 .state-masthead { position: relative; border-bottom: 1px solid var(--border-strong); padding-bottom: var(--space-2xl); }
 .state-masthead h1 { max-width: 18ch; margin-top: var(--space-md); }
+/* The reading follows the title in source order, so phones show it first. */
+.state-masthead__grid { display: grid; gap: var(--space-lg); }
+.state-masthead__grid > * { min-width: 0; }
+.state-masthead__grid h1 { max-width: 20ch; font-size: clamp(2.35rem, 3.6vw, 3.25rem); }
+.state-masthead__about .lede { font-family: var(--font-sans); font-size: var(--step-0); line-height: 1.55; }
+@media (min-width: 56.01rem) {
+  .state-masthead__grid { grid-template: "title reading" auto "about reading" 1fr / minmax(0, 0.95fr) minmax(0, 1.05fr); column-gap: var(--space-2xl); }
+  .state-masthead__title { grid-area: title; }
+  .state-masthead__reading { grid-area: reading; }
+  .state-masthead__about { grid-area: about; }
+}
 .breadcrumbs { display: flex; gap: var(--space-2xs); flex-wrap: wrap; align-items: center; color: var(--text-muted); font-size: var(--step--1); }
 .breadcrumbs a { color: var(--text-secondary); }
 .breadcrumbs [aria-current='page'] { color: var(--text); }

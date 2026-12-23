@@ -52,39 +52,6 @@ export function levelToken(level, label = '') {
   </span>`;
 }
 
-/** The gauge uses tick marks and named thresholds instead of a dashboard arc. */
-export function arcGauge(model, opts = {}) {
-  model = presentationModel(model, opts.provenance);
-  const score = Number.isFinite(model.composite) ? model.composite : 0;
-  const level = Number.isFinite(model.level) ? model.level : 0;
-  const noData = !Number.isFinite(model.composite);
-  const angle = -90 + (score / 100) * 180;
-  const tick = (i) => {
-    const a = (-180 + i * 45) * (Math.PI / 180);
-    const x1 = 120 + Math.cos(a) * 84;
-    const y1 = 120 + Math.sin(a) * 84;
-    const x2 = 120 + Math.cos(a) * 91;
-    const y2 = 120 + Math.sin(a) * 91;
-    return `<line class="gauge__threshold" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
-  };
-  const labels = SEVERITY_LABELS.map((name, i) => {
-    const a = (-180 + i * 45) * (Math.PI / 180);
-    const x = 120 + Math.cos(a) * 106;
-    const y = 120 + Math.sin(a) * 106;
-    return `<text class="gauge__threshold-label" x="${x.toFixed(1)}" y="${(y + (i === 0 || i === 4 ? 4 : 0)).toFixed(1)}" text-anchor="middle">${escapeHtml(name)}</text>`;
-  }).join('');
-  const ticks = Array.from({ length: 5 }, (_, i) => tick(i)).join('');
-  return `<svg class="gauge"${noData ? '' : ` data-sev="${level}"`} viewBox="0 0 240 146" role="img" aria-label="Combined respiratory index ${noData ? 'unavailable' : `${score} of 100`}, ${escapeHtml(model.label)}">
-    <path class="gauge__track" d="M36 120 A84 84 0 0 1 204 120"></path>
-    ${ticks}
-    ${noData ? '' : `<line class="gauge__needle" x1="120" y1="120" x2="120" y2="49" style="--needle-angle:${angle}deg"></line>
-    <circle class="gauge__hub" cx="120" cy="120" r="4"></circle>`}
-    <text class="gauge__score" x="120" y="105" text-anchor="middle">${noData ? '—' : score}</text>
-    <text class="gauge__unit" x="120" y="139" text-anchor="middle">activity index / 100</text>
-    ${labels}
-  </svg>`;
-}
-
 /** Structural provenance removes the inherited middle-dot metadata string. */
 export function provenanceStrip(provenance = {}, opts = {}) {
   const p = resolveProvenance({}, provenance);
@@ -107,11 +74,11 @@ export function provenanceStrip(provenance = {}, opts = {}) {
   </div>`;
 }
 
+/** The five named steps, with the reported one marked by weight as well as color. */
 export function severityMeter(level) {
   const on = Number.isFinite(level) ? level : -1;
-  const segs = SEVERITY_LABELS.map((_, i) => `<span class="meter__seg" data-on="${i <= on}"></span>`).join('');
-  return `<div class="meter" role="img" aria-label="${on >= 0 ? `Severity ${on + 1} of 5: ${escapeHtml(levelLabel(on))}` : 'No data: severity unavailable'}">${segs}</div>
-  <div class="meter__scale" aria-hidden="true"><span>Minimal</span><span>Very High</span></div>`;
+  const steps = SEVERITY_LABELS.map((name, i) => `<span class="meter__step"${i === on ? ' data-current="true"' : ''}><span class="meter__seg" data-on="${i <= on}"></span>${escapeHtml(name)}</span>`).join('');
+  return `<div class="meter" role="img" aria-label="${on >= 0 ? `Severity ${on + 1} of 5: ${escapeHtml(levelLabel(on))}` : 'No data: severity unavailable'}">${steps}</div>`;
 }
 
 export function provenanceBadge(provenance = {}) {
@@ -165,12 +132,10 @@ export function threatCard(state, model, opts = {}) {
         <p class="threat__level" id="threat-reading">${escapeHtml(model.label)}</p>
         <p class="threat__meta">${escapeHtml(threatSentence(state, model, provenance))}${asOf ? ` <span class="muted">${provenance.kind === 'sample' ? 'illustrative period' : 'observations for week ending'} ${escapeHtml(asOf)}</span>` : ''}</p>
         <div class="cluster">
+          ${noData || !Number.isFinite(model.composite) ? '' : `<span class="threat__score">Index ${model.composite} of 100</span>`}
           ${trendChip(model.trend, { provenance })}
-          ${levelToken(model.level, model.label)}
-          <span class="badge"><span>Flu</span><span>RSV</span><span>COVID-19</span><span>combined</span></span>
         </div>
       </div>
-      <div class="threat__gauge" aria-hidden="${noData}">${arcGauge(model, { provenance })}</div>
     </div>
     <div class="threat__meter">${severityMeter(model.level)}</div>
   </article>`;
