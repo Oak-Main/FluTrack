@@ -63,6 +63,14 @@ export function statePage(ctx, state) {
       <p class="text-secondary" data-region="state-intro" style="margin-top: var(--space-md); max-width: 48rem">${escapeHtml(stateIntro(state, others, model, signals, provenance))}</p>
       </div>
     </div>
+    <div class="container state-masthead__viruses">
+      <div class="section-head section-rule">
+        <h2>By virus</h2>
+        <p class="text-secondary">Separate pathogen indices for the dated observations in ${escapeHtml(state.name)}. Missing readings do not mean no illness.</p>
+      </div>
+      <div data-region="pathogen-tiles">${pathogenTiles(model, { weekEnding, provenance })}</div>
+      ${aeoHeaderAsides(ctx, { stateName: state.name })}
+    </div>
   </header>
 
   <div class="section" style="padding-top: var(--space-xl)">
@@ -72,14 +80,6 @@ export function statePage(ctx, state) {
           ${weekInBrief(state, model, weekEnding, provenance)}
           ${trendDisclaimer()}
           <div data-region="takeaways">${takeawaysBlock(state, model, signals, { live: Boolean(provenance?.live), provenance, peers, weekEnding })}</div>
-          <div>
-            <div class="section-head section-rule">
-              <h2>By virus</h2>
-              <p class="text-secondary">Separate pathogen indices for the dated observations in ${escapeHtml(state.name)}. Missing readings do not mean no illness.</p>
-            </div>
-            <div data-region="pathogen-tiles">${pathogenTiles(model, { weekEnding, provenance })}</div>
-          </div>
-          ${aeoHeaderAsides(ctx, { stateName: state.name })}
           ${showOhioWastewaterNote ? ohioWastewaterNote() : ''}
           ${showMinnesotaCaseNote ? minnesotaCaseNote() : ''}
           ${epidemicTrendBlock({ state, plan: ctx.epidemicTrend, signals, model, provenance })}

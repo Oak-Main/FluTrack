@@ -162,6 +162,7 @@
 /* The reading follows the title in source order, so phones show it first. */
 .state-masthead__grid { display: grid; gap: var(--space-lg); }
 .state-masthead__grid > * { min-width: 0; }
+.state-masthead__viruses { margin-top: var(--space-2xl); }
 .state-masthead__grid h1 { max-width: 20ch; font-size: clamp(2.35rem, 3.6vw, 3.25rem); }
 .state-masthead__about .lede { font-family: var(--font-sans); font-size: var(--step-0); line-height: 1.55; }
 @media (min-width: 56.01rem) {

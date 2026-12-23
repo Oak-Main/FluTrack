@@ -297,4 +297,5 @@ test('the reading comes before the introduction, and the key facts follow the vi
   const order = ['<h1>', 'id="threat-reading"', 'aeo-bluf', '>By virus<', 'aeo-key-facts'].map((mark) => body.indexOf(mark));
   assert.ok(order.every((at) => at > 0), String(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(order.at(-1) < body.indexOf('</header>'), 'the key facts stay in the article header');
 });

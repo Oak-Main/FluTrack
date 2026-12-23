@@ -16,7 +16,6 @@ Every indexable AEO page and guide MUST follow this exact HTML landmark structur
    - Include a visible `Last updated: YYYY-MM-DD` freshness stamp and concise changelog note inside `<header>`.
    - Include a **BLUF (Bottom Line Up Front)** summary paragraph (`class="aeo-bluf"` or first `<p>` in `<header>` / opening summary) written in clear **Subject–Predicate–Object (SPO)** syntax, strictly **<= 100 words** (hard linter ceiling: 110 words).
    - Include a 4-bullet source-linked **Key Facts `<aside>`** (`aria-label="Key facts"` or `class="aeo-key-facts"`) where each bullet states a verifiable fact and links directly to its authoritative primary source URL.
-  - State pages only: the Key Facts `<aside>` follows the virus breakdown, still inside the same `<article>`, so the state's reading comes first (site audit recommendation FF-4, approved 2026-12-23).
 3. **Chunked Topical Sections (`<section id="permanent-slug">`):**
    - Slice the body into self-contained `<section id="permanent-slug">` blocks with stable, lowercase kebab-case `id` attributes.
    - Each `<section>` MUST be **<= 400 words**.

@@ -83,7 +83,7 @@ function datedFacts(ctx) {
 
 /**
  * 4-bullet source-linked Key Facts <aside> + Siege Credibility Recap <aside>
- * rendered inside <article><header>, or after the virus breakdown on state pages.
+ * rendered inside <article><header>.
  */
 export function aeoHeaderAsides(ctx, { stateName = '' } = {}) {
   const facts = datedFacts(ctx);
