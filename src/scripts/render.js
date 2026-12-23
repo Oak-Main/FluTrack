@@ -16,6 +16,7 @@ const PATHOGEN_META = {
 };
 
 const LEVEL_GLYPHS = ['·', '−', '=', '≋', '✚'];
+const WASTEWATER_VIRUS_NAMES = { influenza: 'influenza A', covid: 'COVID-19', rsv: 'RSV' };
 const SIGNAL_NAMES = { edVisits: 'ED-visit share', ari: 'ARI activity category', wastewater: 'wastewater activity index', positivity: 'laboratory test positivity' };
 
 /** Decorative sparkline. The accompanying word and trend shape carry meaning. */
@@ -245,8 +246,10 @@ export function signalRows(signals = {}, opts = {}) {
   if (Number.isFinite(signals.ariLevel)) add('ari', 'Acute respiratory illness activity', signals.ariLabel || levelLabel(signals.ariLevel), 'CDC NSSP activity category; broader than the three-virus index');
   const ed = latest(signals.edCombinedSeries);
   if (Number.isFinite(ed)) add('edVisits', 'Combined flu, RSV and COVID-19 ED visits', formatPct(ed), 'Share of emergency-department visits; not a case count (NSSP)');
-  const ww = latest(signals.wastewaterSeries);
-  if (Number.isFinite(ww)) add('wastewater', 'Wastewater viral activity input', ww.toFixed(1), 'NWSS wastewater index input; not test positivity or hospitalizations');
+  const ww = model.wastewater;
+  const averaged = provenance.metrics?.wastewater?.geography?.level === 'available-state-aggregate'
+    ? `Average of ${provenance.metrics.wastewater.coverage?.contributingJurisdictions} state readings, not the CDC's national level. ` : '';
+  if (ww) add('wastewater', 'Wastewater viral activity input', ww.value.toFixed(1), `${averaged}${ww.label} on the CDC's ${WASTEWATER_VIRUS_NAMES[ww.virus]} scale, the highest-scoring virus of those reported (NWSS); not test positivity or hospitalizations`);
   if (Number.isFinite(signals.positivityCombined)) add('positivity', 'Laboratory test positivity input', formatPct(signals.positivityCombined), 'Share of laboratory tests positive; not population prevalence');
   if (!rows.length) return '<p class="muted">No contributing signal detail is available for this area. No data does not mean no illness.</p>';
   const unavailable = provenance.live && !contributors.includes('positivity') ? '<p class="field__hint">Laboratory test positivity is unavailable from the implemented live adapter and does not contribute to this reading.</p>' : '';

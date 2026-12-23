@@ -38,8 +38,9 @@ export const SIGNAL_WEIGHTS = Object.freeze({
 /**
  * Per-signal breakpoints that separate the five severity levels. A value at or
  * above breakpoint i sits in level i+1. Units documented per signal.
- * These are FluTrack's editorial thresholds, informed by typical seasonal
- * ranges in the underlying CDC products; they are not CDC-defined cut points.
+ * The ED-visit and positivity thresholds are FluTrack's editorial choices,
+ * informed by typical seasonal ranges in the underlying CDC products; they are
+ * not CDC-defined cut points. The wastewater cut points are the CDC's own.
  */
 export const BREAKPOINTS = Object.freeze({
   // % of emergency-department visits that are for the given illness.
@@ -55,9 +56,20 @@ export const BREAKPOINTS = Object.freeze({
     covid: [4, 8, 14, 20],
     rsv: [2, 5, 10, 15],
   },
-  // CDC Wastewater Viral Activity Level (WVAL) numeric index.
-  wastewater: [3, 5, 7, 8.5],
+  // CDC Wastewater Viral Activity Level (WVAL), one scale per virus, from
+  // https://www.cdc.gov/wastewater/about/wval.html. The same number means a
+  // different level for each virus, so a WVAL is never graded without knowing
+  // its virus. Unlike the rows above, the CDC keeps a value that EQUALS a cut
+  // point in the lower category ("up to 2.4"): see wastewaterLevel().
+  wastewater: {
+    influenza: [2.4, 5.5, 10.2, 15.6],
+    covid: [2.6, 4.9, 7.9, 11.6],
+    rsv: [1.7, 3.4, 5.4, 8.1],
+  },
 });
+
+/** The CDC's category names for a WVAL. Index === level (0–4). */
+export const WVAL_LABELS = ['Very Low', 'Low', 'Moderate', 'High', 'Very High'];
 
 /** Map a CDC categorical activity label to a 0–4 level. Tolerant of casing. */
 export function labelToLevel(label) {
@@ -118,6 +130,43 @@ export function scoreFromBreakpoints(value, breakpoints) {
   const width = top - breakpoints[breakpoints.length - 2] || top || 1;
   const over = (value - top) / width;
   return clamp(80 + over * 20, 0, 100);
+}
+
+/** The CDC's 0–4 category for a virus's WVAL; null when either is unknown. */
+export function wastewaterLevel(virus, value) {
+  const cuts = BREAKPOINTS.wastewater[virus];
+  if (!cuts || !Number.isFinite(value)) return null;
+  return cuts.filter((cut) => value > cut).length;
+}
+
+/**
+ * A virus's WVAL as a 0–100 score on that virus's own scale. A value equal to
+ * a cut point stays just below the band edge, so the score never lands in a
+ * higher level than the CDC's category.
+ */
+export function wastewaterScore(virus, value) {
+  const level = wastewaterLevel(virus, value);
+  if (level == null) return null;
+  const score = scoreFromBreakpoints(value, BREAKPOINTS.wastewater[virus]);
+  return level === 4 ? score : Math.min(score, (level + 1) * 20 - 1e-6);
+}
+
+/**
+ * The virus whose wastewater reading scores highest on its own CDC scale. Raw
+ * WVALs are not comparable between viruses, so the largest number does not
+ * decide this.
+ * @param {object} values - { influenza, covid, rsv } latest WVALs
+ * @returns {{ virus, value, level, label, score } | null}
+ */
+export function leadWastewater(values = {}) {
+  let lead = null;
+  for (const virus of Object.keys(BREAKPOINTS.wastewater)) {
+    const score = wastewaterScore(virus, values[virus]);
+    if (score == null || (lead && score <= lead.score)) continue;
+    const level = wastewaterLevel(virus, values[virus]);
+    lead = { virus, value: values[virus], level, label: WVAL_LABELS[level], score };
+  }
+  return lead;
 }
 
 /** Convert a level (0–4) to a representative 0–100 score (bucket midpoint). */
@@ -192,9 +241,9 @@ export function scorePathogen(pathogen, p = {}) {
   if (pos != null && BREAKPOINTS.positivity[pathogen]) {
     parts.push({ key: 'positivity', score: scoreFromBreakpoints(pos, BREAKPOINTS.positivity[pathogen]) });
   }
-  const ww = latest(p.wastewaterSeries);
+  const ww = wastewaterScore(pathogen, latest(p.wastewaterSeries));
   if (ww != null) {
-    parts.push({ key: 'wastewater', score: scoreFromBreakpoints(ww, BREAKPOINTS.wastewater) });
+    parts.push({ key: 'wastewater', score: ww });
   }
 
   if (!parts.length) {
@@ -236,7 +285,9 @@ function pick(...arrays) {
  * @param {object} signals - {
  *   ariLevel:            0–4 (from NSSP ARI activity label) | null,
  *   edCombinedSeries:    number[] (% combined ARI ED visits) | undefined,
- *   wastewaterSeries:    number[] (WVAL index) | undefined,
+ *   wastewaterSeries:    number[] (WVAL of the virus named next) | undefined,
+ *   wastewaterVirus:     which virus wastewaterSeries belongs to; when absent it
+ *                        is worked out from the series in `pathogens`,
  *   positivityCombined:  number (mean % positivity across pathogens) | null,
  *   pathogens: { influenza:{...}, covid:{...}, rsv:{...} }  // scorePathogen inputs
  * }
@@ -252,9 +303,16 @@ export function buildThreatModel(signals = {}) {
   if (edLatest != null) {
     parts.push({ key: 'edVisits', score: scoreFromBreakpoints(edLatest, BREAKPOINTS.edVisits.combined) });
   }
+  // Each virus is graded on its own CDC scale and the highest score is used. A
+  // number that cannot be tied to a virus has no scale, so it is not scored.
   const wwLatest = lastFinite(signals.wastewaterSeries);
+  let wastewater = null;
   if (wwLatest != null) {
-    parts.push({ key: 'wastewater', score: scoreFromBreakpoints(wwLatest, BREAKPOINTS.wastewater) });
+    const byVirus = (virus) => lastFinite(signals.pathogens?.[virus]?.wastewaterSeries);
+    wastewater = leadWastewater(signals.wastewaterVirus
+      ? { [signals.wastewaterVirus]: wwLatest }
+      : { influenza: byVirus('influenza'), covid: byVirus('covid'), rsv: byVirus('rsv') });
+    if (wastewater) parts.push({ key: 'wastewater', score: wastewater.score });
   }
   if (Number.isFinite(signals.positivityCombined)) {
     // Treat the mean positivity with the influenza breakpoints as a general proxy.
@@ -278,7 +336,10 @@ export function buildThreatModel(signals = {}) {
       weightSum += w;
       contributors.push(part.key);
     }
-    composite = Math.round(acc / weightSum);
+    // With wastewater alone the level must stay the CDC's own category, so the
+    // score is not rounded up across a band edge (39.99 is Low, not 40).
+    const onlyWastewater = contributors.length === 1 && contributors[0] === 'wastewater';
+    composite = (onlyWastewater ? Math.floor : Math.round)(acc / weightSum);
     level = scoreToLevel(composite);
   }
 
@@ -290,6 +351,7 @@ export function buildThreatModel(signals = {}) {
     trend: computeTrend(trendSeries),
     pathogens,
     contributors,
+    wastewater,
   };
 }
 

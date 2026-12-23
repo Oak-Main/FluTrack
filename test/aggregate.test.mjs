@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nationalSignals } from '../src/scripts/aggregate.js';
 import { computeModel } from '../src/scripts/model.js';
+import { signalRows } from '../src/scripts/render.js';
 import { states } from '../src/scripts/states-data.js';
 
 // A minimal well-formed state bundle, so each test can override just the field
@@ -254,4 +255,21 @@ test('explicit unknown pathogen observations cannot be promoted by verified live
   assert.equal(nat.pathogens.covid.provenance.status, 'missing');
   assert.deepEqual(nat.pathogens.covid.edPercentSeries, []);
   assert.equal(computeModel(nat).pathogens.covid.level, null);
+});
+
+test('national wastewater averages one virus at a time, and a virus from a few states cannot lead', () => {
+  const list = cohort(30).map((signal, i) => {
+    const ww = (values) => ({ wastewaterSeries: values, provenance: { kind: 'live', metrics: { wastewater: liveMetric(values) } } });
+    return { ...signal, wastewaterSeries: [6], wastewaterVirus: 'covid', pathogens: {
+      influenza: ww([3, 3, i % 2 ? 4 : 6]), covid: ww([6, 6, i % 2 ? 5 : 7]), ...(i < 3 ? { rsv: ww([20, 20, 20]) } : {}),
+    } };
+  });
+  const nat = nationalSignals(list);
+  assert.equal(nat.wastewaterVirus, 'covid');
+  assert.deepEqual(nat.wastewaterSeries.at(-1), 6);
+  assert.equal(nat.provenance.metrics.wastewater.coverage.pathogen, 'covid');
+  const model = computeModel(nat);
+  assert.equal(model.wastewater.virus, 'covid');
+  assert.equal(model.wastewater.label, 'Moderate');
+  assert.match(signalRows(nat, { model }), /Average of 30 state readings, not the CDC&#39;s national level\. Moderate on the CDC&#39;s COVID-19 scale/);
 });

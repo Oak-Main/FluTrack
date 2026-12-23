@@ -12,7 +12,7 @@ Unchanged: the combined respiratory index and every weight, breakpoint, trend ru
 
 ## Terminology: two scales that share words
 
-CDC's categories are not FluTrack's levels. A COVID-19 wastewater value of 11.09 is CDC **High** (CDC's COVID-19 cutpoints: Very Low up to 2.6, Low to 4.9, Moderate to 7.9, High to 11.6, Very High above), while FluTrack's editorial wastewater band (`BREAKPOINTS.wastewater`, ≥ 8.5) would call it Very High. Neither is wrong; the site already says its breakpoints "are not CDC-defined cut points". The new blocks use CDC's labels only for CDC's own category and never colour, score or word it like the FluTrack scale (`build/check.mjs` fails the build if a block uses `level-token` or `data-sev`).
+CDC's categories are not FluTrack's levels. A COVID-19 wastewater value of 11.09 is CDC **High** (CDC's COVID-19 cutpoints: Very Low up to 2.6, Low to 4.9, Moderate to 7.9, High to 11.6, Very High above), and since December 2026 FluTrack grades it the same way (`BREAKPOINTS.wastewater.covid`). Its other breakpoints are still editorial. The new blocks use CDC's labels only for CDC's own category and never colour, score or word it like the FluTrack scale (`build/check.mjs` fails the build if a block uses `level-token` or `data-sev`).
 
 ## Evidence and verification
 

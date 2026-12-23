@@ -19,6 +19,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { states } from './states.mjs';
+import { leadWastewater } from '../../src/scripts/threat-index.js';
 
 /** Most recent Friday on or before `date` (CDC surveillance publishes Fridays). */
 function mostRecentFriday(date = new Date()) {
@@ -157,13 +158,11 @@ export function generateSnapshot() {
 
     // Wastewater WVAL — flu-driven rise in season, COVID tail otherwise.
     const wwFlu = round((1.5 + rand()) * (inSeason ? 1 + 2.5 * climb : 1));
-    const wwCombined = round(wwCovid + wwFlu * (inSeason ? 0.8 : 0.2) + rand() * 1.0);
 
     out.states[st.abbr] = {
       weekEnding: AS_OF,
       ariLevel,
       edCombinedSeries: series(rand, combinedLatest, inSeason ? 0.3 : 0.28, 0.5),
-      wastewaterSeries: series(rand, wwCombined, inSeason ? 0.45 : 0.5, 0),
       positivityCombined: round(6 + (inSeason ? fluPos : hotRegion * 2) + rand() * 3),
       pathogens: {
         influenza: {
@@ -183,6 +182,11 @@ export function generateSnapshot() {
         },
       },
     };
+    // Same rule as live data: the virus scoring highest on its own CDC scale.
+    const { pathogens } = out.states[st.abbr];
+    const lead = leadWastewater(Object.fromEntries(Object.entries(pathogens).map(([key, p]) => [key, p.wastewaterSeries.at(-1)])));
+    out.states[st.abbr].wastewaterVirus = lead.virus;
+    out.states[st.abbr].wastewaterSeries = [...pathogens[lead.virus].wastewaterSeries];
   }
 
   return out;

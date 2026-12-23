@@ -18,6 +18,14 @@ import { site, privacyEmail } from '../../lib/site.mjs';
 const ENTRIES = [
   {
     date: '2026-12-23',
+    kind: 'Methodology',
+    title: 'Wastewater is now graded on the CDC’s own scale for each virus',
+    body:
+      'The index graded every wastewater reading on one FluTrack scale (3, 5, 7 and 8.5) and used the largest of the three virus readings. The CDC publishes a separate scale for each virus, and the numbers are not interchangeable: 10.0 is Moderate for influenza A, High for COVID-19 and Very High for RSV. The single scale rated many COVID-19 and influenza A readings higher than the CDC does, and some RSV readings lower. Each virus is now graded on the CDC’s published cut points, and the index uses the highest-graded virus. Site values below 0 or above 500, which are data errors, are also left out of state readings. The weights, the other thresholds and the trend rule are unchanged. Levels for many states, the national index and the by-virus breakdown changed as a result, without any change in the underlying activity.',
+    affectsReadings: true,
+  },
+  {
+    date: '2026-12-23',
     kind: 'Interface',
     title: 'Surge-alert email signup removed',
     body:

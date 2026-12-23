@@ -11,6 +11,10 @@ import {
   labelToLevel,
   SEVERITY_LABELS,
   BREAKPOINTS,
+  WVAL_LABELS,
+  leadWastewater,
+  wastewaterLevel,
+  wastewaterScore,
 } from '../src/scripts/threat-index.js';
 
 test('severity labels are the canonical five', () => {
@@ -149,6 +153,7 @@ test('buildThreatModel renormalizes weights over present signals', () => {
     ariLevel: 2,
     edCombinedSeries: [3, 3.5, 4, 4.5],
     wastewaterSeries: [3, 4, 5, 6],
+    wastewaterVirus: 'covid',
     positivityCombined: 12,
     pathogens: {
       influenza: { edPercentSeries: [0.1, 0.2, 0.2, 0.3] },
@@ -167,4 +172,48 @@ test('buildThreatModel with no signals reports No data', () => {
   const model = buildThreatModel({});
   assert.equal(model.level, null);
   assert.equal(model.label, 'No data');
+});
+
+// https://www.cdc.gov/wastewater/about/wval.html: "up to" each cut point.
+const CDC_WVAL = {
+  influenza: [2.4, 5.5, 10.2, 15.6],
+  covid: [2.6, 4.9, 7.9, 11.6],
+  rsv: [1.7, 3.4, 5.4, 8.1],
+};
+
+test('each virus keeps the CDC category at, just below and just above every cut point', () => {
+  for (const [virus, cuts] of Object.entries(CDC_WVAL)) {
+    cuts.forEach((cut, i) => {
+      for (const [value, level] of [[cut - 0.01, i], [cut, i], [cut + 0.01, i + 1]]) {
+        assert.equal(wastewaterLevel(virus, value), level, `${virus} ${value}`);
+        assert.equal(scoreToLevel(wastewaterScore(virus, value)), level, `${virus} ${value} score`);
+        assert.equal(scorePathogen(virus, { wastewaterSeries: [value] }).level, level, `${virus} ${value} alone`);
+        const state = buildThreatModel({ wastewaterSeries: [value], wastewaterVirus: virus });
+        assert.equal(state.level, level, `${virus} ${value} as a state's only input`);
+        assert.equal(scoreToLevel(state.composite), level, `${virus} ${value} shown score`);
+      }
+    });
+  }
+});
+
+test('10.0 is Moderate for influenza A, High for COVID-19 and Very High for RSV', () => {
+  assert.equal(WVAL_LABELS[wastewaterLevel('influenza', 10)], 'Moderate');
+  assert.equal(WVAL_LABELS[wastewaterLevel('covid', 10)], 'High');
+  assert.equal(WVAL_LABELS[wastewaterLevel('rsv', 10)], 'Very High');
+});
+
+test('the composite uses the highest-graded virus, not the largest number', () => {
+  const pathogens = { influenza: { wastewaterSeries: [9, 10] }, covid: { wastewaterSeries: [5, 6] }, rsv: { wastewaterSeries: [7, 8] } };
+  const model = buildThreatModel({ wastewaterSeries: [9, 10], pathogens });
+  assert.equal(model.wastewater.virus, 'rsv');
+  assert.equal(model.wastewater.label, 'High');
+  assert.equal(model.composite, Math.floor(wastewaterScore('rsv', 8)));
+});
+
+test('a wastewater number with no known virus is not graded', () => {
+  assert.equal(leadWastewater({}), null);
+  assert.equal(wastewaterLevel('combined', 9), null);
+  const model = buildThreatModel({ wastewaterSeries: [9, 9] });
+  assert.equal(model.level, null);
+  assert.deepEqual(model.contributors, []);
 });

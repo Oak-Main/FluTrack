@@ -1,6 +1,7 @@
 // An unweighted rollup of available state readings, not a CDC national estimate.
 // Live histories align by observation period and track the actual state cohort.
 import { MIN_LIVE_STATES } from './data-sources.js';
+import { leadWastewater } from './threat-index.js';
 
 const COMPOSITE_FIELDS = { edVisits: 'edCombinedSeries', wastewater: 'wastewaterSeries', ari: 'ariLevel', positivity: 'positivityCombined' };
 const PATHOGEN_FIELDS = { edVisits: 'edPercentSeries', wastewater: 'wastewaterSeries', positivity: 'positivitySeries' };
@@ -120,10 +121,12 @@ export function nationalSignals(signalsList, context = {}) {
     aggregate: { method: 'unweighted mean of available state readings for the same observation period', officialNationalEstimate: false },
   };
   const pathogens = {};
+  const wastewaterMetrics = {};
   for (const pathogen of ['influenza', 'covid', 'rsv']) {
     // A missing pathogen never inherits the state's combined numeric signals.
     const pathogenEntries = entries.map((entry) => ({ ...entry, signal: { weekEnding: entry.signal.weekEnding, ...(entry.signal.pathogens?.[pathogen] || {}) } }));
     const metrics = Object.fromEntries(Object.entries(PATHOGEN_FIELDS).map(([key, field]) => [key, aggregateMetric(pathogenEntries, key, field, weekEnding, live)]));
+    wastewaterMetrics[pathogen] = metrics.wastewater;
     const count = new Set(Object.values(metrics).flatMap((metric) => metric.contributors)).size;
     pathogens[pathogen] = Object.fromEntries(Object.entries(PATHOGEN_FIELDS).map(([key, field]) => [field,
       live ? metrics[key].series : meanSeries(pathogenEntries.filter(({ signal }) => available(signal, key)).map(({ signal }) => signal[field]))]));
@@ -134,6 +137,16 @@ export function nationalSignals(signalsList, context = {}) {
       metrics: Object.fromEntries(Object.entries(metrics).map(([key, metric]) => [key, metric.provenance])),
     };
   }
+  // States can lead with different viruses, whose values share no scale, so the
+  // aggregate averages one virus at a time and then picks the leading average.
+  // A live virus needs enough states behind it, so a few cannot lead the nation.
+  const wastewaterVirus = leadWastewater(Object.fromEntries(Object.entries(pathogens)
+    .filter(([key]) => !live || wastewaterMetrics[key].contributors.length >= MIN_LIVE_STATES)
+    .map(([key, p]) => [key, p.wastewaterSeries.at(-1)])))?.virus || null;
+  if (live && wastewaterVirus) {
+    const { provenance: metric } = wastewaterMetrics[wastewaterVirus];
+    provenance.metrics.wastewater = { ...metric, coverage: { ...metric.coverage, pathogen: wastewaterVirus } };
+  }
   const scalar = (key, field) => live ? components[key].currentValue : mean(entries.filter(({ signal }) => available(signal, key)).map(({ signal }) => signal[field]));
   const series = (key, field) => live ? components[key].series : meanSeries(entries.filter(({ signal }) => available(signal, key)).map(({ signal }) => signal[field]));
   const ari = scalar('ari', 'ariLevel');
@@ -141,7 +154,8 @@ export function nationalSignals(signalsList, context = {}) {
   return {
     ariLevel: ari == null ? null : Math.round(ari),
     edCombinedSeries: series('edVisits', 'edCombinedSeries'),
-    wastewaterSeries: series('wastewater', 'wastewaterSeries'),
+    wastewaterSeries: wastewaterVirus ? pathogens[wastewaterVirus].wastewaterSeries : [],
+    wastewaterVirus,
     positivityCombined: positivity == null ? NaN : round(positivity),
     weekEnding,
     pathogens,
