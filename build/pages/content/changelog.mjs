@@ -18,6 +18,14 @@ import { site, privacyEmail } from '../../lib/site.mjs';
 const ENTRIES = [
   {
     date: '2026-12-23',
+    kind: 'Interface',
+    title: 'Dates and “current” wording now follow the data',
+    body:
+      'The key facts on the home, about and state pages carried CDC figures typed in by hand and called “current”, so they would have stayed on Week 49 after the CDC published Week 50. Those figures now appear only while the site’s own data is for the same week. For any other week the page gives averages worked out from the data it is showing, labelled as FluTrack’s and not a CDC national estimate. The “Last updated” date is now the later of our last edit and the CDC’s latest data update, and does not move when the site is merely rebuilt. The dated Week 49 report stays on the season page, reworded so that it reads correctly later. Readings are unchanged.',
+    affectsReadings: false,
+  },
+  {
+    date: '2026-12-23',
     kind: 'Methodology',
     title: 'Wastewater is now graded on the CDC’s own scale for each virus',
     body:

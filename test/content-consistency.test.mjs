@@ -134,19 +134,19 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
   for (const page of [homepage, archive]) {
     const copy = plain(page.body);
     assert.match(copy, /Influenza accounted for 3\.4%.*6\.0 per 100,000/);
-    assert.match(copy, /Current national COVID-19 observations\..*1\.0%.*Dec\. 12/);
-    assert.match(copy, /Historical national comparison \(Week 48 ending Dec\. 5\)\..*0\.97%.*11\.17 \(High\)/);
+    assert.match(copy, /National COVID-19 observations\..*1\.0%.*Dec\. 12/);
+    assert.match(copy, /Comparison with the week before \(Week 48 ending Dec\. 5\)\..*0\.97%.*11\.17 \(High\)/);
     assert.match(copy, /Modeled COVID-19 direction.*Dec\. 21, 2026.*Dec\. 18 release.*40 states.*Dec\. 16.*21 states.*Dec\. 9.*Dec\. 15.*California, Ohio and Pennsylvania/);
     assert.match(copy, /modeled categories describe direction, not case counts or illness severity.*coverage checks.*count may differ.*national COVID-19 activity as low/);
     assert.ok([...page.body.matchAll(/href="([^"]+)"/g)].some(([, href]) => href === 'https://data.cdc.gov/Public-Health-Surveillance/CDC-Epidemic-Trends-and-Rt/5dqz-y4ea'));
     assert.match(page.body, /<time datetime="2026-12-21">Dec\. 21, 2026<\/time>/);
-    assert.match(copy, /Current national wastewater level \(Week 49 ending Dec\. 12\)\..*Dec\. 18 update.*11\.48 \(High\) for Dec\. 6–12.*Dec\. 5 from 11\.17 to 11\.35 \(High\)/);
+    assert.match(copy, /National wastewater level \(Week 49 ending Dec\. 12\)\..*Dec\. 18 update.*11\.48 \(High\) for Dec\. 6–12.*Dec\. 5 from 11\.17 to 11\.35 \(High\)/);
     assert.match(copy, /not a percentage increase in infections.*recent weeks can change.*own wastewater input and combined index do not use this national median/);
     assert.doesNotMatch(copy, /yet to be verified/);
     assert.match(copy, /Forecast for the week ending Dec\. 26.*1\.1%.*10,200 hospital admissions.*forecast estimates/);
-    assert.match(copy, /Holiday publication schedule.*Week 50 on Dec\. 29.*next COVID-19 epidemic-trend model and national wastewater updates are scheduled for Dec\. 29 rather than Dec\. 25/);
-    assert.match(copy, /San Mateo County COVID-19 wastewater update Current county observation\..*Dec\. 18, 2026.*medium and rising through Dec\. 12.*test positivity, emergency department visits, hospitalizations and deaths/);
-    assert.match(copy, /Historical county comparison\..*Dec\. 11 report.*same wastewater category.*Dec\. 5/);
+    assert.match(copy, /Holiday publication schedule.*Week 50 for Dec\. 29.*COVID-19 epidemic-trend model and national wastewater updates for Dec\. 29 rather than Dec\. 25/);
+    assert.match(copy, /San Mateo County COVID-19 wastewater update County observation through Dec\. 12\..*Dec\. 18, 2026.*medium and rising through Dec\. 12.*test positivity, emergency department visits, hospitalizations and deaths/);
+    assert.match(copy, /Earlier county report\..*Dec\. 11 report.*same wastewater category.*Dec\. 5/);
     assert.match(copy, /county signal cannot establish individual infection counts or a nationwide surge.*national summary rated overall U\.S\. COVID-19 activity low.*California and U\.S\. indices using CDC surveillance inputs/);
     for (const date of ['2026-12-12', '2026-12-05']) {
       assert.match(page.body, new RegExp(`<time datetime="${date}">`));

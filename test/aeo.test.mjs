@@ -10,6 +10,7 @@ import { states } from '../src/scripts/states-data.js';
 import { stateChip } from '../src/scripts/render.js';
 import { site, disclaimers } from '../build/lib/site.mjs';
 import { buildAgentTrendPayload } from '../src/scripts/app.js';
+import { AEO_EDITED, mmwrWeek } from '../build/lib/aeo.mjs';
 
 const snap = generateSnapshot();
 
@@ -43,14 +44,11 @@ test('home, about, and state pages render CITABLE landmarks, freshness, signals 
   for (const page of pages) {
     assert.match(page.body, /<article id="[a-z0-9-]+">/, page.path);
     assert.match(page.body, /<header[\s>]/, page.path);
-    const updated = '2026-12-22';
-    assert.ok(page.body.includes(`Last updated: <time datetime="${updated}">${updated}</time>`), page.path);
-    assert.match(page.body, /Current national FluView report \(Week 49, observations through Dec\. 12, 2026, published Dec\. 18, 2026\)/, page.path);
+    assert.match(page.body, /Last updated: <time datetime="\d{4}-\d{2}-\d{2}">/, page.path);
+    assert.match(page.body, /Illustrative sample data, not CDC observations/, page.path);
     assert.match(page.body, /FluTrack \(flufollower\.com\)/, page.path);
     assert.match(page.body, /CDC FluView 2026–2027 Season/, page.path);
     assert.match(page.body, /class="aeo-key-facts"/, page.path);
-    assert.match(page.body, /Key facts \(current CDC FluView Week 49 and historical context\)/, page.path);
-    assert.match(page.body, /National COVID-19 wastewater level \(CDC update of Dec\. 18, 2026\)\.<\/strong>[^<]*11\.48 \(High\) for Week 49 ending Dec\. 12[^<]*11\.35 \(High\) for Week 48 ending Dec\. 5, revised from the 11\.17/, page.path);
     assert.match(page.body, /class="aeo-credibility"/, page.path);
     assert.match(page.body, /id="cdc-respiratory-surveillance-signals-compared"/, page.path);
     assert.match(page.body, /id="when-to-use-flutrack"/, page.path);
@@ -101,4 +99,48 @@ test('buildAgentTrendPayload returns deterministic structured JSON matching rend
   assert.equal(payload.disclaimers.independent_from_cdc, true);
   assert.equal(payload.disclaimers.reporting_lag, '1 to 2 weeks');
   assert.equal(payload.disclaimers.informational_only_not_medical_advice, true);
+});
+
+// --- Dated copy follows the data, not the calendar of hand edits ----------- //
+
+function liveCtx(weekEnding, upstreamUpdatedAt = null) {
+  const ctx = makeCtx();
+  const provenance = { kind: 'live', live: true, weekEnding, now: `${weekEnding}T12:00:00Z` };
+  const metric = { upstreamUpdatedAt, coverage: { contributingJurisdictions: 31 } };
+  const signals = { ...ctx.national.signals, weekEnding, provenance: { kind: 'live', metrics: { edVisits: metric, wastewater: metric } } };
+  const live = (data) => computeModel({ ...data, weekEnding, provenance: { kind: 'live' } }, provenance);
+  return {
+    ...ctx, weekEnding, provenance,
+    models: new Map(states.map((st) => [st.abbr, { signals: snap.states[st.abbr], model: live(snap.states[st.abbr]) }])),
+    national: { ...ctx.national, signals, model: computeModel(signals, provenance) },
+  };
+}
+const dated = (ctx) => [home(ctx), about(ctx), statePage(ctx, states.find((s) => s.abbr === 'CA'))];
+
+test('week numbers follow the CDC calendar, including a year end', () => {
+  for (const [day, week] of [['2026-12-12', 49], ['2026-12-19', 50], ['2027-01-02', 52], ['2027-01-09', 1], ['2026-01-03', 53], ['2026-10-10', 40]]) {
+    assert.equal(mmwrWeek(day), week, day);
+  }
+});
+
+test('the CDC national figures entered by hand show only with data for the same week', () => {
+  for (const page of dated(liveCtx('2026-12-12'))) {
+    assert.match(page.body, /CDC observations through Dec 12, 2026 \(Week 49\)/, page.path);
+    assert.match(page.body, /National COVID-19 wastewater level \(CDC update of Dec\. 18, 2026\)\.<\/strong>[^<]*11\.48 \(High\)/, page.path);
+  }
+});
+
+test('a newer CDC week replaces every dated fact without an edit', () => {
+  for (const page of dated(liveCtx('2026-12-19', '2026-12-29 16:03:50'))) {
+    assert.match(page.body, /CDC observations through Dec 19, 2026 \(Week 50\)/, page.path);
+    assert.match(page.body, /Last updated: <time datetime="2026-12-29">/, page.path);
+    assert.match(page.body, /Average share of emergency-department visits across reporting states: [\d.]+% for influenza/, page.path);
+    assert.match(page.body, /averaging [\d.]+ across 31 states/, page.path);
+    assert.doesNotMatch(page.body, /Week 4[789]|11\.48|Dec\. 1[28]|Current CDC FluView/, page.path);
+    assert.doesNotMatch(JSON.stringify(page.jsonld), /Week 49|Dec\. 1[28]/, page.path);
+  }
+});
+
+test('a rebuild with no new CDC data does not move the updated date', () => {
+  assert.match(home(liveCtx('2026-12-12', '2026-12-18')).body, new RegExp(`Last updated: <time datetime="${AEO_EDITED}">`));
 });
