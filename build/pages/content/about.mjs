@@ -25,10 +25,10 @@ export default function about(ctx) {
     <div class="container">
       <div class="container--narrow">
         <h1>Dense CDC data, one plain-English answer</h1>
-        ${aeoUpdatedLine()}
+        ${aeoUpdatedLine(ctx)}
         <p class="lede aeo-bluf" style="margin-top: var(--space-md)"><strong>FluTrack (flufollower.com)</strong> is an independent respiratory surveillance tracker published by Oak and Main Developers LLC that translates dated public-domain CDC flu, RSV, and COVID-19 feeds into a plain-English 0–4 state index and trend. FluTrack discloses each input’s observation date and a 1-to-2 week reporting lag, is not affiliated with the CDC, and never provides medical advice.</p>
       </div>
-      ${aeoHeaderAsides()}
+      ${aeoHeaderAsides(ctx)}
     </div>
   </header>
 
