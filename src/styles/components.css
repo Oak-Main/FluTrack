@@ -262,36 +262,19 @@ main { flex: 1 0 auto; }
 .threat__head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-md); }
 .threat__label { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--step--1); font-weight: var(--weight-semibold); color: var(--text-secondary); }
 .threat__pip { width: 0.76rem; height: 0.76rem; background: var(--sev); background-image: var(--sev-pattern); border: 1px solid var(--sev-ink); }
-.threat__body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: clamp(var(--space-lg), 6vw, var(--space-3xl)); align-items: end; margin-top: var(--space-lg); }
-.threat__body > * { min-width: 0; }
+.threat__body { margin-top: var(--space-lg); }
 .threat__level { font-family: var(--font-display); font-size: clamp(2.9rem, 5.4vw, 5.7rem); font-weight: var(--weight-semibold); color: var(--sev-ink); line-height: 0.88; letter-spacing: -0.05em; }
 .threat__meta { margin-top: var(--space-md); max-width: 47ch; color: var(--text-secondary); }
 .threat__meta .muted { display: inline-block; }
 .threat__readout .cluster { margin-top: var(--space-md); }
-.threat__gauge { width: min(100%, 21rem); justify-self: end; }
+.threat__score { font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 .threat__meter { margin-top: var(--space-xl); }
 
-.gauge { width: 100%; overflow: visible; }
-.gauge__track { fill: none; stroke: var(--border); stroke-width: 11; }
-.gauge__threshold { stroke: var(--border-strong); stroke-width: 1.2; }
-.gauge__value { fill: none; stroke: var(--sev); stroke-width: 11; stroke-linecap: butt; }
-.gauge__needle { stroke: var(--text); stroke-width: 2; transform-origin: 120px 120px; transform: rotate(var(--needle-angle, -90deg)); }
-.gauge__hub { fill: var(--text); }
-.gauge__score { font-family: var(--font-mono); font-size: 38px; font-variant-numeric: tabular-nums; fill: var(--text); letter-spacing: -0.08em; }
-.gauge__unit { font-family: var(--font-sans); font-size: 9px; font-weight: 650; fill: var(--text-muted); letter-spacing: 0.08em; }
-.gauge__threshold-label { font-family: var(--font-sans); font-size: 7px; font-weight: 650; fill: var(--text-muted); letter-spacing: 0.03em; }
-@media (prefers-reduced-motion: no-preference) {
-  .gauge__needle { animation: needle-settle 720ms var(--ease-out) both; }
-}
-@keyframes needle-settle {
-  from { transform: rotate(-90deg); }
-  72% { transform: rotate(calc(var(--needle-angle, -90deg) + 4deg)); }
-  to { transform: rotate(var(--needle-angle, -90deg)); }
-}
-.meter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; height: 0.5rem; }
-.meter__seg { background: var(--border); }
+.meter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+.meter__step { color: var(--text-muted); font-size: max(0.75rem, 12px); line-height: 1.25; }
+.meter__step[data-current='true'] { color: var(--text); font-weight: var(--weight-semibold); }
+.meter__seg { display: block; height: 0.5rem; margin-bottom: var(--space-2xs); background: var(--border); }
 .meter__seg[data-on='true'] { background: var(--sev); background-image: var(--sev-pattern); }
-.meter__scale { display: flex; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-xs); color: var(--text-muted); font-size: var(--step--1); }
 
 .prov { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem var(--space-sm); font-size: var(--step--1); color: var(--text-secondary); }
 .prov__src { color: var(--text); font-weight: var(--weight-semibold); }
@@ -441,8 +424,10 @@ main { flex: 1 0 auto; }
 
 @media (max-width: 48rem) {
   .section { padding-block: var(--space-2xl); }
-  .threat__body { grid-template-columns: 1fr; }
-  .threat__gauge { justify-self: start; width: min(100%, 20rem); }
+  .consent-banner { padding-block-start: var(--space-sm); }
+  .consent-banner__inner { gap: var(--space-sm); }
+  .consent-banner__actions { flex-wrap: nowrap; width: 100%; }
+  .consent-banner__actions .btn { flex: 1 1 auto; min-width: 0; padding-inline: var(--space-xs); font-size: var(--step--1); }
   .pathogens { grid-template-columns: 1fr; }
   .pathogen,
   .pathogen:first-child,

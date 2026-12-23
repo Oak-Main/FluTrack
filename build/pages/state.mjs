@@ -49,12 +49,26 @@ export function statePage(ctx, state) {
   </div>
   <article id="state-${escapeHtml(state.slug)}">
   <header class="section section--tight state-masthead" data-state-masthead>
-    <div class="container">
+    <div class="container state-masthead__grid">
+      <div class="state-masthead__title">
       ${breadcrumbs(crumbs)}
       <h1>${escapeHtml(stateHeading(state))}</h1>
+      </div>
+      <div class="state-masthead__reading" data-region="threat-card" data-state="${escapeHtml(state.abbr)}" data-week="${escapeHtml(weekEnding)}">
+        ${threatCard(state, model, { weekEnding, provenance })}
+      </div>
+      <div class="state-masthead__about">
       ${aeoUpdatedLine(ctx)}
       <p class="lede aeo-bluf" style="margin-top: var(--space-sm); max-width: 48rem"><strong>FluTrack (flufollower.com)</strong> summarizes dated public-domain CDC respiratory surveillance for ${escapeHtml(state.name)} across influenza, RSV, and COVID-19 using NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity. Individual readings retain their source observation dates and reflect a 1-to-2 week public reporting lag. FluTrack is independent of the CDC and does not provide medical advice.</p>
       <p class="text-secondary" data-region="state-intro" style="margin-top: var(--space-md); max-width: 48rem">${escapeHtml(stateIntro(state, others, model, signals, provenance))}</p>
+      </div>
+    </div>
+    <div class="container state-masthead__viruses">
+      <div class="section-head section-rule">
+        <h2>By virus</h2>
+        <p class="text-secondary">Separate pathogen indices for the dated observations in ${escapeHtml(state.name)}. Missing readings do not mean no illness.</p>
+      </div>
+      <div data-region="pathogen-tiles">${pathogenTiles(model, { weekEnding, provenance })}</div>
       ${aeoHeaderAsides(ctx, { stateName: state.name })}
     </div>
   </header>
@@ -63,19 +77,9 @@ export function statePage(ctx, state) {
     <div class="container">
       <div class="state-layout">
         <div class="stack" style="--flow: var(--space-2xl)">
-          <div data-region="threat-card" data-state="${escapeHtml(state.abbr)}" data-week="${escapeHtml(weekEnding)}">
-            ${threatCard(state, model, { weekEnding, provenance })}
-          </div>
           ${weekInBrief(state, model, weekEnding, provenance)}
           ${trendDisclaimer()}
           <div data-region="takeaways">${takeawaysBlock(state, model, signals, { live: Boolean(provenance?.live), provenance, peers, weekEnding })}</div>
-          <div>
-            <div class="section-head section-rule">
-              <h2>By virus</h2>
-              <p class="text-secondary">Separate pathogen indices for the dated observations in ${escapeHtml(state.name)}. Missing readings do not mean no illness.</p>
-            </div>
-            <div data-region="pathogen-tiles">${pathogenTiles(model, { weekEnding, provenance })}</div>
-          </div>
           ${showOhioWastewaterNote ? ohioWastewaterNote() : ''}
           ${showMinnesotaCaseNote ? minnesotaCaseNote() : ''}
           ${epidemicTrendBlock({ state, plan: ctx.epidemicTrend, signals, model, provenance })}

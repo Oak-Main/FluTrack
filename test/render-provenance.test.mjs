@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeModel } from '../src/scripts/model.js';
-import { arcGauge, pathogenTiles, provenanceBadge, provenanceStrip, severityMeter, signalRows, stateChip, threatCard, trendChip } from '../src/scripts/render.js';
+import { pathogenTiles, provenanceBadge, provenanceStrip, severityMeter, signalRows, stateChip, threatCard, trendChip } from '../src/scripts/render.js';
 import { observationWeek, readingStatus } from '../src/scripts/reading-provenance.js';
 
 const state = { name: 'Maryland', abbr: 'MD' };
@@ -92,10 +92,10 @@ test('signals and source tags credit only contributing measurements with their o
   assert.doesNotMatch(provenanceStrip({ ...context, sources: [] }), /NREVSS|NWSS|>NSSP</);
 });
 
-test('absence of a combined reading does not give the gauge a minimal needle', () => {
+test('absence of a combined reading marks no step on the scale', () => {
   const html = threatCard(state, computeModel({}, context));
   assert.match(html, /Missing surveillance data does not mean no illness/);
-  assert.doesNotMatch(html, /class="gauge__needle"/);
+  assert.doesNotMatch(html, /data-current|data-on="true"|Index \d/);
   assert.doesNotMatch(html, /<article class="threat" data-sev="0"/);
 });
 
@@ -117,7 +117,7 @@ test('unknown provenance is unverified in both strip and badge, without illustra
   }
 });
 
-test('unverified numeric inputs have no health level, colored token, gauge needle or observed trend', () => {
+test('unverified numeric inputs have no health level, colored token, marked step or observed trend', () => {
   const signals = bundle([1, 2], { kind: 'unknown' });
   const model = computeModel(signals, context);
   const card = threatCard(state, model, { provenance: context });
@@ -125,10 +125,18 @@ test('unverified numeric inputs have no health level, colored token, gauge needl
   assert.match(card, /id="threat-reading">Unknown<\/p>/);
   assert.match(card, /Unverified provenance/);
   assert.match(card, /does not establish current conditions/);
-  assert.doesNotMatch(card + tiles, /data-sev="\d"|gauge__needle|trend--(?:up|down|flat)|Rising|Falling|Holding steady/);
+  assert.doesNotMatch(card + tiles, /data-sev="\d"|data-current|data-on="true"|Index \d|trend--(?:up|down|flat)|Rising|Falling|Holding steady/);
   assert.match(tiles, /Unverified provenance; current conditions unknown/);
   assert.doesNotMatch(tiles, /level-token__word">(?:Minimal|Low|Moderate|High|Very High)/);
-  assert.doesNotMatch(arcGauge(model, { provenance: context }), /gauge__needle|data-sev/);
   assert.doesNotMatch(stateChip({ ...state, slug: 'maryland' }, model), /data-sev|aria-label="level/);
   assert.match(signalRows(signals, { model, provenance: context }), /No contributing signal detail/);
+});
+
+test('the card names all five steps and marks only the reported one', () => {
+  const model = computeModel(bundle([1, 2]), context);
+  const html = threatCard(state, model, { provenance: context });
+  for (const name of ['Minimal', 'Low', 'Moderate', 'High', 'Very High']) assert.match(html, new RegExp(`</span>${name}</span>`));
+  assert.equal(html.match(/data-current="true"/g).length, 1);
+  assert.match(html, new RegExp(`data-current="true"><span class="meter__seg" data-on="true"></span>${model.label}</span>`));
+  assert.match(html, new RegExp(`Index ${model.composite} of 100`));
 });
