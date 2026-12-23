@@ -1,0 +1,76 @@
+name: Refresh text copies
+
+# flufollower.com/*.md and /llms.txt are answered by the shared edge Worker from
+# Workers KV, not by Pages, so a site release leaves them unchanged. This job
+# rebuilds the copies from the live CDC feed and stores them after each release
+# and after the daily CDC pull.
+#
+# One-time setup: repository secret CLOUDFLARE_API_TOKEN with Workers KV
+# Storage: Edit (deploy-ingest.yml uses the same secret). Until it exists the
+# run leaves a warning and prints the copies in its log, to be stored by hand;
+# a manual run fails with the instruction.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7 21 * * *' # daily, after the CDC pull and the publication check
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-text-copies
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # "require" stops the job instead of storing sample data.
+      - name: Build from the live CDC feed
+        env:
+          LIVE_PRERENDER: require
+        run: |
+          node build/build.mjs
+          node build/check.mjs
+
+      - name: Compile and lint the copies
+        run: |
+          pip install beautifulsoup4
+          python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir dist
+          python scripts/aeo_build_linter.py --config aeo.config.json --dist-dir dist --mode master
+
+      - name: Store the copies
+        if: env.HAS_TOKEN == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 820e7cee61fccc60d14c8e20bc686942
+        run: npx --yes wrangler@4.135.0 kv bulk put dist/_aeo_kv/kv_upload.json --namespace-id acdfe3e449874e9482758b647bac0559 --remote
+
+      - name: Print the copies when there is no credential
+        if: env.HAS_TOKEN != 'true'
+        env:
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          echo "::group::kv_upload.json"
+          python -c "import json; [print('KV_ENTRY ' + json.dumps(e)) for e in json.load(open('dist/_aeo_kv/kv_upload.json')) if '/aeo/' not in e['key']]"
+          echo "::endgroup::"
+          msg="CLOUDFLARE_API_TOKEN is not set: the stored text copies were not refreshed. Add the repository secret (see docs/DEPLOY-FEATURE.md §3)."
+          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$MANUAL" = "true" ]; then echo "::error::$msg"; exit 1; fi
+          echo "::warning::$msg"

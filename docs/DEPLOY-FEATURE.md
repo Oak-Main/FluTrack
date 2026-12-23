@@ -101,7 +101,10 @@ rotation, 90-day purge, anomaly checks, aggregates). Manual maintenance:
 
 `.github/workflows/deploy-ingest.yml` can redeploy the Worker from GitHub once a
 `CLOUDFLARE_API_TOKEN` repository secret (Workers Scripts: Edit, D1: Edit,
-Workers KV: Edit) exists.
+Workers KV: Edit) exists. `refresh-text-copies.yml` uses the same secret to store
+the Markdown copies and `llms.txt` after each release and each daily pull. The
+shared edge Worker answers those addresses from KV namespace
+`acdfe3e449874e9482758b647bac0559`, so a Pages release alone does not update them.
 
 ## 4. Verify production
 

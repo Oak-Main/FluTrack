@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { escapeHtml, formatDate } from '../../src/scripts/util.js';
 import { threatCard, pathogenTiles, signalRows, levelToken, trendChip } from '../../src/scripts/render.js';
 import { trendDisclaimer, breadcrumbs, adSlot, seasonKitModule } from '../lib/partials.mjs';
@@ -14,6 +15,9 @@ import {
   signalsComparedSection,
   whenToUseSection,
 } from '../lib/aeo.mjs';
+
+// Only the pages listed here are compiled into a Markdown copy.
+const { pages: COPIED_PAGES } = JSON.parse(readFileSync(new URL('../../aeo.config.json', import.meta.url), 'utf8'));
 
 /** Build a per-state report without changing its data or URL contract. */
 export function statePage(ctx, state) {
@@ -139,7 +143,7 @@ export function statePage(ctx, state) {
     title: stateHeading(state),
     description,
     path: `/state/${state.slug}/`,
-    mdAlternate: `/state/${state.slug}.md`,
+    mdAlternate: COPIED_PAGES.some((page) => page.path === `/state/${state.slug}/`) ? `/state/${state.slug}.md` : null,
     body,
     scripts: ['/assets/js/app.js', '/assets/js/sticky-status.js'],
     ogType: 'article',

@@ -19,6 +19,14 @@ const ENTRIES = [
   {
     date: '2026-12-23',
     kind: 'Interface',
+    title: 'Links to plain-text copies now point only to copies that exist',
+    body:
+      'Every state page named a plain-text copy for software to read, but only eight states have one, so the other 43 links led nowhere. A page now names a copy only when there is one. Readings are unchanged.',
+    affectsReadings: false,
+  },
+  {
+    date: '2026-12-23',
+    kind: 'Interface',
     title: 'State pages now open with the reading',
     body:
       'On state pages the rating card now sits directly under the title instead of below the introduction and key facts, which move under the virus breakdown. The card shows the level, its week, the index out of 100 and the trend, with all five levels named on one scale in place of the dial. The home page introduction is shorter, and the privacy choices fit on one row on phones. Readings are unchanged.',

@@ -299,3 +299,8 @@ test('the reading comes before the introduction, and the key facts follow the vi
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(order.at(-1) < body.indexOf('</header>'), 'the key facts stay in the article header');
 });
+
+test('a state page names a Markdown copy only when one is compiled', () => {
+  assert.match(layout(statePage(ctx, find('CA'))), /text\/markdown" href="https:\/\/flufollower\.com\/state\/california\.md"/);
+  assert.doesNotMatch(layout(statePage(ctx, find('MD'))), /text\/markdown/);
+});
