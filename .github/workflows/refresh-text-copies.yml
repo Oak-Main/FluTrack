@@ -2,8 +2,8 @@ name: Refresh text copies
 
 # flufollower.com/*.md and /llms.txt are answered by the shared edge Worker from
 # Workers KV, not by Pages, so a site release leaves them unchanged. This job
-# rebuilds the copies from the live CDC feed and stores them after each release
-# and after the daily CDC pull.
+# makes the copies from the pages that are public at that moment, so the two can
+# never disagree, and stores them after each release and each daily CDC pull.
 #
 # One-time setup: repository secret CLOUDFLARE_API_TOKEN with Workers KV
 # Storage: Edit (deploy-ingest.yml uses the same secret). Until it exists the
@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  checks: read
 
 concurrency:
   group: refresh-text-copies
@@ -33,34 +34,52 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # "require" stops the job instead of storing sample data.
-      - name: Build from the live CDC feed
+      # A release that did not publish leaves the stored copies as they are.
+      - name: Wait for Cloudflare Pages to publish this release
+        if: github.event_name == 'push'
         env:
-          LIVE_PRERENDER: require
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node build/build.mjs
-          node build/check.mjs
+          for _ in $(seq 40); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Cloudflare%20Pages" --jq '.check_runs[0].conclusion // ""')
+            if [ "$result" = "success" ]; then exit 0; fi
+            if [ -n "$result" ]; then echo "::error::Cloudflare Pages finished with: $result"; exit 1; fi
+            sleep 15
+          done
+          echo "::error::Cloudflare Pages did not finish within 10 minutes"
+          exit 1
 
-      - name: Compile and lint the copies
+      - name: Download the public pages
+        run: |
+          python - <<'PY' > pages.txt
+          import json
+          config = json.load(open('aeo.config.json'))
+          for page in config['pages']:
+              print(config['origin'] + page['path'], page['file'])
+          PY
+          while read -r url file; do
+            curl --fail --silent --show-error --location --retry 3 --create-dirs --output "public-pages/$file" "$url"
+          done < pages.txt
+          if grep -rlE 'Sample data|Demonstration only' public-pages; then
+            echo "::error::A public page shows sample data; the copies were not refreshed"
+            exit 1
+          fi
+
+      - name: Compile the copies
         run: |
           pip install beautifulsoup4
-          python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir dist
-          python scripts/aeo_build_linter.py --config aeo.config.json --dist-dir dist --mode master
+          python scripts/compile_md_mirrors.py --config aeo.config.json --dist-dir public-pages
 
       - name: Store the copies
         if: env.HAS_TOKEN == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 820e7cee61fccc60d14c8e20bc686942
-        run: npx --yes wrangler@4.135.0 kv bulk put dist/_aeo_kv/kv_upload.json --namespace-id acdfe3e449874e9482758b647bac0559 --remote
+        run: npx --yes wrangler@4.135.0 kv bulk put public-pages/_aeo_kv/kv_upload.json --namespace-id acdfe3e449874e9482758b647bac0559 --remote
 
       - name: Print the copies when there is no credential
         if: env.HAS_TOKEN != 'true'
@@ -68,7 +87,7 @@ jobs:
           MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           echo "::group::kv_upload.json"
-          python -c "import json; [print('KV_ENTRY ' + json.dumps(e)) for e in json.load(open('dist/_aeo_kv/kv_upload.json')) if '/aeo/' not in e['key']]"
+          python -c "import json; [print('KV_ENTRY ' + json.dumps(e)) for e in json.load(open('public-pages/_aeo_kv/kv_upload.json')) if '/aeo/' not in e['key']]"
           echo "::endgroup::"
           msg="CLOUDFLARE_API_TOKEN is not set: the stored text copies were not refreshed. Add the repository secret (see docs/DEPLOY-FEATURE.md §3)."
           echo "$msg" >> "$GITHUB_STEP_SUMMARY"
