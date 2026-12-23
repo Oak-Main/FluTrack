@@ -453,3 +453,23 @@ test('the source ledger distinguishes reported historic periods from current con
     assert.deepEqual(live.sources, ['NSSP Emergency Department Visits']);
   } finally { restore(); }
 });
+
+test('impossible site values never reach a state wastewater reading', () => {
+  const rows = [['ID:1', '2.6e21'], ['ID:2', '-4'], ['ID:3', '501'], ['ID:4', '3'], ['ID:5', '4'], ['ID:6', '5']]
+    .map(([id, value]) => wwRow('Utah', id, 'State_Territory', 'RSV', value, LATEST));
+  const latest = parseWastewaterRows(rows).get('UT').at(-1);
+  assert.equal(latest.rsv, 4);
+  assert.equal(latest.coverage.rsv.reportingSites, 3);
+});
+
+test('the state wastewater series follows one virus: the highest on its own CDC scale', () => {
+  const week = (days) => new Date(Date.parse(`${LATEST}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
+  const ww = new Map([['MD', [
+    { week: week(7), influenza: 12, covid: 4, rsv: 5 },
+    { week: LATEST, influenza: 9, covid: 6, rsv: 7 },
+  ]]]);
+  const md = assembleLiveSignals({ ww, now: ANCHOR_NOW }).signalsByAbbr.get('MD');
+  assert.equal(md.wastewaterVirus, 'rsv');
+  assert.deepEqual(md.wastewaterSeries, [5, 7], 'no switch of virus partway through');
+  assert.equal(md.provenance.metrics.wastewater.coverage.pathogen, 'rsv');
+});

@@ -255,3 +255,19 @@ test('explicit unknown pathogen observations cannot be promoted by verified live
   assert.deepEqual(nat.pathogens.covid.edPercentSeries, []);
   assert.equal(computeModel(nat).pathogens.covid.level, null);
 });
+
+test('national wastewater averages one virus at a time, and a virus from a few states cannot lead', () => {
+  const list = cohort(30).map((signal, i) => {
+    const ww = (values) => ({ wastewaterSeries: values, provenance: { kind: 'live', metrics: { wastewater: liveMetric(values) } } });
+    return { ...signal, wastewaterSeries: [6], wastewaterVirus: 'covid', pathogens: {
+      influenza: ww([3, 3, i % 2 ? 4 : 6]), covid: ww([6, 6, i % 2 ? 5 : 7]), ...(i < 3 ? { rsv: ww([20, 20, 20]) } : {}),
+    } };
+  });
+  const nat = nationalSignals(list);
+  assert.equal(nat.wastewaterVirus, 'covid');
+  assert.deepEqual(nat.wastewaterSeries.at(-1), 6);
+  assert.equal(nat.provenance.metrics.wastewater.coverage.pathogen, 'covid');
+  const model = computeModel(nat);
+  assert.equal(model.wastewater.virus, 'covid');
+  assert.equal(model.wastewater.label, 'Moderate');
+});

@@ -26,7 +26,7 @@
 // ===========================================================================
 
 import { stateByAbbr, states } from './states-data.js';
-import { labelToLevel } from './threat-index.js';
+import { labelToLevel, leadWastewater } from './threat-index.js';
 
 // TrueAPI Phase 1: the browser's live refresh reads the portfolio ingest worker's
 // warm copies (CORS-open, refreshed on the 6h cron slot) instead of querying CDC
@@ -147,6 +147,13 @@ export const MIN_WASTEWATER_SITES = 3;
  */
 export const STALE_RUN_REPORTS = 3;
 const WVAL_FLOOR = 1;
+
+/**
+ * Upper bound for a plausible site WVAL. The published column has carried
+ * absurd values (2.6e21); anything above this is a data error, not a reading.
+ * workers/ingest/src/normalize.js applies the same bound to county readings.
+ */
+export const MAX_SITE_WVAL = 500;
 
 /** Regex identifying non-commercial (CC BY-NC 4.0) wastewater sources to exclude. */
 const NONCOMMERCIAL_SOURCE = /scan|wastewaterscan|verily|stanford|emory/i;
@@ -361,7 +368,7 @@ export function parseWastewaterRows(rows) {
     // Identifiable sites are required to substantiate site coverage. Anonymous
     // duplicate rows must not become three independently reporting sewersheds.
     const site = pickField(row, f.site);
-    if (site == null || !Number.isFinite(wval)) continue;
+    if (site == null || !Number.isFinite(wval) || wval < 0 || wval > MAX_SITE_WVAL) continue;
     weekRecord.eligibleSites[pathogen].add(String(site));
     const key = `${st.abbr}|${pathogen}|${site}`;
     if (!bySite.has(key)) bySite.set(key, { abbr: st.abbr, pathogen, reports: [] });
@@ -443,10 +450,6 @@ export function hasSignalData(sig) {
 }
 
 const latestUsableWeek = (rows, keys) => [...rows].reverse().find((r) => keys.some((key) => Number.isFinite(r[key])))?.week || '';
-const peakWastewater = (row) => {
-  const values = PATHOGENS.map((p) => row[p]).filter(Number.isFinite);
-  return values.length ? Math.max(...values) : null;
-};
 
 function metricProvenance(rows, key, { dataset, source = {}, referenceWeek, geography, now, coverage = null, readValue = (r) => r[key] }) {
   const latest = rows.at(-1);
@@ -505,8 +508,12 @@ export function assembleLiveSignals({ ed = new Map(), ari = new Map(), ww = new 
     const edMetric = metricProvenance(edRows, 'combined', { ...common, dataset: DATASETS.edVisits, source: sourceMetadata.edVisits,
       coverage: { reportingPathogens: PATHOGENS.filter((p) => Number.isFinite(edRows.at(-1)?.[p])), requiredPathogensForDerivedCombined: PATHOGENS, populationCoverage: null } });
     const ariMetric = metricProvenance(ariRows, 'level', { ...common, dataset: DATASETS.ari, source: sourceMetadata.ari });
-    const wwMetric = metricProvenance(wwRows, 'combined', { ...common, dataset: DATASETS.wastewater, source: sourceMetadata.wastewater, readValue: peakWastewater,
-      coverage: { pathogens: wwRows.at(-1)?.coverage || null, minimumSitesPerPathogen: MIN_WASTEWATER_SITES, populationCoverage: null } });
+    // The state's wastewater input is one virus throughout: the one that scores
+    // highest on its own CDC scale in the latest week. Taking the largest number
+    // each week could switch virus, and so scale, partway through the series.
+    const wastewaterVirus = leadWastewater(wwRows.at(-1))?.virus || null;
+    const wwMetric = metricProvenance(wwRows, 'combined', { ...common, dataset: DATASETS.wastewater, source: sourceMetadata.wastewater, readValue: (r) => r[wastewaterVirus],
+      coverage: { pathogen: wastewaterVirus, pathogens: wwRows.at(-1)?.coverage || null, minimumSitesPerPathogen: MIN_WASTEWATER_SITES, populationCoverage: null } });
     const positivityMetric = { status: 'unavailable', contributes: false, reason: 'no-live-adapter', source: 'NREVSS laboratory test positivity', observationPeriod: { start: null, end: null, weekEnding: null }, publicationDate: null, retrievedAt: null, coverage: null, observations: [] };
     const provenance = {
       kind: 'live', geography,
@@ -528,6 +535,7 @@ export function assembleLiveSignals({ ed = new Map(), ari = new Map(), ww = new 
       ariLabel: ariMetric.contributes ? ariRows.at(-1).label : null,
       edCombinedSeries: metricSeries(edMetric),
       wastewaterSeries: metricSeries(wwMetric),
+      wastewaterVirus,
       positivityCombined: null,
       weekEnding: week,
       provenance,

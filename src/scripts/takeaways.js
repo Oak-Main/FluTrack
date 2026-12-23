@@ -17,7 +17,7 @@
 // ===========================================================================
 
 import { escapeHtml, formatDate, formatPct } from './util.js';
-import { BREAKPOINTS, SEVERITY_LABELS, bucketize } from './threat-index.js';
+import { WVAL_LABELS, wastewaterLevel } from './threat-index.js';
 import { MEASUREMENT_NAMES, ZERO_BASELINE_EXPLANATION, metricAvailable, observationWeek, readingStatus, resolveProvenance } from './reading-provenance.js';
 
 const VIRUS_NAMES = { influenza: 'flu', covid: 'COVID-19', rsv: 'RSV' };
@@ -102,8 +102,8 @@ export function weeklyTakeaways(state, model, signals = {}, { live = false, peer
       text: `Influenza accounted for ${formatPct(fluEd)} of emergency-department visits in the reported period. FluTrack's influenza index was ${flu.label.toLowerCase()}.` + trendSentence(flu.level, flu.trend),
     });
   } else if (fluWw != null && Number.isFinite(flu?.level)) {
-    const label = SEVERITY_LABELS[bucketize(fluWw, BREAKPOINTS.wastewater)].toLowerCase();
-    out.push({ lead: 'Flu', text: `The influenza wastewater activity index was ${fluWw.toFixed(1)} (${label} on FluTrack's scale) in the reported period.` + trendSentence(flu.level, flu.trend) });
+    const label = WVAL_LABELS[wastewaterLevel('influenza', fluWw)].toLowerCase();
+    out.push({ lead: 'Flu', text: `The influenza wastewater activity index was ${fluWw.toFixed(1)} (${label} on the CDC's influenza A scale) in the reported period.` + trendSentence(flu.level, flu.trend) });
   } else {
     out.push({ lead: 'Flu', text: `No usable influenza reading was available for ${name} in the reported observation period. No data does not mean no influenza.` });
   }
@@ -132,10 +132,10 @@ export function weeklyTakeaways(state, model, signals = {}, { live = false, peer
     .map((key) => ({ key, v: contributingValue(key, 'wastewater', 'wastewaterSeries') }))
     .filter((x) => x.v != null);
   if (ww.length) {
-    const readings = ww.map(({ key, v }) => `${VIRUS_NAMES[key]} ${v.toFixed(1)} (${SEVERITY_LABELS[bucketize(v, BREAKPOINTS.wastewater)].toLowerCase()} on FluTrack's scale)`);
+    const readings = ww.map(({ key, v }) => `${VIRUS_NAMES[key]} ${v.toFixed(1)} (${WVAL_LABELS[wastewaterLevel(key, v)].toLowerCase()})`);
     out.push({
       lead: 'Wastewater',
-      text: `Reported wastewater activity indices for ${name}: ${listJoin(readings)}. These indices are measured against each pathogen's baseline; they do not rank how common the viruses are.`,
+      text: `Reported wastewater activity indices for ${name}: ${listJoin(readings)}. Each level uses the CDC's own scale for that virus, so the same number can mean different levels, and the numbers do not rank how common the viruses are.`,
     });
   } else {
     const basis = (model.contributors || []).map((c) => CONTRIBUTOR_NAMES[c]).filter(Boolean);
