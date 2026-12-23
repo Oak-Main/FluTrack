@@ -33,56 +33,56 @@
       "id": "state-california",
       "path": "/state/california/",
       "file": "state/california/index.html",
-      "title": "California Respiratory Observations",
+      "title": "Flu in California: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for California."
     },
     {
       "id": "state-texas",
       "path": "/state/texas/",
       "file": "state/texas/index.html",
-      "title": "Texas Respiratory Observations",
+      "title": "Flu in Texas: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Texas."
     },
     {
       "id": "state-new-york",
       "path": "/state/new-york/",
       "file": "state/new-york/index.html",
-      "title": "New York Respiratory Observations",
+      "title": "Flu in New York: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for New York."
     },
     {
       "id": "state-florida",
       "path": "/state/florida/",
       "file": "state/florida/index.html",
-      "title": "Florida Respiratory Observations",
+      "title": "Flu in Florida: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Florida."
     },
     {
       "id": "state-illinois",
       "path": "/state/illinois/",
       "file": "state/illinois/index.html",
-      "title": "Illinois Respiratory Observations",
+      "title": "Flu in Illinois: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Illinois."
     },
     {
       "id": "state-ohio",
       "path": "/state/ohio/",
       "file": "state/ohio/index.html",
-      "title": "Ohio Respiratory Observations",
+      "title": "Flu in Ohio: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Ohio."
     },
     {
       "id": "state-minnesota",
       "path": "/state/minnesota/",
       "file": "state/minnesota/index.html",
-      "title": "Minnesota Respiratory Observations",
+      "title": "Flu in Minnesota: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Minnesota."
     },
     {
       "id": "state-washington",
       "path": "/state/washington/",
       "file": "state/washington/index.html",
-      "title": "Washington Respiratory Observations",
+      "title": "Flu in Washington: flu, COVID-19 and RSV activity",
       "description": "CDC flu, RSV, and COVID-19 surveillance and trend for Washington."
     }
   ],

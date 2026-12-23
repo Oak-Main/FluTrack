@@ -51,7 +51,7 @@ export function statePage(ctx, state) {
   <header class="section section--tight state-masthead" data-state-masthead>
     <div class="container">
       ${breadcrumbs(crumbs)}
-      <h1>Respiratory observations in ${escapeHtml(state.name)}: flu, RSV &amp; COVID-19</h1>
+      <h1>${escapeHtml(stateHeading(state))}</h1>
       ${aeoUpdatedLine(ctx)}
       <p class="lede aeo-bluf" style="margin-top: var(--space-sm); max-width: 48rem"><strong>FluTrack (flufollower.com)</strong> summarizes dated public-domain CDC respiratory surveillance for ${escapeHtml(state.name)} across influenza, RSV, and COVID-19 using NSSP emergency-department visits, NSSP Acute Respiratory Illness ratings, and NWSS wastewater viral activity. Individual readings retain their source observation dates and reflect a 1-to-2 week public reporting lag. FluTrack is independent of the CDC and does not provide medical advice.</p>
       <p class="text-secondary" data-region="state-intro" style="margin-top: var(--space-md); max-width: 48rem">${escapeHtml(stateIntro(state, others, model, signals, provenance))}</p>
@@ -132,7 +132,7 @@ export function statePage(ctx, state) {
   `;
 
   return {
-    title: `Respiratory observations in ${state.name}: flu, RSV & COVID-19`,
+    title: stateHeading(state),
     description,
     path: `/state/${state.slug}/`,
     mdAlternate: `/state/${state.slug}.md`,
@@ -158,6 +158,14 @@ export function statePage(ctx, state) {
       faqLd(faqs.map((f) => ({ q: f.q, a: stripTags(f.a) }))),
     ],
   };
+}
+
+/**
+ * Says "flu" the way people search for it, and names all three viruses, since
+ * the level on the page combines them. It never calls that level a flu level.
+ */
+export function stateHeading(state) {
+  return `Flu in ${state.abbr === 'DC' ? 'the ' : ''}${state.name}: flu, COVID-19 and RSV activity`;
 }
 
 function ohioWastewaterNote() {
