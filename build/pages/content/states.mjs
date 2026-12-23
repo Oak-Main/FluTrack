@@ -25,7 +25,7 @@ export default function states(ctx) {
   <section class="section section--tight state-masthead">
     <div class="container">
       ${breadcrumbs(crumbs)}
-      <h1>US respiratory activity map: flu, RSV and COVID-19 by state</h1>
+      <h1>US flu map: flu, COVID-19 and RSV by state</h1>
       <p class="lede" style="margin-top: var(--space-sm); max-width: 46rem">Browse all 50 states and DC for a combined respiratory index and the available by-virus readings. These are dated surveillance observations, with coverage that varies by state and source.</p>
       <p style="margin-top: var(--space-sm)">${provenanceBadge(ctx.provenance)}${asOf ? ` <span class="muted">observation period ending ${escapeHtml(asOf)}</span>` : ''}</p>
     </div>
@@ -46,7 +46,7 @@ export default function states(ctx) {
   </section>`;
   return {
     // The layout appends "· FluTrack" — no manual brand suffix here.
-    title: 'US Respiratory Activity Map — Flu, RSV & COVID by State',
+    title: 'US flu map: flu, COVID-19 and RSV by state',
     description: 'Dated flu, RSV and COVID-19 surveillance by state: a combined respiratory index, by-virus readings and coverage limits. Sample and missing data are labeled.',
     path: '/states/',
     body,

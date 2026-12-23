@@ -255,7 +255,7 @@ test('national and state map metadata describe dated respiratory coverage, inclu
   assert.match(imageAlt, /combined respiratory index.*illustrative U\.S\. map/);
   assert.doesNotMatch(imageAlt, /local respiratory threat|current activity|Minimal|Very High/);
   const page = statesPage(ctx);
-  assert.match(page.title, /Respiratory Activity Map/);
+  assert.match(page.title, /^US flu map: flu, COVID-19 and RSV by state$/);
   assert.doesNotMatch(page.description, /current|every state.*data/i);
   assert.match(page.body, /Sample data/);
   assert.match(page.body, /observation period ending/);
