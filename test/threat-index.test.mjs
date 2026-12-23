@@ -188,6 +188,9 @@ test('each virus keeps the CDC category at, just below and just above every cut 
         assert.equal(wastewaterLevel(virus, value), level, `${virus} ${value}`);
         assert.equal(scoreToLevel(wastewaterScore(virus, value)), level, `${virus} ${value} score`);
         assert.equal(scorePathogen(virus, { wastewaterSeries: [value] }).level, level, `${virus} ${value} alone`);
+        const state = buildThreatModel({ wastewaterSeries: [value], wastewaterVirus: virus });
+        assert.equal(state.level, level, `${virus} ${value} as a state's only input`);
+        assert.equal(scoreToLevel(state.composite), level, `${virus} ${value} shown score`);
       }
     });
   }
@@ -204,7 +207,7 @@ test('the composite uses the highest-graded virus, not the largest number', () =
   const model = buildThreatModel({ wastewaterSeries: [9, 10], pathogens });
   assert.equal(model.wastewater.virus, 'rsv');
   assert.equal(model.wastewater.label, 'High');
-  assert.equal(model.composite, Math.round(wastewaterScore('rsv', 8)));
+  assert.equal(model.composite, Math.floor(wastewaterScore('rsv', 8)));
 });
 
 test('a wastewater number with no known virus is not graded', () => {

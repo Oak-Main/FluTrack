@@ -336,7 +336,10 @@ export function buildThreatModel(signals = {}) {
       weightSum += w;
       contributors.push(part.key);
     }
-    composite = Math.round(acc / weightSum);
+    // With wastewater alone the level must stay the CDC's own category, so the
+    // score is not rounded up across a band edge (39.99 is Low, not 40).
+    const onlyWastewater = contributors.length === 1 && contributors[0] === 'wastewater';
+    composite = (onlyWastewater ? Math.floor : Math.round)(acc / weightSum);
     level = scoreToLevel(composite);
   }
 
