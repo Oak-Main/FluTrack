@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, revisedOn } from '../../lib/partials.mjs';
+import { pageHeader, prose, revisedOn } from '../../lib/partials.mjs';
 import { breadcrumbLd, organizationLd } from '../../lib/seo.mjs';
 
 /**
@@ -97,8 +97,6 @@ export default function contact(ctx) {
       <p class="text-secondary">${escapeHtml(disclaimers.notAffiliated)}</p>
     </div>
   `)}
-
-  ${signupBand()}
   `;
 
   return {

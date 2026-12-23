@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { site } from '../../lib/site.mjs';
-import { pageHeader, prose, signupBand, revisedOn, revisedLabel } from '../../lib/partials.mjs';
+import { pageHeader, prose, revisedOn, revisedLabel } from '../../lib/partials.mjs';
 import { breadcrumbLd } from '../../lib/seo.mjs';
 
 /**
@@ -94,8 +94,6 @@ export default function editorialPolicy(ctx) {
   `,
     { updated: revisedLabel('/editorial-policy/') }
   )}
-
-  ${signupBand()}
   `;
 
   return {

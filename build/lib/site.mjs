@@ -41,9 +41,7 @@ export const site = {
     legalName: 'Oak and Main Developers LLC',
     // A verifiable postal address is not decoration on a health-adjacent,
     // ad-supported site. It is what makes the publisher a real, locatable
-    // entity for an E-E-A-T assessment, and CAN-SPAM requires a valid physical
-    // address in any commercial email — so the surge-alert programme could not
-    // carry promotional content at all until this existed.
+    // entity for an E-E-A-T assessment.
     address: {
       street: '1223 Cleveland Ave, Suite 200',
       locality: 'San Diego',
@@ -213,19 +211,6 @@ export const processors = [
     docs: 'https://policies.google.com/privacy',
   },
   {
-    key: 'cloudflare-kv',
-    vendor: 'Cloudflare, Inc.',
-    service: 'Workers KV (surge-alert subscription store)',
-    purpose: 'Storing the email address and state you submit for surge alerts',
-    basis: 'Consent (you submit the form)',
-    dataCategories: 'Email address, chosen state, submission timestamp, country, user-agent',
-    retention: 'Until you unsubscribe or ask us to delete it',
-    deletionPath: 'admin@oakandmain.dev',
-    consentClass: 'essential',
-    status: 'Live',
-    docs: 'https://www.cloudflare.com/privacypolicy/',
-  },
-  {
     key: 'cloudflare-turnstile',
     vendor: 'Cloudflare, Inc.',
     service: 'Cloudflare Turnstile (bot check on the symptom-report form)',
@@ -251,19 +236,6 @@ export const processors = [
     consentClass: 'essential',
     status: 'Live',
     docs: 'https://www.cloudflare.com/privacypolicy/',
-  },
-  {
-    key: 'resend',
-    vendor: 'Resend, Inc.',
-    service: 'Transactional email delivery for surge alerts',
-    purpose: 'Sending the surge-alert emails you subscribe to',
-    basis: 'Consent (you subscribe, and can withdraw at any time)',
-    dataCategories: 'Email address, delivery metadata',
-    retention: 'Until you unsubscribe; delivery logs per the processor’s own retention',
-    deletionPath: 'admin@oakandmain.dev',
-    consentClass: 'essential',
-    status: 'Engaged — no alert email has been sent yet',
-    docs: 'https://resend.com/legal/privacy-policy',
   },
   {
     key: 'fcc-geocoder',

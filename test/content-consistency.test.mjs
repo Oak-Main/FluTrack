@@ -116,7 +116,7 @@ test('the national Week 48 report separates observations, preliminary admissions
     assert.match(copy, /Wastewater\. CDC’s national COVID-19 wastewater viral activity index rose from 9\.27 in the week ending Nov\. 28 to 11\.17 in the week ending Dec\. 5\. CDC rated both weeks High\./);
     assert.match(copy, /Forecast for the week ending Dec\. 19.*projected 1\.3%.*10,200 hospital admissions.*model estimates/);
   }
-  assert.equal(archive.lastmod, '2026-12-22');
+  assert.equal(archive.lastmod, '2026-12-23');
   assert.ok(archive.body.indexOf('id="cdc-week-48"') < archive.body.indexOf('id="cdc-week-47"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-12' })]) {
     assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)cdc-week-48"/);
@@ -155,7 +155,7 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
       assert.ok(page.body.includes(`https://smchealth.org/respiratory-virus-update-dec-${day}-2026/`));
     }
   }
-  assert.equal(archive.lastmod, '2026-12-22');
+  assert.equal(archive.lastmod, '2026-12-23');
   assert.ok(archive.body.indexOf('id="cdc-week-49"') < archive.body.indexOf('id="cdc-week-48"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-19' })]) {
     assert.doesNotMatch(home(ctx).body, /id="cdc-week-49"/);

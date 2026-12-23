@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, revisedOn } from '../../lib/partials.mjs';
+import { pageHeader, prose, revisedOn } from '../../lib/partials.mjs';
 import { breadcrumbLd, cdcDatasetLd } from '../../lib/seo.mjs';
 
 /**
@@ -174,8 +174,6 @@ export default function dataSources(ctx) {
       <p>${escapeHtml(disclaimers.notMedical)}</p>
     </div>
   `)}
-
-  ${signupBand()}
   `;
 
   return {

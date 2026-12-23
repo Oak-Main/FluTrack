@@ -192,9 +192,9 @@ test('the home section is a working no-JS form with every schema field, consent 
   assert.doesNotMatch(html, /challenges\.cloudflare\.com/, 'Turnstile is not loaded with the page');
 });
 
-test('without a Turnstile site key the report half says "opens soon" and posts nothing', () => {
+test('without a Turnstile site key the report half is absent', () => {
   const html = reportSection({ siteKey: '' });
-  assert.match(html, /open soon/);
+  assert.doesNotMatch(html, /open soon|Report how you feel|report__grid--pair/);
   assert.doesNotMatch(html, /action="\/api\/report"/);
   assert.match(html, /action="\/api\/area"/, 'checking an area still works');
 });

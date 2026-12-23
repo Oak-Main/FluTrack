@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, signupBand, breadcrumbs, revisedOn, revisedLabel } from '../../lib/partials.mjs';
+import { pageHeader, breadcrumbs, revisedOn, revisedLabel } from '../../lib/partials.mjs';
 import { breadcrumbLd, faqLd } from '../../lib/seo.mjs';
 
 /**
@@ -67,8 +67,6 @@ export default function faq(ctx) {
       </div>
     </div>
   </section>
-
-  ${signupBand()}
   `;
 
   return {
@@ -115,10 +113,6 @@ function faqGroups(disclaimers) {
         {
           q: 'How is the threat level calculated?',
           a: `<p>The model scores available wastewater viral activity, emergency-department visits and the Acute Respiratory Illness activity label from 0 to 100, blends them with fixed weights and maps the result to five levels. Laboratory positivity has a model weight but no live adapter; it appears only in illustrative samples. The trend compares the latest observation with the mean of up to three prior observations, not an ordinary week-over-week change. With insufficient history the trend is unknown. See our <a href="/methodology/">methodology</a> for each weight and threshold.</p>`,
-        },
-        {
-          q: 'How do surge alerts work?',
-          a: `<p>A surge alert is an optional email that flags when CDC data shows respiratory activity climbing in a state you follow. You pick a state, and FluTrack emails you when the trend for that state turns upward — at most about once a week, and never more often than the data warrants. You can set one up on the <a href="/alerts/">surge alerts</a> page and unsubscribe at any time. The alert reports what the data shows; it does not advise a course of action.</p>`,
         },
       ],
     },
@@ -186,7 +180,7 @@ function faqGroups(disclaimers) {
         },
         {
           q: 'Is my data private?',
-          a: `<p>FluTrack works without a login, and you never need an account to view any threat level. If you sign up for surge alerts, your email address is used only to send the alerts you asked for, and you can unsubscribe at any time. The full details of what is collected and how it is handled are in our <a href="/privacy/">privacy policy</a>.</p>`,
+          a: `<p>FluTrack works without a login, and you never need an account to view any threat level. The site has no email signup and does not ask for your name or email address. The full details of what is collected and how it is handled are in our <a href="/privacy/">privacy policy</a>.</p>`,
         },
       ],
     },

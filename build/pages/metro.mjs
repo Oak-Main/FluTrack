@@ -1,7 +1,7 @@
 import { escapeHtml, formatDate } from '../../src/scripts/util.js';
 import { threatCard, pathogenTiles, signalRows, levelToken, trendChip } from '../../src/scripts/render.js';
 import { observationWeek, presentationModel, resolveProvenance } from '../../src/scripts/reading-provenance.js';
-import { signupBand, trendDisclaimer, breadcrumbs, adSlot, seasonKitModule } from '../lib/partials.mjs';
+import { trendDisclaimer, breadcrumbs, adSlot, seasonKitModule } from '../lib/partials.mjs';
 import { breadcrumbLd, statePageLd, faqLd } from '../lib/seo.mjs';
 
 /**
@@ -114,11 +114,6 @@ export function metroPage(ctx, metro) {
             <a class="btn btn--block" href="/state/${state.slug}/">Open ${escapeHtml(state.name)}</a>
           </div>
           <div class="card">
-            <h2 style="font-size: var(--step-1)">Get ${escapeHtml(state.name)} alerts</h2>
-            <p class="text-secondary" style="margin: var(--space-2xs) 0 var(--space-md)">We'll email you when activity starts climbing here.</p>
-            <a class="btn btn--primary btn--block" href="/alerts/?state=${escapeHtml(state.abbr)}">Set up surge alerts</a>
-          </div>
-          <div class="card">
             <h2 style="font-size: var(--step-1)">Respiratory activity map</h2>
             <p class="text-secondary" style="margin: var(--space-2xs) 0 var(--space-md)">Compare dated state readings and their coverage.</p>
             <a class="btn btn--block" href="/states/">Open the activity map</a>
@@ -134,8 +129,6 @@ export function metroPage(ctx, metro) {
       <div style="margin-top: var(--space-md)">${faqs.map((f) => `<details class="faq-item"><summary>${escapeHtml(f.q)}</summary><div class="faq-item__body">${f.a}</div></details>`).join('')}</div>
     </div>
   </section>
-
-  ${signupBand({ compact: true })}
   `;
 
   // Hoisted so the WebPage JSON-LD describes THIS page with the same strings the

@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, revisedOn, revisedLabel } from '../../lib/partials.mjs';
+import { pageHeader, prose, revisedOn, revisedLabel } from '../../lib/partials.mjs';
 import { breadcrumbLd } from '../../lib/seo.mjs';
 
 /**
@@ -108,8 +108,6 @@ export default function terms(ctx) {
   `,
     { updated: revisedLabel('/terms/') }
   )}
-
-  ${signupBand()}
   `;
 
   return {

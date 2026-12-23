@@ -3,7 +3,7 @@ import { threatCard, pathogenTiles, signalRows, provenanceStrip } from '../../sr
 import { usMap } from '../../src/scripts/map-render.js';
 import { presentationModel } from '../../src/scripts/reading-provenance.js';
 import { icon } from '../../src/scripts/icons.js';
-import { signupBand, trendDisclaimer, adSlot } from '../lib/partials.mjs';
+import { trendDisclaimer, adSlot } from '../lib/partials.mjs';
 import { websiteLd, organizationLd, datasetLd, webApplicationLd, faqLd } from '../lib/seo.mjs';
 import { reportSection } from '../lib/report-section.mjs';
 import { epidemicTrendHomeLine } from '../lib/epidemic-trend-render.mjs';
@@ -193,8 +193,6 @@ export default function home(ctx) {
 
   ${syncedFaqSection({ id: 'flutrack-faq' })}
   </article>
-
-  ${signupBand()}
   ${adSlot('home-footer')}
   `;
 

@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../src/scripts/util.js';
 import { icon } from '../../../src/scripts/icons.js';
-import { pageHeader, prose, signupBand, revisedOn, revisedLabel } from '../../lib/partials.mjs';
+import { pageHeader, prose, revisedOn, revisedLabel } from '../../lib/partials.mjs';
 import { breadcrumbLd } from '../../lib/seo.mjs';
 
 /**
@@ -36,7 +36,7 @@ export default function privacy(ctx) {
 
     <div class="callout">
       <p class="callout__title">${icon('check')} The short version</p>
-      <p class="text-secondary">You can read the CDC threat level for every state without giving us anything at all. We ask for an email address only if you choose to sign up for surge alerts, and an anonymous symptom report only if you choose to send one. We do not sell your information, and we set no cross-site tracking cookies of our own.</p>
+      <p class="text-secondary">You can read the CDC threat level for every state without giving us anything at all. We never ask for an email address, and we ask for an anonymous symptom report only if you choose to send one. We do not sell your information, and we set no cross-site tracking cookies of our own.</p>
     </div>
 
     <h2>Who we are</h2>
@@ -46,16 +46,16 @@ export default function privacy(ctx) {
     <p>You can reach us about anything in this policy, including a request to access or delete your information, at <a href="mailto:${email}">${email}</a>.</p>
 
     <h2>What we collect</h2>
-    <p>We collect as little as the site can function on. In practice that falls into three narrow categories.</p>
+    <p>We collect as little as the site can function on. In practice that falls into four narrow categories.</p>
 
     <h3>Information you give us</h3>
-    <p>The only personal information you actively provide is what you submit to the <a href="/alerts/">surge-alert</a> form: your <strong>email address</strong> and the <strong>state</strong> you want alerts for. We use those two fields solely to send the weekly-at-most alert you asked for. We do not require a name, a password, or an account.</p>
+    <p>The site has no email signup, and it does not require a name, a password, or an account. If you choose to email us, we receive your <strong>email address</strong> and whatever you write, and we use them only to answer you.</p>
 
     <h3>Information collected automatically</h3>
     <p>Like almost every website, our hosting provider records standard <strong>server logs</strong> when a page is requested — typically your IP address, the time of the request, the page fetched, and your browser's user-agent string. These logs exist for security, abuse prevention, and understanding aggregate traffic. We measure traffic in aggregate with two analytics services, and we do not attempt to identify individual visitors from either. <strong>Cloudflare Web Analytics</strong> is cookieless and stores nothing on your device. <strong>Google Analytics 4</strong> measures aggregate traffic — pages viewed, approximate location and device type — and Google sets cookies (<code>_ga</code>, <code>_ga_*</code>) to do so. Google Analytics loads only if you allow analytics storage on our <a href="/consent/">privacy choices</a> page or banner; a Global Privacy Control signal from your browser is treated as declining it. Google's handling of this data is described in its <a href="https://policies.google.com/privacy">privacy policy</a>, and you can opt out of Google Analytics on every site with Google's <a href="https://tools.google.com/dlpage/gaoptout">browser add-on</a>.</p>
 
     <h3>Anonymous symptom reports — only if you send one</h3>
-    <p>The home page's “Report how you feel” form lets you add an anonymous report to a weekly county count. It is optional, needs a consent tick every time, and stores only the symptoms you tick, an age band and other optional answers, your county and state, the day and week, and a daily-salted one-way hash of your IP address used to limit repeat reports — never your name, email, IP address, exact location, full ZIP code or any free text. Reports are shown back only as county counts, never below five, are never shared or sold, and are deleted after 90 days. Because these are consumer health data, they are covered in full by our separate <a href="/consumer-health-data-privacy/">consumer health data privacy notice</a>. Checking your area without reporting stores nothing: a ZIP code you type is used once to find your county and discarded.</p>
+    <p>${site.turnstile.siteKey ? '' : 'Symptom reports are not open yet, so there is currently no form to fill in. This is how they will work when they open. '}The home page's “Report how you feel” form lets you add an anonymous report to a weekly county count. It is optional, needs a consent tick every time, and stores only the symptoms you tick, an age band and other optional answers, your county and state, the day and week, and a daily-salted one-way hash of your IP address used to limit repeat reports — never your name, email, IP address, exact location, full ZIP code or any free text. Reports are shown back only as county counts, never below five, are never shared or sold, and are deleted after 90 days. Because these are consumer health data, they are covered in full by our separate <a href="/consumer-health-data-privacy/">consumer health data privacy notice</a>. Checking your area without reporting stores nothing: a ZIP code you type is used once to find your county and discarded.</p>
 
     <h3>Approximate location — only when you ask for it</h3>
     <p>The home page offers a “Use my location” button. It does nothing unless you tap it and your browser then grants permission. If you do, your device provides approximate coordinates, which are sent once to the U.S. Federal Communications Commission's public <a href="https://geo.fcc.gov/">Area API geocoder</a> (<code>geo.fcc.gov</code>) purely to resolve which U.S. state you are in. That state is used to pre-select the picker for you and nothing more. <strong>We do not store your coordinates or your resolved location</strong> — the value is discarded as soon as the picker is set. If you never tap the button, no location is ever requested.</p>
@@ -72,13 +72,13 @@ export default function privacy(ctx) {
         <tbody>
           <tr>
             <th scope="row">Email address</th>
-            <td>To send the surge alerts you subscribe to</td>
-            <td>Until you unsubscribe, then removed</td>
+            <td>To answer you, only if you email us</td>
+            <td>As long as needed to deal with your message, or until you ask us to delete it</td>
           </tr>
           <tr>
             <th scope="row">Chosen state</th>
-            <td>To know which state's alerts to send you</td>
-            <td>With your subscription; also cached in your own browser</td>
+            <td>To reopen the picker on the state you last looked at</td>
+            <td>Kept only in your own browser</td>
           </tr>
           <tr>
             <th scope="row">Server logs (IP, time, user-agent)</th>
@@ -128,25 +128,21 @@ export default function privacy(ctx) {
       <li><strong>Google Analytics 4</strong> (Google LLC) — aggregate traffic measurement, loaded only if you allow analytics storage, as described above.</li>
       <li><strong>Cloudflare Web Analytics</strong> (Cloudflare, Inc.) — cookieless, aggregate traffic measurement.</li>
       <li><strong>Cloudflare Turnstile and Cloudflare D1 / Workers KV</strong> (Cloudflare, Inc.) — the bot check on the symptom-report form, which loads only when you use that form, and the storage for anonymous reports. Symptom reports are never sent to any analytics or advertising service.</li>
-      <li><strong>Our email provider</strong> — surge alerts are delivered through a reputable third-party email service that processes your email address on our behalf, under its own security and privacy commitments, solely to send the messages you requested.</li>
     </ul>
     <p>Where we describe a provider by role rather than by brand, it is because vendors can change; in every case they are used only for the narrow purpose above and are not permitted to use your information for their own marketing.</p>
 
-    <h2>Surge-alert emails and unsubscribing</h2>
-    <p>If you subscribe to surge alerts, we will email you when CDC data shows respiratory activity climbing in your chosen state — at most about once a week, and often less. Every alert email includes a one-click unsubscribe link, and unsubscribing takes effect immediately. You can also ask us to remove you by emailing <a href="mailto:${email}">${email}</a>. Once you unsubscribe, we delete your email address and state from the alert list.</p>
-
     <h2>How long we keep information</h2>
-    <p>We keep information only as long as it serves the purpose it was collected for. Subscription details (your email and state) are retained until you unsubscribe. Server logs are kept for a short operational window and then deleted or anonymized. Analytics are retained only in aggregate. Location data from the “Use my location” feature is never retained at all.</p>
+    <p>We keep information only as long as it serves the purpose it was collected for. If you email us, we keep the message as long as needed to deal with it, or until you ask us to delete it. Server logs are kept for a short operational window and then deleted or anonymized. Analytics are retained only in aggregate. Location data from the “Use my location” feature is never retained at all.</p>
 
     <h2>Children's privacy</h2>
-    <p>FluTrack is a general-audience information site and is not directed to children under 13. We do not knowingly collect personal information from children under 13. If you believe a child has provided us an email address through the alert form, contact us at <a href="mailto:${email}">${email}</a> and we will delete it.</p>
+    <p>FluTrack is a general-audience information site and is not directed to children under 13. We do not knowingly collect personal information from children under 13. If you believe a child has sent us personal information, contact us at <a href="mailto:${email}">${email}</a> and we will delete it.</p>
 
     <h2>Your privacy rights</h2>
     <p>Because we hold so little, exercising your rights is simple: email <a href="mailto:${email}">${email}</a> and tell us what you would like. We will honor requests to <strong>access</strong> the information associated with your email address, to <strong>correct</strong> it, or to <strong>delete</strong> it.</p>
-    <p>Depending on where you live, you may have additional rights under laws such as the EU/UK General Data Protection Regulation (GDPR) or the California Consumer Privacy Act (CCPA). In plain terms, that means you can ask us what we hold about you, ask us to delete it, and object to certain uses — and we will not treat you differently for asking. <strong>We do not sell your personal information</strong>, and we do not share it for cross-context behavioral advertising in exchange for payment. Where the GDPR applies, our lawful bases are your consent (for alert emails, which you can withdraw at any time) and our legitimate interest in keeping the site secure and understanding aggregate usage.</p>
+    <p>Depending on where you live, you may have additional rights under laws such as the EU/UK General Data Protection Regulation (GDPR) or the California Consumer Privacy Act (CCPA). In plain terms, that means you can ask us what we hold about you, ask us to delete it, and object to certain uses — and we will not treat you differently for asking. <strong>We do not sell your personal information</strong>, and we do not share it for cross-context behavioral advertising in exchange for payment. Where the GDPR applies, our lawful bases are your consent (for analytics, the location lookup and symptom reports) and our legitimate interest in keeping the site secure and understanding aggregate usage.</p>
 
     <h2>International visitors and data transfers</h2>
-    <p>FluTrack covers U.S. respiratory surveillance and is operated from, and hosted in, the United States. If you access the site from outside the United States, the limited information described here — for example, an email address you submit for alerts — will be processed in the United States, which may have different data-protection rules than your home country. By using the site or subscribing to alerts, you understand that this transfer takes place.</p>
+    <p>FluTrack covers U.S. respiratory surveillance and is operated from, and hosted in, the United States. If you access the site from outside the United States, the limited information described here — for example, a message you email us — will be processed in the United States, which may have different data-protection rules than your home country. By using the site, you understand that this transfer takes place.</p>
 
     <h2>Changes to this policy</h2>
     <p>We may update this policy as the site evolves or as the law requires. When we do, we will revise the “Last updated” date at the top of this page, and for material changes we will make the update prominent rather than quietly editing it in. Continued use of FluTrack after an update means you accept the revised policy.</p>
@@ -161,14 +157,12 @@ export default function privacy(ctx) {
   `,
     { updated: revisedLabel('/privacy/') }
   )}
-
-  ${signupBand()}
   `;
 
   return {
     title: 'Privacy Policy',
     description:
-      'How FluTrack handles your data: email only for surge alerts, analytics cookies only if you allow them, location used on tap and never stored — and your data rights.',
+      'How FluTrack handles your data: no email signup, analytics cookies only if you allow them, location used on tap and never stored — and your data rights.',
     path: '/privacy/',
     lastmod: revisedOn('/privacy/'),
     body,

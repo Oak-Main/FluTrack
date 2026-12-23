@@ -17,6 +17,14 @@ import { site, privacyEmail } from '../../lib/site.mjs';
  */
 const ENTRIES = [
   {
+    date: '2026-12-23',
+    kind: 'Interface',
+    title: 'Surge-alert email signup removed',
+    body:
+      'The site invited visitors to sign up for an email when activity rose in their state. No storage was connected to that form, so it could not save an address or send an alert, and the page answered a submission with a message that read like a confirmation. If you entered an address, no alert was set up and none will be sent. The form, its page and every description of the service have been removed, and the privacy policy, privacy choices page and vendor register no longer list it. The home page has also stopped showing a placeholder for symptom reports, which are not open. Readings are unchanged.',
+    affectsReadings: false,
+  },
+  {
     date: '2026-10-09',
     kind: 'Methodology',
     title: 'The CDC’s COVID-19 epidemic trend, shown separately from the index',
