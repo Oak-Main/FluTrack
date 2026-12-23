@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nationalSignals } from '../src/scripts/aggregate.js';
 import { computeModel } from '../src/scripts/model.js';
+import { signalRows } from '../src/scripts/render.js';
 import { states } from '../src/scripts/states-data.js';
 
 // A minimal well-formed state bundle, so each test can override just the field
@@ -270,4 +271,5 @@ test('national wastewater averages one virus at a time, and a virus from a few s
   const model = computeModel(nat);
   assert.equal(model.wastewater.virus, 'covid');
   assert.equal(model.wastewater.label, 'Moderate');
+  assert.match(signalRows(nat, { model }), /Average of 30 state readings, not the CDC&#39;s national level\. Moderate on the CDC&#39;s COVID-19 scale/);
 });
