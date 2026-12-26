@@ -130,13 +130,24 @@ test('the CDC national figures entered by hand show only with data for the same 
   }
 });
 
-test('a newer CDC week replaces every dated fact without an edit', () => {
+test('a newer CDC week replaces every dated national fact without an edit', () => {
   for (const page of dated(liveCtx('2026-12-19', '2026-12-29 16:03:50'))) {
     assert.match(page.body, /CDC observations through Dec 19, 2026 \(Week 50\)/, page.path);
     assert.match(page.body, /Last updated: <time datetime="2026-12-29">/, page.path);
     assert.match(page.body, /Average share of emergency-department visits across reporting states: [\d.]+% for influenza/, page.path);
     assert.match(page.body, /averaging [\d.]+ across 31 states/, page.path);
-    assert.doesNotMatch(page.body, /Week 4[789]|11\.48|Dec\. 1[28]|Current CDC FluView/, page.path);
+    // Only the named, source-dated local editorial section may retain an earlier
+    // observation date. The CDC live body and JSON-LD retain the strict freshness gate.
+    const localContext = /<section class="section section--tight" id="new-jersey-covid-update"[\s\S]*?<\/section>/;
+    const local = page.body.match(localContext);
+    if (page.path === '/') {
+      assert.ok(local, 'Week 50 home has explicitly dated NJ context');
+      assert.match(local[0], /New Jersey COVID-19 surveillance update[\s\S]*6\.1%[\s\S]*3\.6%/);
+      assert.match(local[0], /do not feed FluTrack’s CDC-based index/);
+    } else {
+      assert.equal(local, null, page.path);
+    }
+    assert.doesNotMatch(page.body.replace(localContext, ''), /Week 4[789]|11\.48|Dec\. 1[28]|Current CDC FluView/, page.path);
     assert.doesNotMatch(JSON.stringify(page.jsonld), /Week 49|Dec\. 1[28]/, page.path);
   }
 });
