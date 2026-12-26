@@ -11,6 +11,7 @@ import { hospitalSection, dailyStamp } from '../lib/daily-ingest.mjs';
 import { week47Ending, week47Report } from '../lib/week-47-report.mjs';
 import { week48Ending, week48Report } from '../lib/week-48-report.mjs';
 import { week49Ending, week49Report, week49CovidDirectionNote, sanMateoWeek49Report } from '../lib/week-49-report.mjs';
+import { newJerseyWeek50Ending, newJerseyWeek50Report } from '../lib/week-50-local-report.mjs';
 import {
   aeoUpdatedLine,
   aeoHeaderAsides,
@@ -29,6 +30,8 @@ const weeklyReports = new Map([
 export default function home(ctx) {
   const { site, states, national, weekEnding, provenance } = ctx;
   const weeklyReport = provenance.live ? weeklyReports.get(weekEnding) : undefined;
+  // Local dated context remains visible through the holiday publication gap.
+  const showNewJerseyUpdate = provenance.live && weekEnding >= newJerseyWeek50Ending && weekEnding <= '2026-12-26';
   const def = { ...national, model: presentationModel(national.model, { ...provenance, weekEnding }) };
   const stateOptions = states.map((s) => `<option value="${s.abbr}">${escapeHtml(s.name)}</option>`).join('');
   const mapEntries = states.map((s) => {
@@ -80,6 +83,7 @@ export default function home(ctx) {
       <a href="#breakdown">By virus</a>
       ${ctx.dailyIngest ? '<a href="#hospital-admissions">Hospital admissions</a>' : ''}
       ${weeklyReport ? `<a href="#${weeklyReport.id}">CDC weekly update</a>` : ''}
+      ${showNewJerseyUpdate ? '<a href="#new-jersey-covid-week-50">New Jersey update</a>' : ''}
       <a href="#state-map">State map</a>
       <a href="#check-area">County lookup</a>
       <a href="#cdc-respiratory-surveillance-signals-compared">Signals compared</a>
@@ -116,6 +120,10 @@ export default function home(ctx) {
 
   ${weeklyReport?.id === 'cdc-week-49' ? `<section class="section section--tight" id="san-mateo-covid-update" aria-labelledby="san-mateo-covid-week-49"><div class="container container--narrow prose">
     ${sanMateoWeek49Report()}
+  </div></section>` : ''}
+
+  ${showNewJerseyUpdate ? `<section class="section section--tight" id="new-jersey-covid-update" aria-labelledby="new-jersey-covid-week-50"><div class="container container--narrow prose">
+    ${newJerseyWeek50Report()}
   </div></section>` : ''}
 
   <section class="section below-fold" id="state-map" data-aeo-interactive="true" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">
