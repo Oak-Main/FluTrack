@@ -391,6 +391,8 @@ main { flex: 1 0 auto; }
 /* Directory and footer ---------------------------------------------------- */
 .state-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); border-top: 2px solid var(--text); }
 .state-chip { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 3rem; padding: var(--space-sm) var(--space-md); color: var(--text); text-decoration: none; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+/* Preserve HTML hidden semantics despite authored flex display. */
+.state-chip[hidden], #state-empty[hidden] { display: none; }
 .state-chip:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
 .state-chip__name { font-weight: var(--weight-semibold); }
 .state-chip__status { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--text-secondary); font-size: var(--step--1); }
