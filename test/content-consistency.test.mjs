@@ -200,9 +200,10 @@ test('December 23 Colorado state surveillance stays dated, geographically scoped
       assert.match(copy, /Dec\. 23 release reported 230 COVID-19 hospital admissions.*Dec\. 19, 2026.*up 19% from 193.*Dec\. 12/);
       assert.match(copy, /8\.9% from 8\.1%.*1\.6%.*up from 1\.2%/);
       assert.match(copy, /Colorado state surveillance observations, not nationwide estimates.*separate from CDC’s preliminary admissions series.*rather than FluTrack’s prior-observation mean.*do not feed FluTrack’s CDC-based index/);
-      assert.ok(page.body.includes('https://cdphe.colorado.gov/viral-respiratory-diseases-report'));
+      const hrefs = [...page.body.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
+      assert.ok(hrefs.some((href) => href === 'https://cdphe.colorado.gov/viral-respiratory-diseases-report'));
       for (const item of ['f6c55532cd904eebb2165b537e8e1945', '243dacd32c234f7d9dd0dd8957620b50', 'c2a017a62e5c4ab1a766cc391edb888f']) {
-        assert.ok(page.body.includes(`https://www.arcgis.com/home/item.html?id=${item}`));
+        assert.ok(hrefs.some((href) => href === `https://www.arcgis.com/home/item.html?id=${item}`));
       }
       assert.doesNotMatch(JSON.stringify(page.jsonld), /Colorado COVID-19 surveillance update|230 COVID-19 hospital admissions/);
     }
