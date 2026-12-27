@@ -9,6 +9,7 @@ import { stateIntro, weekInBrief, stateFaqs, stateDescription, sourceEvidence } 
 import { presentationModel } from '../../src/scripts/reading-provenance.js';
 import { epidemicTrendBlock } from '../lib/epidemic-trend-render.mjs';
 import { stateAdmissionsSection } from '../lib/daily-ingest.mjs';
+import { coloradoWeek50Report } from '../lib/week-50-local-report.mjs';
 import {
   aeoUpdatedLine,
   aeoHeaderAsides,
@@ -32,6 +33,8 @@ export function statePage(ctx, state) {
     && covidWastewater.observationPeriod?.weekEnding === '2026-11-28';
   // The page week limits the editorial display. MDH supplies the case dates below.
   const showMinnesotaCaseNote = state.abbr === 'MN' && provenance?.live && weekEnding === '2026-12-05';
+  const showColoradoWeek50 = state.abbr === 'CO' && provenance?.live
+    && weekEnding >= '2026-12-19' && weekEnding <= '2026-12-26';
   const description = stateDescription(state, model, signals, weekEnding, provenance);
   const crumbs = [
     { name: 'Home', path: '/' },
@@ -86,6 +89,9 @@ export function statePage(ctx, state) {
           <div data-region="takeaways">${takeawaysBlock(state, model, signals, { live: Boolean(provenance?.live), provenance, peers, weekEnding })}</div>
           ${showOhioWastewaterNote ? ohioWastewaterNote() : ''}
           ${showMinnesotaCaseNote ? minnesotaCaseNote() : ''}
+          ${showColoradoWeek50 ? `<section class="stack" style="--flow: var(--space-sm)" id="colorado-covid-update" aria-labelledby="colorado-covid-week-50">
+            ${coloradoWeek50Report()}
+          </section>` : ''}
           ${epidemicTrendBlock({ state, plan: ctx.epidemicTrend, signals, model, provenance })}
           ${stateAdmissionsSection(ctx.dailyIngest, state)}
           ${adSlot('state-by-virus')}

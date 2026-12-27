@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import home from '../build/pages/home.mjs';
+import { statePage } from '../build/pages/state.mjs';
 import { metroPage, metros } from '../build/pages/metro.mjs';
 import methodology from '../build/pages/content/methodology.mjs';
 import dataSources from '../build/pages/content/data-sources.mjs';
@@ -185,6 +186,31 @@ test('December 24 NJ surveillance is dated local context independent of the CDC 
   for (const ctx of [context('sample', { weekEnding: '2026-12-19' }), context('live', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2027-01-02' })]) {
     assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)new-jersey-covid-week-50"/);
     assert.match(season(ctx).body, /id="new-jersey-covid-week-50"/);
+  }
+});
+
+test('December 23 Colorado state surveillance stays dated, geographically scoped, and independent of CDC readings', () => {
+  const co = states.find((s) => s.abbr === 'CO');
+  const nj = states.find((s) => s.abbr === 'NJ');
+  for (const weekEnding of ['2026-12-19', '2026-12-26']) {
+    const live = context('live', { weekEnding });
+    for (const page of [home(live), season(live), statePage(live, co)]) {
+      assert.equal((page.body.match(/id="colorado-covid-week-50"/g) || []).length, 1);
+      const copy = plain(page.body);
+      assert.match(copy, /Dec\. 23 release reported 230 COVID-19 hospital admissions.*Dec\. 19, 2026.*up 19% from 193.*Dec\. 12/);
+      assert.match(copy, /8\.9% from 8\.1%.*1\.6%.*up from 1\.2%/);
+      assert.match(copy, /Colorado state surveillance observations, not nationwide estimates.*separate from CDC’s preliminary admissions series.*rather than FluTrack’s prior-observation mean.*do not feed FluTrack’s CDC-based index/);
+      for (const item of ['f6c55532cd904eebb2165b537e8e1945', '243dacd32c234f7d9dd0dd8957620b50', 'c2a017a62e5c4ab1a766cc391edb888f']) {
+        assert.ok(page.body.includes(`https://www.arcgis.com/home/item.html?id=${item}`));
+      }
+      assert.doesNotMatch(JSON.stringify(page.jsonld), /Colorado COVID-19 surveillance update|230 COVID-19 hospital admissions/);
+    }
+    assert.doesNotMatch(statePage(live, nj).body, /id="colorado-covid-week-50"/);
+  }
+  for (const ctx of [context('sample', { weekEnding: '2026-12-19' }), context('live', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2027-01-02' })]) {
+    assert.doesNotMatch(home(ctx).body, /id="colorado-covid-week-50"/);
+    assert.doesNotMatch(statePage(ctx, co).body, /id="colorado-covid-week-50"/);
+    assert.match(season(ctx).body, /id="colorado-covid-week-50"/);
   }
 });
 
