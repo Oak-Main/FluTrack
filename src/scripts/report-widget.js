@@ -3,11 +3,13 @@
 // server-rendered forms in the home page (build/lib/report-section.mjs).
 // No dependencies; loaded lazily by report-boot.js.
 //
-//   * first interaction → GET /api/area (approximate location) → "Looks like
-//     you're near <County>, <ST> — Correct? [Yes] [Change ZIP]"
+//   * explicit submit only: focusing or typing in the section loads this
+//     module, but never calls /api/area until the visitor submits the form
+//     (with a 5-digit ZIP, or deliberately blank for approximate IP location)
 //   * the result card is the same markup the no-JS page renders
 //     (report-render.js), then the globe loads lazily after it
-//   * the Turnstile script loads only once the report form is used
+//   * the Turnstile script loads only once the visitor consents on or submits
+//     the report form
 //   * one report per device per 7 days: localStorage "ff_last_report" holds
 //     only a timestamp (disclosed on /vendors/ and in the privacy notices)
 // ===========================================================================
@@ -143,12 +145,13 @@ function turnstileToken() {
 async function submitArea(form) {
   const zip = (form.elements.zip?.value || '').trim();
   const areaStatus = $('[data-area-status]');
-  if (zip && !/^\d{5}$/.test(zip)) return status(areaStatus, 'Please enter a 5-digit ZIP code.', 'error');
-  status(areaStatus, 'Loading this week’s CDC data…');
+  if (zip && !/^\d{5}$/.test(zip)) return status(areaStatus, 'Please enter a 5-digit U.S. ZIP code.', 'error');
+  status(areaStatus, 'Loading dated CDC observations…');
   try {
-    const payload = zip ? await getArea(zip) : current || (await getArea(''));
-    if (zip) confirmedZip = zip;
-    $('[data-confirm]').hidden = true;
+    const payload = await getArea(zip);
+    confirmedZip = zip;
+    const confirmBox = $('[data-confirm]');
+    if (confirmBox) confirmBox.hidden = true;
     status(areaStatus, '');
     render(payload);
   } catch (e) {
@@ -221,15 +224,18 @@ export function handleSubmit(form, submitter) {
 }
 
 export function init(root) {
-  if (section) return { handleSubmit };
+  if (section === root) return { handleSubmit };
   section = root;
-  locate();
+  current = null;
+  confirmedZip = '';
   $('[data-confirm-yes]')?.addEventListener('click', () => {
-    $('[data-confirm]').hidden = true;
+    const confirmBox = $('[data-confirm]');
+    if (confirmBox) confirmBox.hidden = true;
     if (current) render(current);
   });
   $('[data-confirm-change]')?.addEventListener('click', () => {
-    $('[data-confirm]').hidden = true;
+    const confirmBox = $('[data-confirm]');
+    if (confirmBox) confirmBox.hidden = true;
     $('#area-zip')?.focus();
   });
   const form = $('[data-report-form]');
@@ -238,7 +244,10 @@ export function init(root) {
     if (last && Date.now() - last < WEEK_MS) {
       status(form.querySelector('[data-report-status]'), 'You’ve already reported from this device this week — thank you.', 'success');
     }
-    form.addEventListener('focusin', () => loadTurnstile(form).catch(() => {}), { once: true });
+    const consentBox = form.elements?.consent;
+    consentBox?.addEventListener('change', () => {
+      if (consentBox.checked) loadTurnstile(form).catch(() => {});
+    });
   }
   return { handleSubmit };
 }

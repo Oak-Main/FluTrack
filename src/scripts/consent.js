@@ -321,6 +321,14 @@ function initPreferences() {
         /* ignore */
       }
       loaded.clear();
+      const cleared = { version: CONSENT_VERSION, grants: { ...DENY_ALL }, source: 'withdraw', recordedAt: null };
+      for (const fn of listeners) {
+        try {
+          fn(cleared);
+        } catch (err) {
+          /* a bad listener must not break the gate */
+        }
+      }
     }
     paint();
     refreshBanner();

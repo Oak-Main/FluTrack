@@ -29,7 +29,7 @@ export const PAGE_CSP = [
 export const PAGE_HEADERS = {
   'Content-Security-Policy': PAGE_CSP,
   'X-Frame-Options': 'DENY',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Referrer-Policy': 'no-referrer',
   'X-Robots-Tag': 'noindex',
 };
 

@@ -1,7 +1,11 @@
 /* FluTrack service worker (classic). Conservative by design for a data site:
    pages and data are network-FIRST (freshness wins; cache is only the offline
    fallback), while static assets are stale-while-revalidate. Cross-origin
-   requests (e.g. the CDC API) are never intercepted. */
+   requests (e.g. the CDC API) are never intercepted. Same-origin /api/
+   responses (county lookups, reports) are never intercepted or stored either:
+   Cache Storage ignores Cache-Control, so caching them here would keep a
+   looked-up ZIP or an IP-derived approximate location on the device until the
+   next release, overriding the `private, max-age=900` / `no-store` policy. */
 
 var VERSION = '__BUILD__';
 var CACHE = 'flutrack-' + VERSION;
@@ -35,6 +39,7 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // never touch cross-origin
+  if (url.pathname.indexOf('/api/') === 0) return; // lookups follow their own HTTP cache headers
 
   var isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') !== -1;
   var isData = url.pathname.indexOf('/data/') === 0;

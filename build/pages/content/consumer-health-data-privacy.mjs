@@ -28,18 +28,25 @@ export default function consumerHealthDataPrivacy(ctx) {
   const body = `
   ${pageHeader({
     title: 'Consumer health data privacy notice',
-    lede:
-      'How FluTrack handles the anonymous symptom reports you can send from the home page — what we collect, what we never collect, why, and for how long.',
+    lede: site.turnstile.siteKey
+      ? 'How FluTrack handles the optional anonymous symptom reports on the home page — what we collect, what we never collect, why, and for how long.'
+      : 'Symptom reporting is currently closed on FluTrack. This notice documents how anonymous symptom reports are designed to work before and if reporting is opened.',
   })}
 
   ${prose(
     `
     <div class="callout">
       <p class="callout__title">${icon('check')} The short version</p>
-      <p class="text-secondary">A symptom report is anonymous. We keep the symptoms you tick, an age band, your county and the week — never your name, email, exact location, IP address or full ZIP code. Reports are only ever shown back as counts for a county, never below five reports, and never shared with or sold to anyone. Raw reports are deleted after 90 days.</p>
+      <p class="text-secondary">${
+        site.turnstile.siteKey
+          ? ''
+          : '<strong>Symptom reports are not open right now:</strong> no symptom form is rendered on the home page, <code>POST /api/report</code> fails closed (HTTP 503), and zero visitor symptom records are collected. When open, a '
+      }${
+      site.turnstile.siteKey ? 'A ' : ''
+    }symptom report is anonymous: we keep only the symptoms you tick, optional categorical answers, your county and the week — never your name, email, exact location, raw IP address or full 5-digit ZIP code. Reports are shown back only as county counts (never below five), never shared or sold, and raw rows are purged after 90 days.</p>
     </div>
 
-    ${site.turnstile.siteKey ? '' : '<p><strong>Symptom reports are not open yet.</strong> This notice describes how they will be handled when they open.</p>\n    '}<p>This notice covers the “Report how you feel” feature on ${escapeHtml(site.origin.replace(/^https?:\/\//, ''))}. Symptom reports are <strong>consumer health data</strong> under laws such as Washington's My Health My Data Act, Nevada's SB 370 and Connecticut's consumer health data provisions, so we describe them separately from our general <a href="/privacy/">Privacy Policy</a>. FluTrack is not a health-care provider, and HIPAA does not apply to it. Sending a report is entirely optional: you can check your area without sending anything.</p>
+    ${site.turnstile.siteKey ? '' : '<p><strong>Current deployment status: dormant (closed).</strong> Until Cloudflare Turnstile and the daily maintenance schedule are enabled, symptom reporting remains switched off and zero consumer health data reports are accepted or stored. This notice describes the exact schema and safeguards in the codebase for when reporting opens.</p>\n    '}<p>This notice covers the “Report how you feel” feature on ${escapeHtml(site.origin.replace(/^https?:\/\//, ''))}. Symptom reports are <strong>consumer health data</strong> under laws such as Washington's My Health My Data Act, Nevada's SB 370 and Connecticut's consumer health data provisions, so we describe them separately from our general <a href="/privacy/">Privacy Policy</a>. FluTrack is not a health-care provider, and HIPAA does not apply to it. Sending a report is entirely optional: you can use “Check your area” without submitting a symptom report (standard HTTP request handling and caching for county lookups are described in our <a href="/privacy/">Privacy Policy</a>).</p>
 
     <h2>What we collect when you send a report</h2>
     <div class="table-wrap">
@@ -59,8 +66,8 @@ export default function consumerHealthDataPrivacy(ctx) {
     <h2>What we never collect</h2>
     <ul>
       <li>Your name, email address, phone number, date of birth or any account — there are no accounts.</li>
-      <li>Your exact location, GPS coordinates, street address or full five-digit ZIP code. If you type a ZIP code, it is used once to find your county and then discarded.</li>
-      <li>Your IP address. It is used only to make the scrambled code above and is never stored.</li>
+      <li>Your exact location, GPS coordinates, street address or full five-digit ZIP code. If you enter a five-digit ZIP code on a report, it is used once to resolve your county and is never stored in our report database (standard Cloudflare edge HTTP handling is described in our <a href="/privacy/">Privacy Policy</a>).</li>
+      <li>Your raw IP address in our database. When reporting is open, the IP address on the submission request is processed in memory at Cloudflare's edge to verify Turnstile and compute the daily-salted hash above, and is never written to our report tables.</li>
       <li>Any free text. The form has no text box for symptoms or comments.</li>
     </ul>
 
@@ -82,9 +89,10 @@ export default function consumerHealthDataPrivacy(ctx) {
 
     <h2>How long we keep it</h2>
     <ul>
-      <li><strong>Raw reports</strong> are deleted automatically after <strong>90 days</strong>.</li>
-      <li><strong>Daily county totals</strong> (counts only, with no individual answers) are kept to compare this season with earlier weeks.</li>
-      <li>The <strong>daily random value</strong> behind the abuse-check code is deleted once its day ends.</li>
+      <li><strong>Today (while reporting is closed):</strong> zero symptom report rows exist or are accepted.</li>
+      <li><strong>Raw reports (when open):</strong> deleted automatically after <strong>90 days</strong> by our daily maintenance Worker (<code>0 8 * * *</code> UTC).</li>
+      <li><strong>Daily county totals:</strong> aggregate counts only, with no individual answers, kept to compare recent weeks against a trailing baseline.</li>
+      <li><strong>Daily hashing salt:</strong> deleted once its UTC day ends by the daily maintenance Worker, with an automatic 48-hour Workers KV expiration backstop.</li>
     </ul>
 
     <h2>What stays on your device</h2>

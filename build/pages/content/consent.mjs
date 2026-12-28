@@ -83,7 +83,7 @@ export default function consent(ctx) {
         </div>
         <p class="muted" style="margin-top: var(--space-md)">
           <button class="linklike" type="button" data-consent="withdraw">Withdraw my decision and start over</button>
-          — withdrawing is exactly as easy as granting, and returns you to denied-by-default.
+          — withdrawing is as easy as granting, clears first-party <code>_ga</code> analytics cookies, and returns you to denied-by-default.
         </p>
 
         <div class="callout" style="margin-top: var(--space-lg)">
@@ -111,7 +111,7 @@ export default function consent(ctx) {
     <ul>
       <li><strong>Your theme and last-viewed state</strong> — two small entries in your browser's own storage (<code>flutrack-theme</code>, <code>flutrack-state</code>). They never leave your device.</li>
       <li><strong>Your consent decision itself</strong> — stored as <code>flutrack-consent</code>, because we cannot honor a choice we do not remember.</li>
-      <li><strong>Server logs and security</strong> — standard request records kept by our host for abuse prevention.</li>
+      <li><strong>Edge HTTP request processing and security</strong> — standard request handling at Cloudflare's edge for serving pages, <code>/api/area</code> lookups and abuse prevention (FluTrack writes no application visitor logs; Cloudflare platform log retention is governed by Cloudflare account settings).</li>
     </ul>
     <p>Cloudflare Web Analytics sits in an unusual spot worth naming plainly: it is <em>categorised</em> as analytics, but it is cookieless and stores nothing on your device, so it never engages this gate. We describe it in full in our <a href="/privacy/">Privacy Policy</a> and in the <a href="/vendors/">vendor register</a> rather than hiding it behind a prompt that would not actually govern it.</p>
 

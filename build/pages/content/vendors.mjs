@@ -102,7 +102,7 @@ export default function vendors(ctx) {
     </ul>
 
     <h2>What the symptom-report form stores on your device</h2>
-    <p>Sending a symptom report sets one <code>localStorage</code> entry, <code>ff_last_report</code>, holding only the time of your report. It limits each device to one report a week, is never transmitted, and is cleared with your browser's site data. It is strictly necessary for that limit, so it is not behind the consent prompt. Symptom reports themselves are covered by the <a href="/consumer-health-data-privacy/">consumer health data privacy notice</a> and are never shared with any analytics or advertising processor in this register.</p>
+    <p>Symptom reporting is currently closed unless a Turnstile check is configured; while closed, no report form is rendered and <code>ff_last_report</code> is never set. When symptom reporting is open, sending an accepted report sets one <code>localStorage</code> entry, <code>ff_last_report</code>, holding only the timestamp of your report so each device sends at most one report per week. It is never transmitted and is cleared with your browser's site data. Symptom reports are covered by the <a href="/consumer-health-data-privacy/">consumer health data privacy notice</a> and are never shared with any analytics or advertising processor in this register.</p>
 
     <h2>Jurisdictional basis</h2>
     <p>FluTrack is operated from and hosted in the United States, and covers U.S. respiratory surveillance. Where the EU/UK GDPR applies, our lawful bases are the ones named in the table: <strong>consent</strong> for the optional location lookup, which you can withdraw at any time, and <strong>legitimate interest</strong> for serving and securing the site and understanding aggregate usage. Under the California Consumer Privacy Act, we do not sell personal information and we do not share it for cross-context behavioral advertising. We honor Global Privacy Control as an opt-out signal where it applies.</p>
@@ -114,7 +114,7 @@ export default function vendors(ctx) {
             email
           )}</a> and tell us what you would like. We will honor requests to access, correct or delete the information associated with your email address.`
         : 'Use our <a href="/contact/">contact page</a> and tell us what you would like. We will honor requests to access, correct or delete the information associated with your email address.'
-    } Where a row above says nothing is stored, there is genuinely no record to retrieve or erase — the “Use my location” lookup is discarded the moment it resolves to a state.</p>
+    } Where a row above says FluTrack stores no visitor record, we hold no database row to retrieve or erase — coordinates from “Use my location” go directly from your browser to the FCC (storing only the resulting two-letter state code in your own browser's <code>flutrack-state</code> storage), and “Check your area” writes no visitor lookup record to our database.</p>
 
     <h2>When this register changes</h2>
     <p>We review this register whenever the analytics or advertising implementation changes, whenever a processor is added or removed, and at each release. Changes are recorded in our <a href="/changelog/">corrections and changelog</a>. If you spot something here that does not match what the site actually loads, please tell us — that mismatch is exactly the problem this page exists to prevent.</p>
