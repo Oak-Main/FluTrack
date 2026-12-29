@@ -29,6 +29,25 @@ export function normalizeZip(input) {
   return m ? m[1] : null;
 }
 
+/** Exact 5-digit U.S. ZIP pattern required by read-only county lookups. */
+export const EXPLICIT_ZIP5_RE = /^\d{5}$/;
+
+/**
+ * Resolve an explicit 5-digit U.S. ZIP code without reading `request.cf` or
+ * falling back to IP geolocation. Rejects blank, padded, ZIP+4 or non-digit
+ * values with 422 `bad_zip`, and unknown 5-digit ZIPs with 404 `zip_not_found`.
+ */
+export async function resolveExplicitZip(rawZip, lookupZip) {
+  if (typeof rawZip !== 'string' || !EXPLICIT_ZIP5_RE.test(rawZip)) {
+    return { ok: false, status: 422, error: 'bad_zip', message: 'Please enter a 5-digit U.S. ZIP code.' };
+  }
+  const row = lookupZip ? await lookupZip(rawZip) : null;
+  if (!row) {
+    return { ok: false, status: 404, error: 'zip_not_found', message: 'We could not find that ZIP code. Try a nearby one.' };
+  }
+  return { ok: true, location: fromCrosswalk(row, 'zip') };
+}
+
 /** ZIP3 that may be stored for a ZIP5, or null when the area is too small. */
 export function storableZip3(zip5) {
   const z = normalizeZip(zip5);

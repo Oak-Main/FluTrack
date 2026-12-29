@@ -32,6 +32,47 @@ const ACCEPTED_TYPES = /^application\/(csp-report|reports\+json|json)\b/;
 const NOISE_SCHEMES =
   /^(chrome|moz|safari-web|safari|webkit|ms-browser)-extension:|^about:|^data:text\/html/i;
 
+const ALLOWED_DIRECTIVES = new Set([
+  'base-uri',
+  'child-src',
+  'connect-src',
+  'default-src',
+  'font-src',
+  'form-action',
+  'frame-ancestors',
+  'frame-src',
+  'img-src',
+  'manifest-src',
+  'media-src',
+  'navigate-to',
+  'object-src',
+  'prefetch-src',
+  'require-trusted-types-for',
+  'sandbox',
+  'script-src',
+  'script-src-attr',
+  'script-src-elem',
+  'style-src',
+  'style-src-attr',
+  'style-src-elem',
+  'trusted-types',
+  'upgrade-insecure-requests',
+  'worker-src',
+]);
+
+const SAFE_BLOCKED_KEYWORDS = new Set([
+  'inline',
+  'eval',
+  'wasm-eval',
+  'trusted-types-sink',
+  'self',
+  'blob',
+  'data',
+  'filesystem',
+]);
+
+const MAX_PATH_LENGTH = 128;
+
 const NO_STORE = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -67,14 +108,10 @@ export async function onRequestPost({ request }) {
   }
 
   for (const report of normalize(parsed)) {
-    if (NOISE_SCHEMES.test(report.blockedUri)) continue;
-    // One compact line per real violation. Deliberately no IP, no user-agent
-    // and no cookies — a violation report is a policy signal, not a visitor
-    // record, and this endpoint should not become one.
-    console.warn(
-      `[csp] ${report.effectiveDirective} blocked ${report.blockedUri} on ${report.documentUri}` +
-        (report.sample ? ` — sample: ${report.sample}` : '')
-    );
+    // One compact line per real violation: allowlisted directive plus safe
+    // origin/path only. Query strings, URL fragments, credentials, raw script
+    // samples, IP addresses, user-agents, and cookies are never logged.
+    console.warn(`[csp] ${report.effectiveDirective} blocked ${report.blockedUri} on ${report.documentUri}`);
   }
 
   // 204: the browser wants an acknowledgement, not a payload.
@@ -82,7 +119,50 @@ export async function onRequestPost({ request }) {
 }
 
 /**
- * Flatten either transport into one shape.
+ * Normalize a reported directive to an allowlisted CSP directive name, or "unknown".
+ */
+export function sanitizeDirective(value) {
+  const token = String(value || '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)[0];
+  return ALLOWED_DIRECTIVES.has(token) ? token : 'unknown';
+}
+
+/**
+ * Reduce a reported URI to `origin + bounded pathname` for http/https URLs
+ * (or an allowlisted scheme/keyword token for `blocked-uri`), stripping all
+ * query strings, fragments, userinfo credentials, and trailing forged lines.
+ */
+export function sanitizeCspUri(value, { allowKeywords = false } = {}) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return 'unknown';
+  const firstToken = trimmed.split(/[\s\u0000-\u001F\u007F]/)[0];
+  if (!firstToken) return 'unknown';
+
+  const unquoted = firstToken.replace(/^'+|'+$/g, '').toLowerCase();
+  if (allowKeywords) {
+    if (SAFE_BLOCKED_KEYWORDS.has(unquoted)) return unquoted;
+    if (/^data:/i.test(firstToken)) return 'data';
+    if (/^blob:/i.test(firstToken)) return 'blob';
+    if (/^filesystem:/i.test(firstToken)) return 'filesystem';
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(firstToken);
+  } catch (e) {
+    return 'unknown';
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return 'unknown';
+  if (!parsed.hostname) return 'unknown';
+  const safePath = (parsed.pathname || '/').replace(/[\u0000-\u001F\u007F]/g, '').slice(0, MAX_PATH_LENGTH);
+  return `${parsed.origin}${safePath}`;
+}
+
+/**
+ * Flatten either transport into one sanitized shape (excluding raw script samples).
  * `report-uri` posts a single `{"csp-report": {...}}`; the Reporting API posts
  * an array of `{ type, body }` envelopes that may also carry non-CSP reports.
  */
@@ -90,17 +170,14 @@ function normalize(payload) {
   const out = [];
   const push = (body) => {
     if (!body || typeof body !== 'object') return;
+    const rawBlocked = String(body['blocked-uri'] || body.blockedURL || '').trim();
+    if (NOISE_SCHEMES.test(rawBlocked)) return;
     out.push({
-      effectiveDirective: clamp(
-        body['effective-directive'] ||
-          body.effectiveDirective ||
-          body['violated-directive'] ||
-          'unknown',
-        64
+      effectiveDirective: sanitizeDirective(
+        body['effective-directive'] || body.effectiveDirective || body['violated-directive']
       ),
-      blockedUri: clamp(body['blocked-uri'] || body.blockedURL || 'unknown', 256),
-      documentUri: clamp(body['document-uri'] || body.documentURL || 'unknown', 256),
-      sample: clamp(body['script-sample'] || body.sample || '', 128),
+      blockedUri: sanitizeCspUri(rawBlocked, { allowKeywords: true }),
+      documentUri: sanitizeCspUri(body['document-uri'] || body.documentURL, { allowKeywords: false }),
     });
   };
 
@@ -112,11 +189,4 @@ function normalize(payload) {
     push(payload['csp-report']);
   }
   return out;
-}
-
-/** Bound and strip control characters from an attacker-supplied string. */
-function clamp(value, max) {
-  return String(value || '')
-    .replace(/[\u0000-\u001F\u007F]/g, ' ')
-    .slice(0, max);
 }

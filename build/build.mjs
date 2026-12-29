@@ -336,11 +336,20 @@ function headers() {
   const HTML_CACHE = 'public, max-age=0, must-revalidate, s-maxage=300';
   // Directory URLs never collide with the asset rules below: a placeholder
   // matches everything except "/", and each of these ends in "/".
-  const htmlRules = ['/', '/:page/', '/:section/:page/', '/404.html', '/offline.html']
+  // Non-indexable error/offline fallbacks (/404.html, /offline.html) get their
+  // own `private, no-store` + `no-referrer` + `noindex` rules below so shared
+  // caches and error routes never retain or leak mistyped URLs.
+  const htmlRules = ['/', '/:page/', '/:section/:page/']
     .map((pattern) => {
       const extra = pattern === '/' ? `\n  Link: <${site.origin}/index.md>; rel="alternate"; type="text/markdown"` : '';
       return `${pattern}\n  Cache-Control: ${HTML_CACHE}${extra}\n`;
     })
+    .join('\n');
+
+  const errorHtmlRules = ['/404.html', '/offline.html']
+    .map(
+      (pattern) => `${pattern}\n  Cache-Control: private, no-store\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex\n`
+    )
     .join('\n');
 
   return `/*
@@ -352,6 +361,7 @@ function headers() {
   Content-Security-Policy: ${csp}
 
 ${htmlRules}
+${errorHtmlRules}
 /assets/fonts/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
 
