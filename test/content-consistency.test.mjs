@@ -192,6 +192,8 @@ test('December 24 NJ surveillance is dated local context independent of the CDC 
   for (const ctx of [context('sample', { weekEnding: '2026-12-19' }), context('live', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2027-01-02' })]) {
     assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)new-jersey-covid-week-50"/);
     assert.match(season(ctx).body, /id="new-jersey-covid-week-50"/);
+    assert.doesNotMatch(home(ctx).body, /id="cdc-national-update-dec-29"/);
+    assert.match(season(ctx).body, /id="cdc-national-update-dec-29"/);
   }
 });
 
