@@ -4,33 +4,26 @@ name = "flufollower"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-07-22"
 
-# Shared with the flutrack-ingest Worker (workers/ingest/wrangler.toml).
-# Schema: migrations/ — apply with `npx wrangler d1 migrations apply flutrack-db --remote`.
-[[d1_databases]]
-binding = "DB"
-database_name = "flutrack-db"
-database_id = "f3349920-cdfd-4513-b5f3-53f25bb25301"
-
-# Official-data documents (official:state:XX, official:county:FIPS), daily
-# hashing salts and rate-limit counters. Shared with flutrack-ingest.
-[[kv_namespaces]]
-binding = "OFFICIAL_CACHE"
-id = "91b560ebf86148e0b8c9cc29b1aa48cc"
-
+# Preview isolation: Pages treats top-level bindings/vars as the preview
+# environment and does NOT inherit them into [env.production]. Top-level D1 and
+# KV bindings are intentionally omitted so preview builds and branch deployments
+# never bind production flutrack-db or production OFFICIAL_CACHE (/api/area uses
+# shipped /data/zip3/*.json and /data/snapshot.json assets without touching
+# production stores, and symptom reporting stays off in preview).
 [vars]
 # Rollback switch for "Report your symptoms": "false" makes /api/report answer
 # 503 and the widget hide itself. /api/area and /api/official keep working.
-FEATURE_REPORT = "true"
+FEATURE_REPORT = "false"
 
 # Secrets (never in this file) — set with `npx wrangler pages secret put <NAME>`:
 #   TURNSTILE_SECRET   Cloudflare Turnstile secret key for the report form
 
 # Production-only configuration (README "Weekly data refresh"). Pages treats
 # vars, d1_databases and kv_namespaces as non-inheritable, so a production
-# override must repeat them all. Pages injects these vars into the production
-# build environment as well as the deployed Functions (the 2026-10-19 build
-# log recorded FEATURE_REPORT=true from build.mjs's process.env, and that var
-# exists only in wrangler.toml). LIVE_PRERENDER=require makes a feed outage
+# override must declare them explicitly here. Pages injects these vars into the
+# production build environment as well as the deployed Functions (the 2026-10-19
+# build log recorded FEATURE_REPORT=true from build.mjs's process.env, and that
+# var exists only in wrangler.toml). LIVE_PRERENDER=require makes a feed outage
 # fail the production build — Cloudflare keeps serving the last live deploy —
 # instead of silently replacing it with the labeled sample. The build also
 # enforces this on its own for production-branch builds
@@ -41,11 +34,15 @@ FEATURE_REPORT = "true"
 FEATURE_REPORT = "true"
 LIVE_PRERENDER = "require"
 
+# Shared with the flutrack-ingest Worker (workers/ingest/wrangler.toml).
+# Schema: migrations/ — apply with `npx wrangler d1 migrations apply flutrack-db --remote`.
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "flutrack-db"
 database_id = "f3349920-cdfd-4513-b5f3-53f25bb25301"
 
+# Official-data documents (official:state:XX, official:county:FIPS), daily
+# hashing salts and rate-limit counters. Shared with flutrack-ingest.
 [[env.production.kv_namespaces]]
 binding = "OFFICIAL_CACHE"
 id = "91b560ebf86148e0b8c9cc29b1aa48cc"

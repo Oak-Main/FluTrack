@@ -4,8 +4,10 @@
    requests (e.g. the CDC API) are never intercepted. Same-origin /api/
    responses (county lookups, reports) are never intercepted or stored either:
    Cache Storage ignores Cache-Control, so caching them here would keep a
-   looked-up ZIP or an IP-derived approximate location on the device until the
-   next release, overriding the `private, max-age=900` / `no-store` policy. */
+   looked-up ZIP on the device until the next release, overriding the
+   `Cache-Control: private, no-store` lookup policy. On `activate`, any older
+   `flutrack-<build>` Cache Storage bucket (including entries written by earlier
+   service-worker builds) is deleted on returning active browsers. */
 
 var VERSION = '__BUILD__';
 var CACHE = 'flutrack-' + VERSION;
@@ -23,15 +25,19 @@ self.addEventListener('install', function (event) {
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.map(function (k) {
-          if (k !== CACHE) return caches.delete(k);
-        })
-      );
-    })
+    caches
+      .keys()
+      .then(function (keys) {
+        return Promise.all(
+          keys.map(function (k) {
+            if (k !== CACHE) return caches.delete(k);
+          })
+        );
+      })
+      .then(function () {
+        return self.clients.claim();
+      })
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', function (event) {

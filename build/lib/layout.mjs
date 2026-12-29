@@ -2,6 +2,7 @@
 // HTML layout shell. The one boot script stays CSP-hashed by build/build.mjs.
 // ===========================================================================
 
+import { createHash } from 'node:crypto';
 import { site, disclaimers } from './site.mjs';
 import { escapeHtml } from '../../src/scripts/util.js';
 import { icon } from '../../src/scripts/icons.js';
@@ -74,7 +75,11 @@ function head(page) {
   <meta name="theme-color" content="${page.path === '/' ? '#e8f3ff' : '#f5f0e6'}" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#102126" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
-  <meta name="robots" content="${page.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
+  <meta name="robots" content="${page.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">${
+    page.noindex
+      ? `\n  <meta name="referrer" content="no-referrer">\n  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; script-src 'self' 'sha256-${createHash('sha256').update(BOOT_SCRIPT).digest('base64')}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; object-src 'none'">`
+      : ''
+  }
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="${ogType}">
   <meta property="og:site_name" content="${escapeHtml(site.name)}">

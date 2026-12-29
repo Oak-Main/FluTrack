@@ -5,26 +5,52 @@ import { runInNewContext } from 'node:vm';
 
 // The service worker must never intercept or store same-origin /api/ responses:
 // Cache Storage ignores Cache-Control, so a cached /api/area response would keep
-// a looked-up ZIP or an IP-derived approximate location on the device.
-function loadWorker() {
+// a looked-up ZIP on the device, overriding `Cache-Control: private, no-store`.
+// On `activate`, prior `flutrack-<oldBuild>` Cache Storage buckets (including any
+// pre-fix `/api/area` entries) must be evicted on active returning browsers.
+function loadWorker(version = 'newbuild', initialBuckets = {}) {
   const handlers = {};
+  const buckets = new Map(
+    Object.entries(initialBuckets).map(([name, urls]) => [name, new Set(urls)])
+  );
   const puts = [];
+  let skipWaitingCalled = false;
+  let claimed = false;
   const self = {
     location: { origin: 'https://flufollower.com' },
     addEventListener: (type, fn) => (handlers[type] = fn),
-    skipWaiting() {},
-    clients: { claim() {} },
+    skipWaiting() {
+      skipWaitingCalled = true;
+    },
+    clients: {
+      claim() {
+        claimed = true;
+      },
+    },
   };
   const caches = {
-    open: async () => ({ put: (req) => puts.push(req.url), addAll: async () => {} }),
+    open: async (name) => {
+      if (!buckets.has(name)) buckets.set(name, new Set());
+      const bucket = buckets.get(name);
+      return {
+        put: async (req) => {
+          const url = typeof req === 'string' ? req : req.url;
+          bucket.add(url);
+          puts.push(url);
+        },
+        addAll: async (urls) => {
+          for (const u of urls) bucket.add(new URL(u, 'https://flufollower.com').href);
+        },
+      };
+    },
     match: async () => undefined,
-    keys: async () => [],
-    delete: async () => true,
+    keys: async () => [...buckets.keys()],
+    delete: async (name) => buckets.delete(name),
   };
   const fetch = async () => new Response('{}', { headers: { 'Content-Type': 'application/json' } });
-  const src = readFileSync(new URL('../src/scripts/sw.js', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../src/scripts/sw.js', import.meta.url), 'utf8').replace('__BUILD__', version);
   runInNewContext(src, { self, caches, fetch, URL, Response, Promise, console });
-  return { handlers, puts };
+  return { handlers, puts, buckets, state: () => ({ skipWaitingCalled, claimed }) };
 }
 
 function dispatch(handlers, url, accept = 'application/json') {
@@ -54,4 +80,33 @@ test('service worker never intercepts or caches /api/area (explicit ZIP, blank, 
   // Static pages and data keep their existing offline behaviour.
   assert.equal(dispatch(handlers, 'https://flufollower.com/', 'text/html'), true);
   assert.equal(dispatch(handlers, 'https://flufollower.com/data/snapshot.json'), true);
+});
+
+test('service worker activation evicts prior flutrack-<old> caches containing pre-fix /api/area entries', async () => {
+  const { handlers, buckets, state } = loadWorker('20261229build', {
+    'flutrack-legacy20261227': [
+      'https://flufollower.com/',
+      'https://flufollower.com/api/area?zip=94612',
+      'https://flufollower.com/api/area',
+    ],
+  });
+
+  let installWork;
+  handlers.install({ waitUntil: (p) => (installWork = p) });
+  await installWork;
+
+  let activateWork;
+  handlers.activate({ waitUntil: (p) => (activateWork = p) });
+  await activateWork;
+
+  assert.equal(state().skipWaitingCalled, true);
+  assert.equal(state().claimed, true);
+  assert.equal(buckets.has('flutrack-legacy20261227'), false, 'prior SW cache bucket evicted on activate');
+  assert.deepEqual([...buckets.keys()], ['flutrack-20261229build']);
+  const currentEntries = [...buckets.get('flutrack-20261229build')];
+  assert.equal(
+    currentEntries.some((u) => u.includes('/api/')),
+    false,
+    'active cache holds zero /api/ entries'
+  );
 });
