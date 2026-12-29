@@ -23,8 +23,9 @@ export function sqlLiteral(v) {
  * Multi-row upsert statements for official_snapshots. Values are inlined as
  * escaped literals rather than bound: D1 caps bound parameters at 100 per
  * statement, which would mean thousands of statements for a county pull. Each
- * statement stays well under D1's statement-size limit. Only rows whose value,
- * label or method actually changed are rewritten.
+ * statement stays well under D1's statement-size limit. ARI also records the
+ * last successful poll for each week, even when unchanged. Otherwise a slower
+ * state refresh can roll back a newer national confirmation (or vice versa).
  */
 export function upsertStatements(rows, perStatement = 250) {
   const out = [];
@@ -38,9 +39,11 @@ export function upsertStatements(rows, perStatement = 250) {
         `ON CONFLICT(source, geo_id, pathogen, metric, week_ending) DO UPDATE SET ` +
         `geo_level=excluded.geo_level, value=excluded.value, level_label=excluded.level_label, ` +
         `fetched_at=excluded.fetched_at, method_version=excluded.method_version ` +
-        `WHERE official_snapshots.value IS NOT excluded.value ` +
+        `WHERE (excluded.source <> 'nssp_ari' OR excluded.fetched_at >= official_snapshots.fetched_at) ` +
+        `AND ((excluded.source = 'nssp_ari' AND excluded.fetched_at > official_snapshots.fetched_at) ` +
+        `OR official_snapshots.value IS NOT excluded.value ` +
         `OR official_snapshots.level_label IS NOT excluded.level_label ` +
-        `OR official_snapshots.method_version IS NOT excluded.method_version`
+        `OR official_snapshots.method_version IS NOT excluded.method_version)`
     );
   }
   return out;

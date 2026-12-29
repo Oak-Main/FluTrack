@@ -16,6 +16,7 @@ import {
   normalizeDelphiFluview,
 } from './normalize.js';
 import { states } from '../../../src/scripts/states-data.js';
+import { ARI_AVAILABILITY } from '../../../src/server/sources.js';
 
 export const SOCRATA = 'https://data.cdc.gov/resource';
 export const DELPHI = 'https://api.delphi.cmu.edu/epidata/fluview/';
@@ -53,7 +54,7 @@ export function sourceDefs(now = new Date(), env = {}) {
     {
       key: 'nssp_ari',
       url: socrataUrl('f3zz-zga5', { $select: 'week_end,geography,label', $where: `week_end >= '${sinceTs}'`, $order: 'week_end DESC', $limit: 5000 }),
-      normalize: (rows, at) => normalizeNsspAri(rows, at),
+      normalize: normalizeNsspAri,
       minGeos: 25,
     },
     {
@@ -170,9 +171,15 @@ export async function runSource(def, { env = {}, fetchImpl = fetch, now = new Da
     } else if (!Array.isArray(payload)) {
       return { key: def.key, ok: false, rows: [], geos: 0, reason: 'not a row array' };
     }
-    let rows = def.normalize(payload, fetchedAt);
-    const geos = new Set(rows.map((r) => r.geo_id)).size;
-    if (geos < (def.minGeos || 1)) {
+    let rows = def.key === 'nssp_ari'
+      ? def.normalize(payload, fetchedAt, { includeAvailability: true })
+      : def.normalize(payload, fetchedAt);
+    // Availability is metadata. It cannot make a thin national release pass.
+    // A single-state request can independently confirm explicit unavailability.
+    const stateAri = def.key === 'nssp_ari' && !!def.state;
+    if (stateAri) rows = rows.filter(r => r.geo_id === def.state);
+    const geos = new Set(rows.filter(r => r.metric !== ARI_AVAILABILITY).map(r => r.geo_id)).size;
+    if (!rows.length || (!stateAri && geos < (def.minGeos || 1))) {
       return { key: def.key, ok: false, rows: [], geos, reason: `only ${geos} geographies (minimum ${def.minGeos})` };
     }
     const today = isoDay(now);
@@ -181,7 +188,7 @@ export async function runSource(def, { env = {}, fetchImpl = fetch, now = new Da
     const geographies = new Map();
     for (const r of rows) {
       if (!geographies.has(r.week_ending)) geographies.set(r.week_ending, new Set());
-      geographies.get(r.week_ending).add(r.geo_id);
+      if (r.metric !== ARI_AVAILABILITY) geographies.get(r.week_ending).add(r.geo_id);
     }
     const weeks = [...geographies.keys()].sort();
     let latestWeek = weeks.at(-1);
@@ -190,7 +197,7 @@ export async function runSource(def, { env = {}, fetchImpl = fetch, now = new Da
       latestWeek = weeks.at(-2);
     }
     const latestGeos = geographies.get(latestWeek)?.size || 0;
-    if (latestGeos < (def.minGeos || 1) || latestWeek < sinceDay(now, 3) || latestWeek > latestAllowed) {
+    if ((!stateAri && latestGeos < (def.minGeos || 1)) || latestWeek < sinceDay(now, 3) || latestWeek > latestAllowed) {
       return { key: def.key, ok: false, rows: [], geos, reason: `latest week ${latestWeek} has ${latestGeos} geographies (minimum ${def.minGeos}) or falls outside the 21-day window` };
     }
     let admissions;

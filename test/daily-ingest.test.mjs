@@ -82,3 +82,24 @@ test('public verification catches stale HTML and mismatched or absent JSON recei
   const independent = { kind: 'live', weekEnding: week };
   assert.equal(publicationMatches(independent, independent, null, header), true);
 });
+
+test('homepage verification tolerates presentation attributes but still checks reader-visible evidence', () => {
+  const receipt = publicIngest(example(), now);
+  const snapshot = { kind: 'live', weekEnding: week, ingestCheckedAt: checked };
+  const html = `<main data-week="${week}">${dailyStamp(receipt)}${hospitalSection(receipt)}</main>`;
+  const matches = page => publicationMatches(snapshot, snapshot, receipt, page);
+  const restyled = html.replace(' data-aeo-interactive="true"', '').replace('tabindex="-1"', 'tabindex="0"')
+    .replace('<dd>240', '<dd class="figure">240').replace('class="daily-stamp"', 'data-aeo-interactive="true" class="daily-stamp"');
+  assert.equal(matches(restyled), true);
+  assert.equal(matches(`<!--${html}-->`), false);
+  assert.equal(matches(`<template>${html}</template>`), false);
+  for (const [from, to] of [
+    ['>240<', '>230<'], ['>0<', '>Unavailable<'], ['Preliminary CDC release', 'Final CDC release'],
+    ['>Flu<', '>RSV<'], ['51 jurisdictions', '49 jurisdictions'], ['vutn-jzwm', 'other-feed'],
+    [`datetime="${laterWeek}"`, `datetime="${week}"`], ['Checked daily.', 'Overdue.'],
+    ['id="hospital-admissions"', 'id="not-admissions"'], ['<dd>', '<dd hidden>'],
+  ]) {
+    assert.notEqual(restyled.replace(from, to), restyled, from);
+    assert.equal(matches(restyled.replace(from, to)), false, from);
+  }
+});

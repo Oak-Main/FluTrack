@@ -101,10 +101,33 @@ rotation, 90-day purge, anomaly checks, aggregates). Manual maintenance:
 
 `.github/workflows/deploy-ingest.yml` can redeploy the Worker from GitHub once a
 `CLOUDFLARE_API_TOKEN` repository secret (Workers Scripts: Edit, D1: Edit,
-Workers KV: Edit) exists. `refresh-text-copies.yml` uses the same secret to store
+Workers KV: Edit) exists. A missing token fails the job for both pushes and manual
+runs. A Pages success alone cannot confirm the Worker release. Check the active
+Worker version against the deployment log and the next scheduled receipt against
+the signed-out homepage and both public JSON documents.
+
+`refresh-text-copies.yml` uses the same secret to store
 the Markdown copies and `llms.txt` after each release and each daily pull. The
 shared edge Worker answers those addresses from KV namespace
 `acdfe3e449874e9482758b647bac0559`, so a Pages release alone does not update them.
+
+### CDC corrections to acute respiratory illness levels
+
+Both the scheduled pull and the one-state refresh use the recent ARI history.
+An explicit CDC `Data Unavailable` label masks that jurisdiction's level for that
+week. The original observation stays in D1. The internal metric
+`activity_level_available` uses 0 for unavailable and 1 for reported. These
+markers never count toward geographic coverage or appear as illness levels.
+An absent row, unknown label, failed request or rejected national release
+cannot withdraw an observation.
+
+After the next accepted pull rebuilds the state document, check
+`/api/official?state=SC` and the dated CDC rows for the same weeks. A withdrawn
+week leaves the series and appears in `superseded_weeks` if there was a stored
+level. If the newest week is unavailable, `status` is `unavailable`, `readings`
+is empty and the area response omits the ARI highlight. An explicit valid
+replacement restores that week, including a published level of zero.
+No schema migration or manual edits to historical rows are needed.
 
 ## 4. Verify production
 

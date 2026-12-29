@@ -13,7 +13,7 @@ import { states } from '../../../src/scripts/states-data.js';
 import { labelToLevel } from '../../../src/scripts/threat-index.js';
 import { excludeNonCommercial } from '../../../src/scripts/data-sources.js';
 import { COUNTY_NAMES } from '../../../src/server/county-names.js';
-import { wvalMethodVersion } from '../../../src/server/sources.js';
+import { ARI_AVAILABILITY, wvalMethodVersion } from '../../../src/server/sources.js';
 
 const STATE_BY_NAME = new Map(states.map((s) => [s.name.toLowerCase(), s]));
 const STATE_BY_ABBR = new Map(states.map((s) => [s.abbr, s]));
@@ -82,15 +82,27 @@ export function normalizeNsspEd(rows, fetchedAt) {
 }
 
 // --- NSSP ARI level (f3zz-zga5): week_end, geography, label
-export function normalizeNsspAri(rows, fetchedAt) {
-  const out = [];
+export function normalizeNsspAri(rows, fetchedAt, { includeAvailability = false } = {}) {
+  const observations = new Map();
   for (const r of rows) {
     const st = resolveState(r.geography);
     const week = day(r.week_end);
+    if (!st || !week) continue;
     const level = labelToLevel(r.label);
-    // "Data Unavailable" (and anything unrecognized) is missing, not a level.
-    if (!st || !week || level == null) continue;
-    out.push(row('nssp_ari', 'state', st.abbr, 'ari', 'activity_level', level, String(r.label).trim(), week, fetchedAt));
+    const label = String(r.label ?? '').trim();
+    if (level == null && label.toLowerCase() !== 'data unavailable') continue;
+    const key = st.abbr + ':' + week;
+    // Inconsistent duplicate rows cannot authorize a withdrawal or a correction.
+    if (observations.has(key) && observations.get(key)?.value !== level) observations.set(key, null);
+    else observations.set(key, row('nssp_ari', 'state', st.abbr, 'ari', 'activity_level', level, label, week, fetchedAt));
+  }
+  const out = [];
+  for (const reading of observations.values()) {
+    if (!reading) continue;
+    if (reading.value != null) out.push(reading);
+    // Keep the original level in D1 for audit. A later valid answer, including
+    // a return to the very same level, explicitly restores availability.
+    if (includeAvailability) out.push({ ...reading, metric: ARI_AVAILABILITY, value: Number(reading.value != null), level_label: null });
   }
   return out;
 }
