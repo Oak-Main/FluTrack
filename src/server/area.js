@@ -42,7 +42,8 @@ export function stateSourceDefs(abbr, now = new Date()) {
     },
     {
       key: 'nssp_ari',
-      url: socrataUrl('f3zz-zga5', { $select: 'week_end,geography,label', $where: `geography = '${name}'`, $limit: 50 }),
+      state: abbr,
+      url: socrataUrl('f3zz-zga5', { $select: 'week_end,geography,label', $where: `week_end >= '${since}T00:00:00.000' AND geography = '${name}'`, $order: 'week_end DESC', $limit: 50 }),
       normalize: normalizeNsspAri,
       minGeos: 1,
     },
@@ -282,6 +283,8 @@ export function buildAreaPayload({ location, level, stateDoc, countyDoc, communi
   const official = {};
   for (const [key, entry] of Object.entries({ ...s, ...c })) {
     official[key] = { ...chip(entry, now), readings: entry.readings, method_version: entry.method_version };
+    if (entry.status) official[key].status = entry.status;
+    if (entry.superseded_weeks) official[key].superseded_weeks = entry.superseded_weeks;
   }
 
   const sources = Object.values(official)

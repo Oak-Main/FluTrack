@@ -88,6 +88,9 @@ export const OFFICIAL_TTL_SECONDS = 8 * 24 * 3600;
 /** Weeks of history kept in a KV document (enough for a 4-week sparkline). */
 export const SERIES_WEEKS = 6;
 
+// Internal state/week marker, never a measurement or a published series.
+export const ARI_AVAILABILITY = 'activity_level_available';
+
 /** CDC changed the WVAL method on this date; values either side are not comparable. */
 export const WVAL_METHOD_CHANGE = '2026-08-14';
 
@@ -126,12 +129,26 @@ export function docFromRows(geoLevel, geoId, rows, now = new Date()) {
 }
 
 function sourceEntry(source, rows) {
-  const valid = rows.filter((r) => r.week_ending && (r.value != null || r.level_label));
-  if (!valid.length) return null;
-  const latestWeek = valid.reduce((m, r) => (r.week_ending > m ? r.week_ending : m), '');
-  const latest = valid.filter((r) => r.week_ending === latestWeek);
+  const markers = new Map();
+  if (source === 'nssp_ari') {
+    for (const r of rows) if (r.metric === ARI_AVAILABILITY) markers.set(r.week_ending, r);
+  }
+  const superseded = [];
+  const valid = rows.filter(r => {
+    if (r.metric === ARI_AVAILABILITY || !r.week_ending || (r.value == null && !r.level_label)) return false;
+    if (markers.get(r.week_ending)?.value !== 0) return true;
+    superseded.push(r.week_ending);
+    return false;
+  });
+  const latestWeek = rows.reduce((week, r) => r.week_ending > week &&
+    (r.value != null || r.level_label) ? r.week_ending : week, '');
+  if (!latestWeek) return null;
+  const latest = valid.filter(r => r.week_ending === latestWeek);
+  const availability = markers.get(latestWeek);
   const series = {};
-  for (const r of latest) {
+  // A withdrawn latest level has no reading. Older, still-valid ARI points
+  // can remain in the history, without promoting any of them to current.
+  for (const r of latest.length ? latest : valid.slice(-1)) {
     const key = `${r.pathogen}:${r.metric}`;
     const points = valid
       .filter((x) => x.pathogen === r.pathogen && x.metric === r.metric && (x.method_version || '') === (r.method_version || ''))
@@ -147,8 +164,10 @@ function sourceEntry(source, rows) {
     label: meta.label || source,
     dataset: meta.dataset || null,
     week_ending: latestWeek,
-    fetched_at: latest.reduce((m, r) => (r.fetched_at > m ? r.fetched_at : m), ''),
-    method_version: latest[0].method_version || null,
+    fetched_at: latest.reduce((m, r) => (r.fetched_at > m ? r.fetched_at : m), availability?.fetched_at || ''),
+    method_version: latest[0]?.method_version || null,
+    ...(availability?.value === 0 && { status: 'unavailable' }),
+    ...(superseded.length && { superseded_weeks: superseded.sort() }),
     readings: latest.map((r) => ({ pathogen: r.pathogen, metric: r.metric, value: r.value, level_label: r.level_label || null })),
     series,
   };

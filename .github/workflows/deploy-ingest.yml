@@ -5,9 +5,8 @@ name: Deploy ingest Worker
 # The Pages site itself is NOT deployed here: Cloudflare builds it from git.
 #
 # One-time setup: repository secret CLOUDFLARE_API_TOKEN with Workers Scripts:
-# Edit, D1: Edit and Workers KV Storage: Edit on the account. Until it exists a
-# push only leaves a warning in the run summary (so main does not go red for a
-# missing optional credential); a manual run fails with the instruction.
+# Edit, D1: Edit and Workers KV Storage: Edit on the account. Fail the job if
+# the Worker cannot be deployed. A green Pages build alone is insufficient.
 # Worker secrets (INGEST_TOKEN, SODA_APP_TOKEN) are set once with
 # `npx wrangler secret put` — see docs/DEPLOY-FEATURE.md.
 
@@ -45,20 +44,18 @@ jobs:
           node-version: 22
 
       - name: Tests for the Worker
-        run: node --test test/ingest.test.mjs test/pages-publication.test.mjs
+        run: node --test test/ingest.test.mjs test/ari-revisions.test.mjs test/pages-publication.test.mjs test/daily-ingest.test.mjs
 
       - name: Deploy flutrack-ingest
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 820e7cee61fccc60d14c8e20bc686942
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
         working-directory: workers/ingest
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             msg="CLOUDFLARE_API_TOKEN is not set: flutrack-ingest was not deployed. Add the repository secret (see docs/DEPLOY-FEATURE.md §3)."
             echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-            if [ "$MANUAL" = "true" ]; then echo "::error::$msg"; exit 1; fi
-            echo "::warning::$msg"
-            exit 0
+            echo "::error::$msg"
+            exit 1
           fi
           npx --yes wrangler@4.135.0 deploy

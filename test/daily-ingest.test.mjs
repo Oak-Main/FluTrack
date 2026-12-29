@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publicIngest, hospitalSection, stateAdmissionsSection, dailyStamp } from '../build/lib/daily-ingest.mjs';
 import { assertCurrentScheduled, shouldDeploy } from '../build/rebuild-gate.mjs';
+import { layout } from '../build/lib/layout.mjs';
 import { publicationMatches } from '../build/verify-daily-publication.mjs';
 
 const now = new Date('2026-12-03T20:48:00Z');
@@ -81,4 +82,50 @@ test('public verification catches stale HTML and mismatched or absent JSON recei
   assert.equal(publicationMatches(snapshot, snapshot, receipt, html.replace('Checked daily.', 'A newer full check is overdue.')), false);
   const independent = { kind: 'live', weekEnding: week };
   assert.equal(publicationMatches(independent, independent, null, header), true);
+});
+
+test('homepage verification tolerates presentation attributes but still checks reader-visible evidence', () => {
+  const receipt = publicIngest(example(), now);
+  const snapshot = { kind: 'live', weekEnding: week, ingestCheckedAt: checked };
+  const html = `<main data-week="${week}">${dailyStamp(receipt)}${hospitalSection(receipt)}</main>`;
+  const matches = page => publicationMatches(snapshot, snapshot, receipt, page);
+  const restyled = html.replace(' data-aeo-interactive="true"', '').replace('tabindex="-1"', 'tabindex="0"')
+    .replace('<dd>240', '<dd class="figure">240').replace('class="daily-stamp"', 'data-aeo-interactive="true" class="daily-stamp"');
+  assert.equal(matches(restyled), true);
+  assert.equal(matches(`<!--${html}-->`), false);
+  assert.equal(matches(`<template>${html}</template>`), false);
+  assert.equal(matches(`<script type="application/json">${html}</script>`), false);
+  assert.equal(matches(`<!--${html}`), false);
+  assert.equal(matches(html.replace('>240<', '>24<!-- omitted -->0<')), false);
+  for (const [from, to] of [
+    ['>240<', '>230<'], ['>0<', '>Unavailable<'], ['Preliminary CDC release', 'Final CDC release'],
+    ['>Flu<', '>RSV<'], ['51 jurisdictions', '49 jurisdictions'], ['vutn-jzwm', 'other-feed'],
+    [`datetime="${laterWeek}"`, `datetime="${week}"`], ['Checked daily.', 'Overdue.'],
+    ['id="hospital-admissions"', 'id="not-admissions"'], ['<dd>', '<dd hidden>'],
+  ]) {
+    assert.notEqual(restyled.replace(from, to), restyled, from);
+    assert.equal(matches(restyled.replace(from, to)), false, from);
+  }
+});
+
+test('publication evidence cannot come from nested templates, hidden ancestors or quoted attribute text', () => {
+  const receipt = publicIngest(example(), now);
+  const snapshot = { kind: 'live', weekEnding: week, ingestCheckedAt: checked };
+  const body = dailyStamp(receipt) + hospitalSection(receipt);
+  const html = `<main data-week="${week}">${body}</main>`;
+  const matches = page => publicationMatches(snapshot, snapshot, receipt, page);
+  assert.equal(matches(`<!DOCTYPE html><html><head><script>const x = '<p>not evidence</p>';</script></head><body>${html}</body></html>`), true);
+  assert.equal(matches(layout({ path: '/', title: 'Publication fixture', body: html })), true);
+  assert.equal(matches(`<svg aria-hidden="true"><path d="M1 1"/><g><path d="M2 2"/></g></svg>${html}`), true);
+  assert.equal(matches(`<div hidden/>${html}`), false);
+  assert.equal(matches(`<template><template></template>${html}</template>`), false);
+  assert.equal(matches(`<div hidden>${html}</div>`), false);
+  assert.equal(matches(`<div aria-hidden="true">${html}</div>`), false);
+  assert.equal(matches(`<div style="display: none">${html}</div>`), false);
+  assert.equal(matches(`<div hidden><div>${html}</div></div>`), false);
+  assert.equal(matches(`<div title='data-week="${week}"'>${body}</div>`), false);
+  assert.equal(matches(`<textarea>${html}</textarea>`), false);
+  assert.equal(matches(`<script data-example=">">${html}</script>`), false);
+  assert.equal(matches(`<template aria-label=">">${html}</template>`), false);
+  assert.equal(matches(`<main data-week="${week}">${body.replace('>240<', '>24<!-- ignored -->0<')}</main>`), false);
 });
