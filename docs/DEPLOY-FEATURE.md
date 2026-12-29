@@ -115,11 +115,12 @@ shared edge Worker answers those addresses from KV namespace
 
 Both the scheduled pull and the one-state refresh use the recent ARI history.
 An explicit CDC `Data Unavailable` label masks that jurisdiction's level for that
-week. The original observation stays in D1. The internal metric
+week only when the observation is unambiguous. The original observation stays
+in D1. The internal metric
 `activity_level_available` uses 0 for unavailable and 1 for reported. These
 markers never count toward geographic coverage or appear as illness levels.
-An absent row, unknown label, failed request or rejected national release
-cannot withdraw an observation.
+An absent row, unknown label, conflicting observation, failed request or
+rejected national release cannot withdraw an observation.
 
 After the next accepted pull rebuilds the state document, check
 `/api/official?state=SC` and the dated CDC rows for the same weeks. A withdrawn

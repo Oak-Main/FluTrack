@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publicIngest, hospitalSection, stateAdmissionsSection, dailyStamp } from '../build/lib/daily-ingest.mjs';
 import { assertCurrentScheduled, shouldDeploy } from '../build/rebuild-gate.mjs';
+import { layout } from '../build/lib/layout.mjs';
 import { publicationMatches } from '../build/verify-daily-publication.mjs';
 
 const now = new Date('2026-12-03T20:48:00Z');
@@ -114,6 +115,9 @@ test('publication evidence cannot come from nested templates, hidden ancestors o
   const html = `<main data-week="${week}">${body}</main>`;
   const matches = page => publicationMatches(snapshot, snapshot, receipt, page);
   assert.equal(matches(`<!DOCTYPE html><html><head><script>const x = '<p>not evidence</p>';</script></head><body>${html}</body></html>`), true);
+  assert.equal(matches(layout({ path: '/', title: 'Publication fixture', body: html })), true);
+  assert.equal(matches(`<svg aria-hidden="true"><path d="M1 1"/><g><path d="M2 2"/></g></svg>${html}`), true);
+  assert.equal(matches(`<div hidden/>${html}`), false);
   assert.equal(matches(`<template><template></template>${html}</template>`), false);
   assert.equal(matches(`<div hidden>${html}</div>`), false);
   assert.equal(matches(`<div aria-hidden="true">${html}</div>`), false);

@@ -5,6 +5,7 @@ import { hospitalSection, dailyStamp } from './daily-ingest.mjs';
 // rather than accepting evidence from comments, inert elements or attributes.
 const VOID = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 const RAW = new Set('script style textarea title noscript xmp iframe noembed noframes'.split(' '));
+const FOREIGN = new Set(['svg', 'math']);
 const PRESENTATION = new Set(['data-aeo-interactive', 'tabindex']);
 
 function scan(html) {
@@ -73,15 +74,17 @@ function scan(html) {
       i = close.lastIndex;
       continue;
     }
-    const hidden = name === 'template' || attrs.has('hidden') || attrs.has('inert') ||
+    const foreign = FOREIGN.has(name) || skip.some(tag => FOREIGN.has(tag));
+    const hidden = name === 'template' || foreign || attrs.has('hidden') || attrs.has('inert') ||
       /^true$/i.test(attrs.get('aria-hidden') || '') ||
       /(?:^|\s)(?:hidden|invisible)(?:\s|$)/.test(attrs.get('class') || '') ||
       /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(attrs.get('style') || '');
     if (skip.length || hidden) {
       boundary();
-      // In HTML, a slash does not close a non-void element. Keep a hidden
-      // region suppressed until its actual closing tag, even with a slash.
-      if (!VOID.has(name)) skip.push(name);
+      // SVG/MathML cannot provide this HTML publication evidence and are
+      // skipped as complete regions. Their self-closing descendants really
+      // close, unlike non-void HTML elements with a stray slash.
+      if (!VOID.has(name) && !(foreign && selfClosing)) skip.push(name);
       continue;
     }
     tags.push(attrs);

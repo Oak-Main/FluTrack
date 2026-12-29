@@ -84,7 +84,9 @@ test('a one-state refresh accepts an explicit withdrawal alone, then the same le
   await refresh(first, [row('Moderate')]);
   assert.equal((await read(b)).readings[0].value, 2);
   await refresh(revised, [missing]);
-  assert.equal((await read(b)).status, 'unavailable');
+  const withdrawn = await read(b);
+  assert.equal(withdrawn.status, 'unavailable');
+  assert.deepEqual(withdrawn.readings, []);
   await refresh(later, [row('Moderate')]);
   assert.equal((await read(b)).readings[0].value, 2);
   assert.equal((await read(b)).superseded_weeks, undefined);
