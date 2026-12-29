@@ -106,3 +106,22 @@ test('homepage verification tolerates presentation attributes but still checks r
     assert.equal(matches(restyled.replace(from, to)), false, from);
   }
 });
+
+test('publication evidence cannot come from nested templates, hidden ancestors or quoted attribute text', () => {
+  const receipt = publicIngest(example(), now);
+  const snapshot = { kind: 'live', weekEnding: week, ingestCheckedAt: checked };
+  const body = dailyStamp(receipt) + hospitalSection(receipt);
+  const html = `<main data-week="${week}">${body}</main>`;
+  const matches = page => publicationMatches(snapshot, snapshot, receipt, page);
+  assert.equal(matches(`<!DOCTYPE html><html><head><script>const x = '<p>not evidence</p>';</script></head><body>${html}</body></html>`), true);
+  assert.equal(matches(`<template><template></template>${html}</template>`), false);
+  assert.equal(matches(`<div hidden>${html}</div>`), false);
+  assert.equal(matches(`<div aria-hidden="true">${html}</div>`), false);
+  assert.equal(matches(`<div style="display: none">${html}</div>`), false);
+  assert.equal(matches(`<div hidden><div>${html}</div></div>`), false);
+  assert.equal(matches(`<div title='data-week="${week}"'>${body}</div>`), false);
+  assert.equal(matches(`<textarea>${html}</textarea>`), false);
+  assert.equal(matches(`<script data-example=">">${html}</script>`), false);
+  assert.equal(matches(`<template aria-label=">">${html}</template>`), false);
+  assert.equal(matches(`<main data-week="${week}">${body.replace('>240<', '>24<!-- ignored -->0<')}</main>`), false);
+});

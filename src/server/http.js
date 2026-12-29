@@ -70,9 +70,10 @@ export async function readBody(request) {
 }
 
 /**
- * Feature flag: FEATURE_REPORT=false switches the report feature off (the
- * build hides the widget; the endpoints answer 503). Anything else = on.
+ * Feature flag: symptom reporting fails closed unless FEATURE_REPORT is
+ * explicitly "true" (both preview and production set FEATURE_REPORT="false"
+ * while reporting is disabled; the build omits the form and /api/report answers 503).
  */
 export function reportEnabled(env) {
-  return String(env?.FEATURE_REPORT ?? 'true').toLowerCase() !== 'false';
+  return String(env?.FEATURE_REPORT ?? 'false').toLowerCase() === 'true';
 }

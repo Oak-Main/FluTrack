@@ -170,10 +170,11 @@ test('reports sent to a preview deployment never feed real aggregates', async ()
 test('/api/area?zip= returns the documented shape, with per-source week_ending and fetched_at', async () => {
   const res = await get('/api/area?zip=94612');
   assert.equal(res.status, 200);
-  assert.equal(res.headers.get('cache-control'), 'public, max-age=900');
+  assert.equal(res.headers.get('cache-control'), 'private, no-store');
   const p = await res.json();
   assert.deepEqual(Object.keys(p.location).sort(), ['county_fips', 'county_name', 'source', 'state', 'state_name']);
   assert.equal(p.location.county_fips, '06001');
+  assert.equal(p.location.source, 'zip');
   for (const [key, src] of Object.entries(p.official)) {
     assert.match(src.week_ending, /^\d{4}-\d{2}-\d{2}$/, `${key} week_ending`);
     assert.ok(Date.parse(src.fetched_at), `${key} fetched_at`);
@@ -215,19 +216,36 @@ test('new retrieval cannot make an old state observation current', async () => {
   assert.equal(level.stale, true);
 });
 
-test('/api/area without a ZIP uses request.cf and is cached privately', async () => {
-  const res = await get('/api/area');
-  assert.equal(res.status, 200);
-  assert.equal(res.headers.get('cache-control'), 'private, max-age=900');
-  const p = await res.json();
-  assert.equal(p.location.source, 'ip');
-  assert.equal(p.location.county_fips, '06073');
+test('/api/area without an explicit 5-digit ZIP rejects with 422 private, no-store and never reads request.cf', async () => {
+  const poisonCf = new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        throw new Error(`GET /api/area must never read request.cf.${String(prop)}`);
+      },
+    }
+  );
+  for (const path of ['/api/area', '/api/area?zip=', '/api/area?zip=94612-1234', '/api/area?zip=94612&zip=92101']) {
+    const res = await get(path, poisonCf);
+    assert.equal(res.status, 422, path);
+    assert.equal(res.headers.get('cache-control'), 'private, no-store', path);
+    assert.equal((await res.json()).error, 'bad_zip', path);
+  }
 });
 
-test('/api/area from abroad without a ZIP → 403 us_only', async () => {
-  const res = await get('/api/area', { country: 'FR' });
-  assert.equal(res.status, 403);
-  assert.equal((await res.json()).error, 'us_only');
+test('/api/area with an explicit US ZIP works without reading request.cf even from non-US IPs', async () => {
+  const poisonCf = new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        throw new Error(`GET /api/area must never read request.cf.${String(prop)}`);
+      },
+    }
+  );
+  const res = await get('/api/area?zip=94612', poisonCf);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('cache-control'), 'private, no-store');
+  assert.equal((await res.json()).location.county_fips, '06001');
 });
 
 test('/api/area serves the community block from daily aggregates (n >= 5 shows n)', async () => {

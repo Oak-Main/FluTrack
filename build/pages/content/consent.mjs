@@ -29,7 +29,7 @@ export default function consent(ctx) {
       key: 'analytics',
       title: 'Analytics storage',
       desc:
-        'Storage used to measure how the site is used — for example, remembering that a visit is part of the same session. Google Analytics 4 is in this category: if you allow it, it loads and sets the <code>_ga</code> and <code>_ga_*</code> cookies to measure visits in aggregate. Cloudflare Web Analytics is cookieless and writes nothing to your device, so it never reaches this gate.',
+        'Storage used to measure how public pages are used — for example, remembering that a visit is part of the same session. Google Analytics 4 is in this category: if you allow it, FluTrack’s first-party <code>analytics.js</code> loads <code>gtag.js</code> only on public indexable pages (never on <code>/api/area</code> lookup pages or <code>/404.html</code> and <code>/offline.html</code> error pages) and configures <code>gtag("config", …)</code> with a query-free <code>page_location</code> (stripping query strings such as <code>?zip=</code>) and sanitized <code>page_referrer</code>; once external <code>gtag.js</code> runs in your browser, Google sets the <code>_ga</code> and <code>_ga_*</code> cookies and transmits standard HTTPS metadata and Google-collected client signals under Google’s Privacy Policy. Cloudflare Web Analytics is cookieless and writes nothing to your device, so it never reaches this gate.',
     },
     {
       key: 'advertising',
@@ -83,7 +83,7 @@ export default function consent(ctx) {
         </div>
         <p class="muted" style="margin-top: var(--space-md)">
           <button class="linklike" type="button" data-consent="withdraw">Withdraw my decision and start over</button>
-          — withdrawing is exactly as easy as granting, and returns you to denied-by-default.
+          — withdrawing is as easy as granting, clears first-party <code>_ga</code> analytics cookies, and returns you to denied-by-default.
         </p>
 
         <div class="callout" style="margin-top: var(--space-lg)">
@@ -111,9 +111,9 @@ export default function consent(ctx) {
     <ul>
       <li><strong>Your theme and last-viewed state</strong> — two small entries in your browser's own storage (<code>flutrack-theme</code>, <code>flutrack-state</code>). They never leave your device.</li>
       <li><strong>Your consent decision itself</strong> — stored as <code>flutrack-consent</code>, because we cannot honor a choice we do not remember.</li>
-      <li><strong>Server logs and security</strong> — standard request records kept by our host for abuse prevention.</li>
+      <li><strong>Edge HTTP request processing and security</strong> — standard request handling at Cloudflare's edge for serving pages, Markdown mirrors, explicit-ZIP <code>GET /api/area</code> lookups (all marked <code>Cache-Control: private, no-store</code> with no implicit IP-location fallback), sanitized CSP telemetry on <code>/api/csp-report</code> (allowlisted directive and origin/path only, with query strings, fragments and script samples excluded) and abuse prevention (FluTrack application code writes no visitor request log table; Cloudflare platform log retention is governed by Cloudflare account settings and is unknown in repository configuration).</li>
     </ul>
-    <p>Cloudflare Web Analytics sits in an unusual spot worth naming plainly: it is <em>categorised</em> as analytics, but it is cookieless and stores nothing on your device, so it never engages this gate. We describe it in full in our <a href="/privacy/">Privacy Policy</a> and in the <a href="/vendors/">vendor register</a> rather than hiding it behind a prompt that would not actually govern it.</p>
+    <p>Cloudflare Web Analytics sits in an unusual spot worth naming plainly: it is <em>categorised</em> as analytics on public indexable pages, is cookieless and stores nothing on your device (and is blocked by Content-Security-Policy on <code>/api/area</code> HTML and non-indexable error/offline pages), so it never engages this gate. We describe it in full in our <a href="/privacy/">Privacy Policy</a> and in the <a href="/vendors/">vendor register</a> rather than hiding it behind a prompt that would not actually govern it.</p>
 
     <h2>Questions or requests</h2>
     <p>${

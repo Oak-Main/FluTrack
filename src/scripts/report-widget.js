@@ -3,11 +3,14 @@
 // server-rendered forms in the home page (build/lib/report-section.mjs).
 // No dependencies; loaded lazily by report-boot.js.
 //
-//   * first interaction → GET /api/area (approximate location) → "Looks like
-//     you're near <County>, <ST> — Correct? [Yes] [Change ZIP]"
+//   * explicit 5-digit U.S. ZIP submit only: focusing or typing in the section
+//     loads this module, never calls /api/area before submit, rejects blank or
+//     malformed inputs client-side with zero network calls, and never falls
+//     back to approximate IP location
 //   * the result card is the same markup the no-JS page renders
 //     (report-render.js), then the globe loads lazily after it
-//   * the Turnstile script loads only once the report form is used
+//   * the Turnstile script loads only once the visitor consents on or submits
+//     the report form
 //   * one report per device per 7 days: localStorage "ff_last_report" holds
 //     only a timestamp (disclosed on /vendors/ and in the privacy notices)
 // ===========================================================================
@@ -17,9 +20,9 @@ import { resultCard } from './report-render.js';
 const LAST_KEY = 'ff_last_report';
 const WEEK_MS = 7 * 86_400_000;
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+const ZIP5_RE = /^\d{5}$/;
 
 let section;
-let current = null; // last area payload
 let confirmedZip = '';
 let turnstileReady = null;
 let widgetId = null;
@@ -43,34 +46,13 @@ function status(el, msg, kind = '') {
 }
 
 async function getArea(zip) {
-  const qs = zip ? `?zip=${encodeURIComponent(zip)}` : '';
-  const res = await fetch(`/api/area${qs}`, { headers: { Accept: 'application/json' } });
+  const res = await fetch(`/api/area?zip=${encodeURIComponent(zip)}`, { headers: { Accept: 'application/json' } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.message || 'Could not load your area.'), { code: data.error, status: res.status });
   return data;
 }
 
-function placeName(p) {
-  return p.location.county_name ? `${p.location.county_name}, ${p.location.state}` : p.location.state_name;
-}
-
-async function locate() {
-  const areaStatus = $('[data-area-status]');
-  status(areaStatus, 'Finding your area…');
-  try {
-    current = await getArea('');
-    status(areaStatus, '');
-    const box = $('[data-confirm]');
-    box.querySelector('[data-place]').textContent = placeName(current);
-    box.hidden = false;
-  } catch (e) {
-    status(areaStatus, e.code === 'us_only' ? 'FluFollower is US-only for now.' : 'Enter your ZIP code to check your area.', e.code === 'us_only' ? 'error' : '');
-    if (e.code !== 'us_only') $('#area-zip')?.focus();
-  }
-}
-
 function render(payload, heading = '') {
-  current = payload;
   const out = $('[data-result]');
   out.innerHTML = resultCard(payload, { heading });
   const share = out.querySelector('[data-share]');
@@ -141,14 +123,13 @@ function turnstileToken() {
 // --- Submits ---------------------------------------------------------------- //
 
 async function submitArea(form) {
-  const zip = (form.elements.zip?.value || '').trim();
+  const rawZip = String(form.elements.zip?.value ?? '');
   const areaStatus = $('[data-area-status]');
-  if (zip && !/^\d{5}$/.test(zip)) return status(areaStatus, 'Please enter a 5-digit ZIP code.', 'error');
-  status(areaStatus, 'Loading this week’s CDC data…');
+  if (!ZIP5_RE.test(rawZip)) return status(areaStatus, 'Please enter a 5-digit U.S. ZIP code.', 'error');
+  status(areaStatus, 'Loading dated CDC observations…');
   try {
-    const payload = zip ? await getArea(zip) : current || (await getArea(''));
-    if (zip) confirmedZip = zip;
-    $('[data-confirm]').hidden = true;
+    const payload = await getArea(rawZip);
+    confirmedZip = rawZip;
     status(areaStatus, '');
     render(payload);
   } catch (e) {
@@ -221,24 +202,19 @@ export function handleSubmit(form, submitter) {
 }
 
 export function init(root) {
-  if (section) return { handleSubmit };
+  if (section === root) return { handleSubmit };
   section = root;
-  locate();
-  $('[data-confirm-yes]')?.addEventListener('click', () => {
-    $('[data-confirm]').hidden = true;
-    if (current) render(current);
-  });
-  $('[data-confirm-change]')?.addEventListener('click', () => {
-    $('[data-confirm]').hidden = true;
-    $('#area-zip')?.focus();
-  });
+  confirmedZip = '';
   const form = $('[data-report-form]');
   if (form) {
     const last = lastReport();
     if (last && Date.now() - last < WEEK_MS) {
       status(form.querySelector('[data-report-status]'), 'You’ve already reported from this device this week — thank you.', 'success');
     }
-    form.addEventListener('focusin', () => loadTurnstile(form).catch(() => {}), { once: true });
+    const consentBox = form.elements?.consent;
+    consentBox?.addEventListener('change', () => {
+      if (consentBox.checked) loadTurnstile(form).catch(() => {});
+    });
   }
   return { handleSubmit };
 }

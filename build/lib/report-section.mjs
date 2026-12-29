@@ -95,17 +95,13 @@ export function reportSection({ siteKey = '', enabled = true } = {}) {
         <div class="report__check">
           <form method="get" action="/api/area" data-area-form>
             <h3 class="report__h">Check your area</h3>
-            <label class="field__label" for="area-zip">ZIP code <span class="muted">(optional)</span></label>
+            <label class="field__label" for="area-zip">5-digit U.S. ZIP code</label>
             <div class="report__zip-row">
-              <input class="input report__zip" id="area-zip" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="e.g. 92101">
+              <input class="input report__zip" id="area-zip" name="zip" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="off" placeholder="e.g. 92101">
               <button class="btn btn--primary" type="submit">Check my area</button>
             </div>
-            <p class="field__hint">Leave it blank and we'll use your approximate location. U.S. only.</p>
+            <p class="field__hint">Enter a 5-digit U.S. ZIP code to view county and state CDC observations. U.S. only.</p>
           </form>
-          <div class="report__confirm" data-confirm hidden>
-            <p>Looks like you're near <strong data-place></strong>. Correct?</p>
-            <div class="cluster"><button class="btn btn--primary" type="button" data-confirm-yes>Yes</button><button class="btn btn--ghost" type="button" data-confirm-change>Change ZIP</button></div>
-          </div>
           <p class="form-status" data-area-status role="status" aria-live="polite"></p>
         </div>
         ${reportForm}

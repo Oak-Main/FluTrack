@@ -29,7 +29,7 @@ export const PAGE_CSP = [
 export const PAGE_HEADERS = {
   'Content-Security-Policy': PAGE_CSP,
   'X-Frame-Options': 'DENY',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Referrer-Policy': 'no-referrer',
   'X-Robots-Tag': 'noindex',
 };
 
@@ -62,7 +62,7 @@ export async function stylesheetHref(env, request) {
 
 export function pageShell({ title, description, body, css }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} · FluTrack</title><meta name="robots" content="noindex">
+<title>${escapeHtml(title)} · FluTrack</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 ${description ? `<meta name="description" content="${escapeHtml(description)}">` : ''}
 ${css ? `<link rel="stylesheet" href="${escapeHtml(css)}">` : ''}</head>
 <body><header class="site-header"><div class="container site-header__inner"><a class="brand" href="/"><span class="brand__name">Flu<b>Track</b></span></a></div></header>

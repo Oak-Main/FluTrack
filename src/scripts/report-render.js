@@ -136,7 +136,7 @@ export function resultCard(payload, opts = {}) {
       <a class="btn btn--ghost" href="/state/${esc(slug(location.state_name || ''))}/">Full ${esc(location.state_name || location.state)} report</a>
     </div>
     <p class="result__emergency"><strong>Emergency?</strong> Trouble breathing, chest pain or pressure, confusion, or bluish lips — call 911 or go to the nearest emergency room.</p>
-    <p class="result__fine muted">Not medical advice. FluTrack shows surveillance data, not a diagnosis. <a href="${CDC_SYMPTOMS_URL}" rel="noopener">CDC: flu symptoms</a> · <a href="/medical-disclaimer/">Medical disclaimer</a></p>
+    <p class="result__fine muted">Not medical advice. FluTrack shows surveillance data, not a diagnosis. <a href="${CDC_SYMPTOMS_URL}" rel="noopener noreferrer">CDC: flu symptoms</a> · <a href="/medical-disclaimer/">Medical disclaimer</a></p>
   </article>`;
 }
 
