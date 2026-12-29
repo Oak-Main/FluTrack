@@ -21,9 +21,10 @@ FEATURE_REPORT = "false"
 # Production-only configuration (README "Weekly data refresh"). Pages treats
 # vars, d1_databases and kv_namespaces as non-inheritable, so a production
 # override must declare them explicitly here. Pages injects these vars into the
-# production build environment as well as the deployed Functions (the 2026-10-19
-# build log recorded FEATURE_REPORT=true from build.mjs's process.env, and that
-# var exists only in wrangler.toml). LIVE_PRERENDER=require makes a feed outage
+# production build environment as well as the deployed Functions. Symptom
+# reporting stays explicitly disabled (`FEATURE_REPORT = "false"`) in both
+# preview and production while pre-launch Turnstile, maintenance and legal
+# review gates remain open. LIVE_PRERENDER=require makes a feed outage
 # fail the production build — Cloudflare keeps serving the last live deploy —
 # instead of silently replacing it with the labeled sample. The build also
 # enforces this on its own for production-branch builds
@@ -31,7 +32,7 @@ FEATURE_REPORT = "false"
 # not rest on this file alone. Preview inherits the default (auto) so branch
 # previews still build when the feed is down.
 [env.production.vars]
-FEATURE_REPORT = "true"
+FEATURE_REPORT = "false"
 LIVE_PRERENDER = "require"
 
 # Shared with the flutrack-ingest Worker (workers/ingest/wrangler.toml).

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { onRequestGet as area, LOOKUP_CACHE } from '../functions/api/area.js';
 import { onRequestPost as report } from '../functions/api/report.js';
+import { reportEnabled } from '../src/server/http.js';
 import { PAGE_HEADERS } from '../src/server/page.js';
 import { disableGa4, ga4Vendor, isSuppressedAnalyticsRoute, sanitizeAnalyticsParams } from '../src/scripts/analytics.js';
 import { site, disclaimers, processors, privacyEmail, seasonKit } from '../build/lib/site.mjs';
@@ -203,13 +204,33 @@ test('wrangler.toml isolates preview builds/deployments from production D1 and K
   assert.doesNotMatch(previewBlock, /91b560ebf86148e0b8c9cc29b1aa48cc/, 'production KV ID absent from preview scope');
   assert.match(previewBlock, /FEATURE_REPORT\s*=\s*"false"/, 'preview keeps symptom reporting off');
 
-  // Production block retains exact D1, KV, and vars bindings
+  // Production block retains exact D1, KV, and vars bindings, with FEATURE_REPORT explicitly disabled in both preview and production
   assert.match(prodBlock, /\[\[env\.production\.d1_databases\]\]/);
   assert.match(prodBlock, /database_id\s*=\s*"f3349920-cdfd-4513-b5f3-53f25bb25301"/);
   assert.match(prodBlock, /\[\[env\.production\.kv_namespaces\]\]/);
   assert.match(prodBlock, /id\s*=\s*"91b560ebf86148e0b8c9cc29b1aa48cc"/);
-  assert.match(prodBlock, /FEATURE_REPORT\s*=\s*"true"/);
+  assert.match(prodBlock, /FEATURE_REPORT\s*=\s*"false"/, 'production keeps symptom reporting off');
   assert.match(prodBlock, /LIVE_PRERENDER\s*=\s*"require"/);
+
+  // Fail-closed default when FEATURE_REPORT is unset or "false"
+  assert.equal(reportEnabled({}), false, 'reportEnabled fails closed when unset');
+  assert.equal(reportEnabled({ FEATURE_REPORT: 'false' }), false);
+  assert.equal(reportEnabled({ FEATURE_REPORT: 'true' }), true);
+  assert.equal(site.features.report, false, 'site.features.report defaults to false');
+
+  // Runtime proof: production-like env with FEATURE_REPORT="false" rejects POST /api/report with 503 reporting_paused before touching D1/KV
+  const prodDisabledReq = new Request(`${ORIGIN}/api/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', origin: ORIGIN },
+    body: JSON.stringify({ feeling: 'fine', consent: true, zip: '94612' }),
+  });
+  const prodDisabledRes = await report({
+    request: prodDisabledReq,
+    env: { ...env, FEATURE_REPORT: 'false', TURNSTILE_SECRET: 'secret' },
+    waitUntil() {},
+  });
+  assert.equal(prodDisabledRes.status, 503);
+  assert.equal((await prodDisabledRes.json()).error, 'reporting_paused');
 
   // Runtime proof: preview environment with unbound DB and OFFICIAL_CACHE still serves /api/area?zip=94612 cleanly
   const previewEnv = { ASSETS: assets(), FEATURE_REPORT: 'false' };
@@ -542,11 +563,37 @@ test('privacy policy, consumer health notice, consent center, and vendor registe
     assert.ok(vendorsText.includes(p.status), `/vendors/ includes status for ${p.key}`);
   }
 
-  // Dormant Turnstile & symptom reporting accurately disclosed (never "Engaged" or "can send" while closed)
+  // Disabled Turnstile & symptom reporting accurately disclosed (FEATURE_REPORT=false in preview & production)
   assert.doesNotMatch(privacyText + vendorsText, /\bEngaged\b/);
-  assert.match(privacyText, /Symptom reporting is currently closed/i);
-  assert.match(healthText, /Symptom reports are not open right now/i);
+  assert.match(privacyText, /Symptom reporting is currently disabled in both production and preview/i);
+  assert.match(healthText, /Symptom reporting is disabled right now in both production and preview/i);
+  assert.match(vendorsText, /FEATURE_REPORT=false/);
   assert.doesNotMatch(healthText, /without sending anything/i);
+
+  // Pseudonymized individual report rows explicitly distinguished from anonymous aggregate county totals
+  assert.match(privacyText, /pseudonymized individual report rows/i);
+  assert.match(privacyText, /anonymous daily county aggregate totals/i);
+  assert.match(healthText, /stored as a pseudonymized event-level row/i);
+  assert.match(healthText, /anonymous aggregate county counts/i);
+  assert.match(vendorsText, /pseudonymized raw report rows/i);
+
+  // No unsupported production database zero-record assertions (since live production D1 was not queried)
+  assert.doesNotMatch(
+    privacyText + healthText + vendorsText + consentText,
+    /no visitor symptom records exist in our database|0 visitor symptom records collected|zero symptom report rows exist|FluTrack holds no visitor symptom records|0 symptom records collected/i
+  );
+
+  // First-party GA4 gtag('config', …) sanitization explicitly distinguished from external Google runtime /g/collect payloads
+  assert.match(privacyText, /configures gtag\('config', 'G-65H1FJWYLR'/);
+  assert.match(privacyText, /live outbound Google \/g\/collect payloads are governed by Google's runtime script/i);
+  assert.match(vendorsText, /not exercised against Google servers in offline verification/i);
+  assert.match(consentText, /configures gtag\("config"/);
+
+  // Sanitized CSP telemetry & service-worker query/private/no-store/error non-caching disclosed
+  assert.match(privacyText, /allowlisted CSP directive name and sanitized origin \+ pathname URIs/i);
+  assert.match(privacyText, /excluding query strings, URL fragments, credentials, raw script samples/i);
+  assert.match(privacyText, /bypasses \/api\/\* and every query-bearing URL/i);
+  assert.match(consentText, /allowlisted directive and origin\/path only/i);
 
   // No false claim that visitor browsers fetch directly from data.cdc.gov bypassing our servers
   assert.doesNotMatch(privacyText + vendorsText, /fetched directly from the CDC.*by your own browser|Fetching public-domain surveillance data directly in your browser/i);

@@ -19,6 +19,7 @@ export default function consumerHealthDataPrivacy(ctx) {
   const { site, disclaimers } = ctx;
   const email = privacyEmail();
   const mail = email ? `<a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>` : `<a href="${contactHref()}">our contact page</a>`;
+  const reportingOpen = Boolean(site.turnstile?.siteKey) && site.features?.report === true;
   const path = '/consumer-health-data-privacy/';
   const crumbs = [
     { name: 'Home', path: '/' },
@@ -28,9 +29,9 @@ export default function consumerHealthDataPrivacy(ctx) {
   const body = `
   ${pageHeader({
     title: 'Consumer health data privacy notice',
-    lede: site.turnstile.siteKey
-      ? 'How FluTrack handles the optional anonymous symptom reports on the home page — what we collect, what we never collect, why, and for how long.'
-      : 'Symptom reporting is currently closed on FluTrack. This notice documents how anonymous symptom reports are designed to work before and if reporting is opened.',
+    lede: reportingOpen
+      ? 'How FluTrack handles optional symptom submissions on the home page — distinguishing pseudonymized individual report rows from anonymous county totals, what we never collect, and for how long.'
+      : 'Symptom reporting is currently disabled on FluTrack. This notice documents how pseudonymized symptom submissions and anonymous county totals are designed to work before and if reporting is enabled.',
   })}
 
   ${prose(
@@ -38,15 +39,13 @@ export default function consumerHealthDataPrivacy(ctx) {
     <div class="callout">
       <p class="callout__title">${icon('check')} The short version</p>
       <p class="text-secondary">${
-        site.turnstile.siteKey
-          ? ''
-          : '<strong>Symptom reports are not open right now:</strong> no symptom form is rendered on the home page, <code>POST /api/report</code> fails closed (HTTP 503), and zero visitor symptom records are collected. When open, a '
-      }${
-      site.turnstile.siteKey ? 'A ' : ''
-    }symptom report is anonymous: we keep only the symptoms you tick, optional categorical answers, your county and the week — never your name, email, exact location, raw IP address or full 5-digit ZIP code. Reports are shown back only as county counts (never below five), never shared or sold, and raw rows are purged after 90 days.</p>
+        reportingOpen
+          ? 'A '
+          : '<strong>Symptom reporting is disabled right now in both production and preview (<code>FEATURE_REPORT=false</code>):</strong> no symptom form is rendered on the home page, and <code>POST /api/report</code> rejects submissions immediately with HTTP 503 (<code>reporting_paused</code>) before reading or writing D1 or Workers KV. If enabled in a future release, an individual '
+      }symptom submission is stored as a <strong>pseudonymized</strong> event-level row (ticked symptoms, optional categorical answers, county, state, ZIP3 only where population exceeds 20,000, calendar day/week, and a daily-salted SHA-256 IP hash for rate limiting — never your name, email, exact location, raw IP address or full 5-digit ZIP code) and purged after 90 days. Publicly, reports appear only as <strong>anonymous aggregate county counts</strong> (never below five), and are never shared or sold.</p>
     </div>
 
-    ${site.turnstile.siteKey ? '' : '<p><strong>Current deployment status: dormant (closed).</strong> Until Cloudflare Turnstile, the daily maintenance schedule and pre-launch legal review are completed, symptom reporting remains switched off (and unbound in preview builds), <code>POST /api/report</code> answers HTTP 503, and zero consumer health data reports are accepted or stored. This notice describes the exact schema and safeguards in the codebase for when reporting opens.</p>\n    '}<p>This notice covers the “Report how you feel” feature on ${escapeHtml(site.origin.replace(/^https?:\/\//, ''))}. Symptom reports are <strong>consumer health data</strong> under laws such as Washington's My Health My Data Act (RCW 19.373), Nevada's SB 370 and Connecticut's consumer health data provisions, so we describe them separately from our general <a href="/privacy/">Privacy Policy</a>. FluTrack is not a health-care provider, and HIPAA does not apply to it. Sending a report is entirely optional: you can use “Check your area” with an explicit 5-digit U.S. ZIP code without submitting a symptom report (read-only county lookups perform no implicit IP-location fallback, store zero lookup rows, mark all JSON/HTML/error responses <code>Cache-Control: private, no-store</code>, and are covered alongside standard Cloudflare edge HTTP handling in our <a href="/privacy/">Privacy Policy</a>).</p>
+    ${reportingOpen ? '' : '<p><strong>Current deployment status: disabled (<code>FEATURE_REPORT=false</code>).</strong> Symptom reporting is explicitly switched off in both preview and production configurations (and preview deployments do not bind production D1 or Workers KV). Until Cloudflare Turnstile, the daily maintenance schedule and pre-launch legal counsel review are completed, no symptom form is rendered and <code>POST /api/report</code> rejects all requests with HTTP 503 (production D1 tables were not queried during offline privacy verification). This notice describes the exact schema and safeguards in the codebase for if and when reporting is enabled.</p>\n    '}<p>This notice covers the “Report how you feel” feature on ${escapeHtml(site.origin.replace(/^https?:\/\//, ''))}. Symptom submissions constitute <strong>consumer health data</strong> under laws such as Washington's My Health My Data Act (RCW 19.373), Nevada's SB 370 and Connecticut's consumer health data provisions, so we describe them separately from our general <a href="/privacy/">Privacy Policy</a>. FluTrack is not a health-care provider, and HIPAA does not apply to it. Sending a report is entirely optional: you can use “Check your area” with an explicit 5-digit U.S. ZIP code without submitting a symptom report (read-only county lookups perform no implicit IP-location fallback, write no lookup rows, mark all JSON/HTML/error responses <code>Cache-Control: private, no-store</code>, and are covered alongside standard Cloudflare edge HTTP handling in our <a href="/privacy/">Privacy Policy</a>).</p>
 
     <h2>What we collect when you send a report</h2>
     <div class="table-wrap">
@@ -87,19 +86,20 @@ export default function consumerHealthDataPrivacy(ctx) {
     <p><strong>No one, and we never sell it.</strong> Symptom reports are not shared with, sold to, or made available to advertisers, analytics companies, data brokers or any other third party, and they are never used for advertising or to target ads. They are not sent to Google Analytics or any other analytics tool.</p>
     <p>The only company that handles the data is our infrastructure provider, <strong>Cloudflare, Inc.</strong>, as a processor acting on our instructions: it hosts the site, stores reports in its D1 database and Workers KV, and runs <strong>Cloudflare Turnstile</strong>, a privacy-preserving check that the form is being used by a person rather than a bot. Turnstile does not use cookies for advertising and runs only once you start using the report form. The full list of processors is on our <a href="/vendors/">vendors page</a>.</p>
 
-    <h2>How long we keep it</h2>
+    <h2>How long we keep it (pseudonymized rows vs. anonymous aggregates)</h2>
     <ul>
-      <li><strong>Today (while reporting is closed):</strong> zero symptom report rows exist or are accepted.</li>
-      <li><strong>Raw reports (when open):</strong> deleted automatically after <strong>90 days</strong> by our daily maintenance Worker (<code>0 8 * * *</code> UTC).</li>
-      <li><strong>Daily county totals:</strong> aggregate counts only, with no individual answers, kept to compare recent weeks against a trailing baseline.</li>
-      <li><strong>Daily hashing salt:</strong> deleted once its UTC day ends by the daily maintenance Worker, with an automatic 48-hour Workers KV expiration backstop.</li>
+      <li><strong>While reporting is disabled (<code>FEATURE_REPORT=false</code>):</strong> no symptom form is rendered and <code>POST /api/report</code> rejects submissions with HTTP 503 before touching D1 or Workers KV (production D1 tables were not queried during offline verification).</li>
+      <li><strong>Pseudonymized individual report rows (if enabled):</strong> event-level rows carry categorical answers, county/state/eligible ZIP3, UTC day/week and the daily-salted <code>ip_hash</code> (not direct personal identifiers, but still individual event rows rather than anonymous aggregates); designed to be deleted automatically after <strong>90 days</strong> by our daily maintenance Worker (<code>0 8 * * *</code> UTC).</li>
+      <li><strong>Anonymous daily county totals:</strong> de-identified aggregate counts only, with no individual answers, no <code>zip3</code> and no <code>ip_hash</code> (and suppressed publicly below 5 weekly reports), retained to compare recent weeks against a trailing baseline.</li>
+      <li><strong>Daily hashing salt &amp; rate-limit counters:</strong> daily salts are designed to be deleted once their UTC day ends by the daily maintenance Worker (with a 48-hour Workers KV expiration backstop), and rate-limit/burst counters expire within 1–25 hours.</li>
+      <li><strong>Cloudflare platform logs &amp; Turnstile diagnostics:</strong> governed by Cloudflare account/service settings (exact retention duration not configured in this repository — <strong>unknown</strong>).</li>
     </ul>
 
     <h2>What stays on your device</h2>
-    <p>After you send a report, your browser stores one entry, <code>ff_last_report</code>, holding only the time you reported. It is used to allow one report per device per week and is never sent to us. Clearing your browser's site data removes it.</p>
+    <p>While reporting is disabled, <code>ff_last_report</code> is never written. If reporting is enabled and you send an accepted report, your browser stores one <code>localStorage</code> entry, <code>ff_last_report</code>, holding only the timestamp you reported so a device submits at most one report per 7 days; it is never transmitted to us and is removed when you clear site data.</p>
 
     <h2>Your rights and choices</h2>
-    <p>Consent is required for each report — the box is never pre-ticked — and you can simply stop sending reports at any time. Because a report holds nothing that identifies you, we cannot look up or single out “your” reports later; that is by design. You can still contact us with any request about consumer health data — to ask what we hold, to ask for deletion, or to appeal a decision — at ${mail}, and we will answer within 45 days. Raw reports are deleted after 90 days regardless.</p>
+    <p>If reporting is enabled, explicit consent is required for each report — the box is never pre-ticked — and you can stop sending reports at any time. Because individual rows store no name, email, account, raw IP address or full 5-digit ZIP code (and daily IP-hashing salts rotate after UTC day rollover), we cannot reliably link a stored pseudonymized row back to you to single out “your” reports later. You can still contact us with any request about consumer health data — to ask about our practices, request deletion of any identifiable correspondence, or appeal a decision — at ${mail}, and we will answer within 45 days.</p>
 
     <h2>Contact</h2>
     <p>${escapeHtml(site.publisher.legalName)}, ${escapeHtml(site.publisher.address.street)}, ${escapeHtml(site.publisher.address.locality)}, ${escapeHtml(site.publisher.address.region)} ${escapeHtml(site.publisher.address.postalCode)} · ${mail}</p>
@@ -116,7 +116,7 @@ export default function consumerHealthDataPrivacy(ctx) {
   return {
     title: 'Consumer health data privacy notice',
     description:
-      'How FluTrack handles anonymous symptom reports: what is collected, what never is (no name, email, IP or full ZIP), 90-day deletion, no sale or sharing.',
+      'How FluTrack handles optional symptom submissions (currently disabled via FEATURE_REPORT=false): pseudonymized 90-day raw rows vs. anonymous county aggregates, no sale or sharing.',
     path,
     lastmod: revisedOn(path),
     body,

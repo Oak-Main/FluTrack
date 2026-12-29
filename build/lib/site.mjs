@@ -94,10 +94,10 @@ export const site = {
   turnstile: {
     siteKey: process.env.TURNSTILE_SITE_KEY || '',
   },
-  // Rollback switch, mirrored by FEATURE_REPORT in wrangler.toml [vars]:
-  // "false" at build time drops the report form from the home page.
+  // Rollback switch, mirrored by FEATURE_REPORT in wrangler.toml [vars] and
+  // [env.production.vars]: fails closed ("false") unless explicitly set to "true".
   features: {
-    report: String(process.env.FEATURE_REPORT ?? 'true').toLowerCase() !== 'false',
+    report: String(process.env.FEATURE_REPORT ?? 'false').toLowerCase() === 'true',
   },
   // The CDC data cadence, surfaced in the UI to set expectations honestly.
   dataCadence: 'Weekly (CDC surveillance systems publish on Fridays)',
@@ -176,10 +176,10 @@ export const processors = [
     purpose: 'Serving static pages, public Markdown mirrors (*.md and /llms.txt), the first-party CDC feed mirror (ingest.oakandmain.dev), /api/area explicit-ZIP county lookups and /api/csp-report; TLS, HTTP caching, security and abuse prevention',
     basis: 'Legitimate interest (operating and securing the service)',
     dataCategories:
-      'Edge HTTP request metadata: IP address, request timestamp, requested URL (including ?zip= when an explicit 5-digit U.S. ZIP code is submitted to /api/area), HTTP headers (user-agent, Accept, Referer where sent), and standard Cloudflare edge connection metadata (request.cf; GET /api/area does not read request.cf or derive location from IP); path-only AI crawler / Markdown negotiation telemetry on the shared edge Markdown worker (hostname, pathname without query string, AI user-agent family or AI referrer hostname, and HTTP status — no IP address, cookies or ?zip= query string); bounded CSP violation summaries on /api/csp-report (directive, blocked URI, document URI and script sample — no IP, user-agent or cookies logged by application code)',
+      'Edge HTTP request metadata: IP address, request timestamp, requested URL (including ?zip= when an explicit 5-digit U.S. ZIP code is submitted to /api/area), HTTP headers (user-agent, Accept, Referer where sent), and standard Cloudflare edge connection metadata (request.cf; GET /api/area does not read request.cf or derive location from IP); path-only AI crawler / Markdown negotiation telemetry on the shared edge Markdown worker (hostname, pathname without query string, AI user-agent family or AI referrer hostname, and HTTP status — no IP address, cookies or ?zip= query string); sanitized CSP violation telemetry on /api/csp-report (allowlisted directive name plus origin and bounded pathname only — query strings, URL fragments, credentials, raw script samples, IP addresses, user-agents and cookies are excluded by application code)',
     retention:
-      'FluTrack stores no application-level visitor request logs; Cloudflare edge, Workers observability and shared AEO D1 telemetry retention windows are governed by Cloudflare account/platform settings (exact duration not configured in this repository — UNKNOWN). Every GET /api/area response (200 JSON, 200 HTML and 4xx JSON/HTML errors) as well as /404.html and /offline.html carries Cache-Control: private, no-store, Referrer-Policy: no-referrer and X-Robots-Tag: noindex, and /api/ requests are excluded from Service Worker Cache Storage (activating an updated service worker deletes older flutrack-* Cache Storage buckets on active returning browsers, without affecting inactive devices or historic edge caches/logs)',
-    deletionPath: 'admin@oakandmain.dev (FluTrack holds no application visitor log to retrieve or erase)',
+      'FluTrack application code writes no visitor request log table; Cloudflare edge, Workers observability and shared AEO D1 telemetry retention windows are governed by Cloudflare account/platform settings (exact duration not configured in this repository — UNKNOWN). Every GET /api/area response (200 JSON, 200 HTML and 4xx JSON/HTML errors) as well as /404.html and /offline.html carries Cache-Control: private, no-store, Referrer-Policy: no-referrer and X-Robots-Tag: noindex. FluTrack’s service worker (/sw.js) bypasses /api/* and all query-bearing URLs (including accidental ?zip= navigations), refuses to cache non-200 or private/no-store responses, and deletes older flutrack-* Cache Storage buckets when an active returning browser activates a new release (without affecting inactive devices or historic edge caches/logs)',
+    deletionPath: 'admin@oakandmain.dev (FluTrack application code stores no visitor request log table to retrieve or erase)',
     consentClass: 'essential',
     status: 'Live',
     docs: 'https://www.cloudflare.com/privacypolicy/',
@@ -205,7 +205,7 @@ export const processors = [
     purpose: 'Aggregate traffic measurement on public indexable pages (pages viewed, approximate location, device type)',
     basis: 'Consent — loads only after you allow analytics storage; Global Privacy Control is honored as a rejection',
     dataCategories:
-      'Query-free public page URL (origin and pathname only — query strings such as ?zip= and fragments are stripped before gtag config), sanitized referrer (suppressed from /api/area and error/offline pages, and stripped of query strings), approximate location derived from IP by Google, device/browser type; _ga and _ga_* cookies (never loaded on /api/* or non-indexable error/offline routes, and disabled/expired locally if you reject or withdraw on /consent/)',
+      'First-party analytics.js suppresses GA4 on /api/* and non-indexable error/offline routes and configures gtag("config", "G-65H1FJWYLR", …) with a query-free page_location (origin + pathname) and sanitized page_referrer (stripping query strings, fragments and lookup/error paths); once external gtag.js loads after consent, Google’s script executes in your browser, sets _ga and _ga_* cookies (disabled and expired locally if you reject or withdraw on /consent/), and sends standard HTTPS request metadata (including IP address and browser headers) and Google-collected client parameters to Google LLC (live outbound Google /g/collect payloads are governed by Google’s runtime script and were not exercised against Google servers in offline verification)',
     retention: 'Governed by Google LLC and the Google Analytics 4 property setting (exact property retention duration not configured in this repository — UNKNOWN)',
     deletionPath: 'Reject or withdraw on /consent/ (clears local _ga cookies), use https://tools.google.com/dlpage/gaoptout, or email admin@oakandmain.dev',
     consentClass: 'analytics',
@@ -216,27 +216,27 @@ export const processors = [
     key: 'cloudflare-turnstile',
     vendor: 'Cloudflare, Inc.',
     service: 'Cloudflare Turnstile (bot check for the symptom-report form)',
-    purpose: 'Confirming an optional symptom report is sent by a person rather than a bot',
-    basis: 'Legitimate interest (abuse prevention); loads only when symptom reporting is open and you consent on or submit the report form',
-    dataCategories: 'Currently dormant: no Turnstile script or frame loads while symptom reporting is closed. When enabled: browser/device challenge signals and IP address processed by Cloudflare; FluTrack receives only pass/fail',
-    retention: 'Dormant (no data collected while symptom reporting is closed); when enabled, governed by Cloudflare Turnstile retention settings (UNKNOWN from repository configuration), and nothing from the check is stored with a report',
+    purpose: 'Confirming an optional symptom report is sent by a person rather than a bot (only if symptom reporting is enabled in a future release)',
+    basis: 'Legitimate interest (abuse prevention); loads only when symptom reporting is enabled and you consent on or submit the report form',
+    dataCategories: 'Currently disabled (FEATURE_REPORT=false in preview and production, and no Turnstile site key configured): no Turnstile script or frame loads. If enabled in a future release: browser/device challenge signals and IP address processed by Cloudflare; FluTrack receives only pass/fail',
+    retention: 'Disabled (not loaded while symptom reporting is off); if enabled, governed by Cloudflare Turnstile retention settings (UNKNOWN from repository configuration), and nothing from the check is stored in a report row',
     deletionPath: 'admin@oakandmain.dev',
     consentClass: 'essential',
-    status: site.turnstile.siteKey ? 'Live — only when you consent on or submit the report form' : 'Dormant — symptom reporting is currently closed',
+    status: Boolean(site.turnstile.siteKey) && site.features.report ? 'Live — only when you consent on or submit the report form' : 'Disabled — symptom reporting is off (FEATURE_REPORT=false)',
     docs: 'https://www.cloudflare.com/turnstile-privacy-policy/',
   },
   {
     key: 'cloudflare-d1',
     vendor: 'Cloudflare, Inc.',
     service: 'Cloudflare D1 database and Workers KV',
-    purpose: 'Caching public-domain CDC surveillance snapshots by state and county in production (active; unbound in preview deployments); storing anonymous symptom reports and daily county counts only when symptom reporting is open (currently closed)',
-    basis: 'Legitimate interest for public CDC data cache; explicit per-report consent checkbox (never pre-ticked) when symptom reporting is open',
+    purpose: 'Caching public-domain CDC surveillance snapshots by state and county in production (active; unbound in preview deployments); designed to store pseudonymized individual symptom submissions and anonymous daily county aggregate counts only if symptom reporting is enabled (currently disabled via FEATURE_REPORT=false in preview and production)',
+    basis: 'Legitimate interest for public CDC data cache; explicit per-report consent checkbox (never pre-ticked) if symptom reporting is enabled',
     dataCategories:
-      'Active today: public CDC surveillance series and ingest status receipts only (zero visitor lookup records or symptom records). When symptom reporting is open: symptoms ticked, optional age band / vaccination / test / household answers, county, state, ZIP3 only where population exceeds 20,000, UTC calendar day and ISO week, and a daily-salted SHA-256 hash of IP',
-    retention: 'Public CDC KV cache entries expire after 8 days (D1 retains last-good public snapshots). Symptom reporting is currently closed (0 visitor symptom records collected); when open and the daily maintenance Worker runs, raw reports are purged after 90 days, daily hashing salts are deleted after UTC day rollover (48-hour KV TTL backstop), rate-limit/burst counters expire within 1–25 hours, and daily county totals are kept',
-    deletionPath: 'No visitor lookup records are stored; see /consumer-health-data-privacy/ and admin@oakandmain.dev',
+      'Active code path today: public CDC surveillance series and ingest status receipts (GET /api/area writes no lookup rows, and POST /api/report rejects submissions with HTTP 503 reporting_paused while FEATURE_REPORT=false). If symptom reporting is enabled in a future release: pseudonymized raw report rows (symptoms ticked, optional age band / vaccination / test / household answers, county, state, ZIP3 only where population exceeds 20,000, UTC calendar day and ISO week, and a daily-salted SHA-256 IP hash ip_hash for rate limiting — no name, email, raw IP or 5-digit ZIP) plus anonymous daily county aggregate totals (counts only, suppressed below 5 reports)',
+    retention: 'Public CDC KV cache entries carry an 8-day TTL (D1 retains last-good public CDC snapshots). Symptom reporting is disabled in both preview and production (FEATURE_REPORT=false; production D1 tables are not queried by this repository’s offline verification); if enabled with the daily maintenance Worker active, pseudonymized raw report rows are designed to be purged after 90 days, daily hashing salts deleted after UTC day rollover (48-hour KV TTL backstop), rate-limit/burst counters expired within 1–25 hours, and anonymous daily county totals retained',
+    deletionPath: 'GET /api/area writes no lookup rows; see /consumer-health-data-privacy/ and admin@oakandmain.dev',
     consentClass: 'essential',
-    status: site.turnstile.siteKey ? 'Live (CDC cache and anonymous symptom reports)' : 'Live for public CDC data cache only — symptom reporting is closed',
+    status: Boolean(site.turnstile.siteKey) && site.features.report ? 'Live (CDC cache and pseudonymized symptom reports)' : 'Live for public CDC data cache only — symptom reporting is disabled (FEATURE_REPORT=false)',
     docs: 'https://www.cloudflare.com/privacypolicy/',
   },
   {
