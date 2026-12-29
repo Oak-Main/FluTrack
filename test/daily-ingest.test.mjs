@@ -93,6 +93,9 @@ test('homepage verification tolerates presentation attributes but still checks r
   assert.equal(matches(restyled), true);
   assert.equal(matches(`<!--${html}-->`), false);
   assert.equal(matches(`<template>${html}</template>`), false);
+  assert.equal(matches(`<script type="application/json">${html}</script>`), false);
+  assert.equal(matches(`<!--${html}`), false);
+  assert.equal(matches(html.replace('>240<', '>24<!-- omitted -->0<')), false);
   for (const [from, to] of [
     ['>240<', '>230<'], ['>0<', '>Unavailable<'], ['Preliminary CDC release', 'Final CDC release'],
     ['>Flu<', '>RSV<'], ['51 jurisdictions', '49 jurisdictions'], ['vutn-jzwm', 'other-feed'],
