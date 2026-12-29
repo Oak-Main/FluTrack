@@ -11,7 +11,7 @@ import { hospitalSection, dailyStamp } from '../lib/daily-ingest.mjs';
 import { week47Ending, week47Report } from '../lib/week-47-report.mjs';
 import { week48Ending, week48Report } from '../lib/week-48-report.mjs';
 import { week49Ending, week49Report, week49CovidDirectionNote, sanMateoWeek49Report } from '../lib/week-49-report.mjs';
-import { newJerseyWeek50Ending, newJerseyWeek50Report } from '../lib/week-50-local-report.mjs';
+import { newJerseyWeek50Ending, newJerseyWeek50Report, nationalDec29Report } from '../lib/week-50-local-report.mjs';
 import {
   aeoUpdatedLine,
   aeoHeaderAsides,
@@ -124,6 +124,10 @@ export default function home(ctx) {
 
   ${showNewJerseyUpdate ? `<section class="section section--tight" id="new-jersey-covid-update" aria-labelledby="new-jersey-covid-week-50"><div class="container container--narrow prose">
     ${newJerseyWeek50Report()}
+  </div></section>` : ''}
+
+  ${showNewJerseyUpdate ? `<section class="section section--tight" id="cdc-national-dec29-update" aria-labelledby="cdc-national-update-dec-29"><div class="container container--narrow prose">
+    ${nationalDec29Report()}
   </div></section>` : ''}
 
   <section class="section below-fold" id="state-map" data-aeo-interactive="true" style="background: var(--bg-elevated); border-block: 1px solid var(--border)">

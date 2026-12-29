@@ -117,7 +117,7 @@ test('the national Week 48 report separates observations, preliminary admissions
     assert.match(copy, /Wastewater\. CDC’s national COVID-19 wastewater viral activity index rose from 9\.27 in the week ending Nov\. 28 to 11\.17 in the week ending Dec\. 5\. CDC rated both weeks High\./);
     assert.match(copy, /Forecast for the week ending Dec\. 19.*projected 1\.3%.*10,200 hospital admissions.*model estimates/);
   }
-  assert.equal(archive.lastmod, '2026-12-26');
+  assert.equal(archive.lastmod, '2026-12-29');
   assert.ok(archive.body.indexOf('id="cdc-week-48"') < archive.body.indexOf('id="cdc-week-47"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-12' })]) {
     assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)cdc-week-48"/);
@@ -156,7 +156,7 @@ test('Week 49 editorial context keeps dated observations, modeled direction, for
       assert.ok(page.body.includes(`https://smchealth.org/respiratory-virus-update-dec-${day}-2026/`));
     }
   }
-  assert.equal(archive.lastmod, '2026-12-26');
+  assert.equal(archive.lastmod, '2026-12-29');
   assert.ok(archive.body.indexOf('id="cdc-week-49"') < archive.body.indexOf('id="cdc-week-48"'));
   for (const ctx of [context('sample', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2026-12-05' }), context('live', { weekEnding: '2026-12-19' })]) {
     assert.doesNotMatch(home(ctx).body, /id="cdc-week-49"/);
@@ -179,13 +179,21 @@ test('December 24 NJ surveillance is dated local context independent of the CDC 
       const copy = plain(page.body);
       assert.match(copy, /2026-12-26.*Dec\. 24 report.*Dec\. 19, 2026.*6\.1%.*3\.6%.*Dec\. 12/);
       assert.match(copy, /79 New Jersey emergency departments.*latest two wastewater weeks may be incomplete.*do not feed FluTrack’s CDC-based index/);
-      assert.match(copy, /Federal publication schedule:.*Dec\. 29, 2026/);
+      assert.match(copy, /Federal publication schedule:.*published FluView Week 50 on Dec\. 29, 2026/);
+      assert.match(copy, /1\.1%.*week ending Dec\. 12.*1\.3%.*week ending Dec\. 19, 2026/);
+      assert.match(copy, /visit shares, not infection counts or FluTrack’s unweighted state average/);
+      assert.match(copy, /Jan\. 4, 2027.*Jan\. 5, 2027/);
+      assert.match(copy, /No new numerical wastewater or epidemic-trend model readings/);
+      assert.ok(page.body.includes('https://www.cdc.gov/fluview/surveillance/2026-week-50.html'));
+      assert.match(page.body, /id="cdc-national-update-dec-29"/);
       assert.ok(page.body.includes('https://phm.njlincs.net/Message/GetMessageContent?messageId=122025'));
     }
   }
   for (const ctx of [context('sample', { weekEnding: '2026-12-19' }), context('live', { weekEnding: '2026-12-12' }), context('live', { weekEnding: '2027-01-02' })]) {
     assert.doesNotMatch(home(ctx).body, /(?:id="|href="#)new-jersey-covid-week-50"/);
     assert.match(season(ctx).body, /id="new-jersey-covid-week-50"/);
+    assert.doesNotMatch(home(ctx).body, /id="cdc-national-update-dec-29"/);
+    assert.match(season(ctx).body, /id="cdc-national-update-dec-29"/);
   }
 });
 
